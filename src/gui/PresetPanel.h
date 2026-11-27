@@ -132,17 +132,15 @@ public:
         autoPlayButton.setTooltip ("Auto-play\nPlay C3 each time you pick a preset.");
         autoPlayButton.onClick = [this]
         {
+            if (! autoPlayButton.getToggleState())
+                stopAudition();
             if (settings != nullptr)
                 settings->setValue ("presetAutoPlay", autoPlayButton.getToggleState());
         };
         addChildComponent (autoPlayButton);
 
         closeDockButton.setTooltip ("Close the browser");
-        closeDockButton.onClick = [this]
-        {
-            if (onDockedClose != nullptr)
-                onDockedClose();
-        };
+        closeDockButton.onClick = [this] { close(); };
         addChildComponent (closeDockButton);
     }
 
@@ -301,6 +299,7 @@ public:
     // Docked, closing is the editor's (it gives the page back).
     void close()
     {
+        stopAudition();
         if (docked)
         {
             if (isVisible() && onDockedClose != nullptr)
@@ -308,8 +307,6 @@ public:
 
             return;
         }
-
-        stopAudition();
 
         if (! isVisible())
             return;
@@ -320,6 +317,12 @@ public:
     }
 
     bool isOpen() const { return isVisible() && ! closing; }
+
+    void visibilityChanged() override
+    {
+        if (! isVisible())
+            stopAudition();
+    }
 
     // Sort orders (kept in the settings).
     enum SortMode { sortByName = 0, sortByCategory, sortFavouritesFirst, sortRecentFirst };
@@ -614,11 +617,11 @@ public:
 
     void stopAudition()
     {
+        ++auditionGeneration; // Cancels pending auto-play even before its note has started.
         if (! auditioning)
             return;
 
         auditioning = false;
-        ++auditionGeneration;
         playButton.setToggleState (false, juce::dontSendNotification);
         processorRef.triggerPreviewNote (auditionNote, false);
         repaint (playButton.getBounds());
@@ -1829,15 +1832,7 @@ private:
         loadedBySelection = true;
         loadRow (lastRowSelected, false);
 
-        if (autoPlayButton.getToggleState())
-        {
-            const auto name = names[filtered[lastRowSelected]];
-            juce::Timer::callAfterDelay (80, [safeThis = juce::Component::SafePointer<PresetPanel> (this), name]
-            {
-                if (safeThis != nullptr && safeThis->processorRef.getCurrentPresetName() == name)
-                    safeThis->startAudition();
-            });
-        }
+        scheduleAutoPlay (names[filtered[lastRowSelected]]);
     }
 
     juce::String tagAt (int row, int x) const
@@ -1998,15 +1993,20 @@ private:
         list.selectRow (row);
         loadRow (row, false);
 
-        if (autoPlayButton.getToggleState())
+        scheduleAutoPlay (names[filtered[row]]);
+    }
+
+    void scheduleAutoPlay (const juce::String& name)
+    {
+        if (! autoPlayButton.getToggleState())
+            return;
+        const auto generation = auditionGeneration;
+        juce::Timer::callAfterDelay (80, [safeThis = juce::Component::SafePointer<PresetPanel> (this), name, generation]
         {
-            const auto name = names[filtered[row]];
-            juce::Timer::callAfterDelay (80, [safeThis = juce::Component::SafePointer<PresetPanel> (this), name]
-            {
-                if (safeThis != nullptr && safeThis->processorRef.getCurrentPresetName() == name)
-                    safeThis->startAudition();
-            });
-        }
+            if (safeThis != nullptr && safeThis->auditionGeneration == generation && safeThis->isOpen()
+                && safeThis->autoPlayButton.getToggleState() && safeThis->processorRef.getCurrentPresetName() == name)
+                safeThis->startAudition();
+        });
     }
 
     // Selects and scrolls to the loaded preset, without reloading it.

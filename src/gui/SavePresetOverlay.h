@@ -125,11 +125,11 @@ public:
         nameFilter.onRemoved = [this] (const juce::String& removed) { showRemoved (removed); };
         nameField.setInputFilter (&nameFilter, false);
         nameField.onTextChange = [this] { updateNote(); };
-        tagsField.setTextToShowWhenEmpty ("Optional, separated by commas", IlanaTheme::Ui::text3.withAlpha (0.7f));
+        tagsField.setTextToShowWhenEmpty ("Optional, separated by commas", IlanaTheme::Ui::text3);
         tagsField.onTextChange = [this] { repaint(); };
-        authorField.setTextToShowWhenEmpty ("Optional", IlanaTheme::Ui::text3.withAlpha (0.7f));
+        authorField.setTextToShowWhenEmpty ("Optional", IlanaTheme::Ui::text3);
         commentField.setTextToShowWhenEmpty ("Optional: what it is for, how to play it, what the macros do",
-                                             IlanaTheme::Ui::text3.withAlpha (0.7f));
+                                             IlanaTheme::Ui::text3);
         commentField.setMultiLine (true, true);
         commentField.setReturnKeyStartsNewLine (false);
         commentField.setFont (juce::Font (IlanaTheme::font (IlanaTheme::TextSize::body)));

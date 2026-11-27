@@ -45,10 +45,10 @@ public:
         Presets::migrateRenamedPresetSettings (settings);
         setWantsKeyboardFocus (true);
 
-        search.setTextToShowWhenEmpty ("Search names, categories, tags and banks", juce::Colours::white.withAlpha (0.35f));
+        search.setTextToShowWhenEmpty ("Search names, categories, tags and banks", IlanaTheme::Ui::text3);
         search.setColour (juce::TextEditor::backgroundColourId, juce::Colours::transparentBlack);
         search.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
-        search.setColour (juce::TextEditor::focusedOutlineColourId, juce::Colours::transparentBlack);
+        search.setColour (juce::TextEditor::focusedOutlineColourId, IlanaTheme::accent());
         search.setColour (juce::TextEditor::textColourId, IlanaTheme::Ui::text);
         search.setColour (juce::TextEditor::highlightColourId, IlanaTheme::accent().withAlpha (0.35f));
         search.setFont (juce::Font (IlanaTheme::font (IlanaTheme::TextSize::title)));
@@ -511,6 +511,7 @@ public:
 
     void lookAndFeelChanged() override
     {
+        search.setColour (juce::TextEditor::focusedOutlineColourId, IlanaTheme::accent());
         search.setColour (juce::TextEditor::highlightColourId, IlanaTheme::accent().withAlpha (0.35f));
         saveAsButton.setColour (juce::TextButton::buttonColourId, IlanaTheme::accent().withAlpha (0.35f));
         repaint();

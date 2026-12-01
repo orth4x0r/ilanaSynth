@@ -13,6 +13,8 @@ int main (int argc, char** argv)
     p.prepareToPlay (rate, block);
     if (argc > 1 && juce::String (argv[1]) != "-" && ! p.loadUserPreset (juce::File (argv[1]))) { std::cerr << "load failed\n"; return 1; }
     const int playSec = std::getenv ("PLAYSEC") ? std::atoi (std::getenv ("PLAYSEC")) : 1000;
+    if (auto* mc = p.apvts.getParameter ("multi_core"); mc != nullptr && std::getenv ("MC"))
+        mc->setValueNotifyingHost (std::atoi (std::getenv ("MC")) ? 1.0f : 0.0f);
     const int seconds = argc > 2 ? std::atoi (argv[2]) : 20;
     const int notes[] = { 48, 55, 60, 63, 67, 70, 72, 75 };
     juce::AudioBuffer<float> buf (2, block);
@@ -23,7 +25,7 @@ int main (int argc, char** argv)
     long long sample = 0; int step = 0;
     for (int s = 0; s < seconds; ++s)
     {
-        double secCost = 0; int maxV = 0;
+        double secCost = 0, worst = 0; int maxV = 0;
         for (int b = 0; b < blocksPerSec; ++b)
         {
             juce::MidiBuffer m;
@@ -42,13 +44,13 @@ int main (int argc, char** argv)
             buf.clear();
             auto t0 = std::chrono::steady_clock::now();
             p.processBlock (buf, m);
-            secCost += std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
+            { const double d = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count(); secCost += d; worst = std::max (worst, d * rate / block * 100.0); }
             int v = 0;
             v = p.getRenderingVoiceCount();
             maxV = std::max (maxV, v);
             sample += block;
         }
-        std::cout << "sec " << s << " cpu " << (secCost * 100.0) << " % voices " << maxV << "\n";
+        std::cout << "sec " << s << " cpu " << (secCost * 100.0) << " % worst " << worst << " % voices " << maxV << "\n";
     }
     std::cout.flush(); std::_Exit (0);
 }

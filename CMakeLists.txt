@@ -569,3 +569,4 @@ endforeach()
 add_custom_target(ilanaTools DEPENDS
     ilanaStress ilanaPolishRepro ilanaKnobAudit ilanaMidiRender ilanaPresetRender ilanaTorture
     ilanaRefHost ilanaFxCpuBench)
+ilana_engine_tool(ilanaCpuProbe ilanaEngineFp tools/CpuProbe.cpp)

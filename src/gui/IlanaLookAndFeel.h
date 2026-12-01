@@ -1879,8 +1879,12 @@ public:
 
             if (button.hasKeyboardFocus (false))
             {
-                g.setColour (accent().withAlpha (0.6f));
-                g.drawRoundedRectangle (bounds.expanded (2.5f), bounds.getHeight() * 0.5f + 2.5f, 1.0f);
+                // Around the pill (paintSwitch's size), in ink: an accent ring vanished on a lit switch.
+                const auto h = juce::jmin (bounds.getHeight(), 18.0f);
+                const auto ring = juce::Rectangle<float> (h * 32.0f / 18.0f, h).withCentre (bounds.getCentre()).expanded ((float) Space::s2)
+                                      .getIntersection (bounds);
+                g.setColour (Ui::text.withAlpha (0.85f));
+                g.drawRoundedRectangle (ring, ring.getHeight() * 0.5f, 1.0f);
             }
 
             return;

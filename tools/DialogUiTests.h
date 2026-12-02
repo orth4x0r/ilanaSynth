@@ -152,10 +152,46 @@ inline void runDialogUiTests (IlanaSynthAudioProcessor& processor, IlanaSynthAud
     processor.loadFactoryPreset (juce::jmax (0, processor.getFactoryPresetNames().indexOf ("Init")));
     IlanaSynthAudioProcessor::userPresetDirectoryOverride = previousDirectory;
     tempDir.deleteRecursively();
+
+    // A lit switch shows its focus (its ring was drawn outside the button, so it was clipped away).
+    editor.showPage ("MAIN");
+    settle (300);
+    {
+        std::vector<juce::Button*> buttons;
+        findAll<juce::Button> (editor, buttons);
+        juce::Button* lit = nullptr;
+        for (auto* button : buttons)
+            if (visibleInTree (button) && button->isEnabled() && button->getToggleState() && button->getWantsKeyboardFocus()
+                && button->getProperties().contains ("switch") && ! button->getProperties().contains ("groupName"))
+            {
+                lit = button;
+                break;
+            }
+        expect (lit != nullptr, "MAIN has a lit switch that takes keyboard focus");
+        if (lit != nullptr)
+        {
+            const auto area = editor.getLocalArea (lit, lit->getLocalBounds());
+            const auto before = editor.createComponentSnapshot (area, true, 1.0f);
+            lit->grabKeyboardFocus();
+            settle (50);
+            const auto after = editor.createComponentSnapshot (area, true, 1.0f);
+            auto changed = 0;
+            for (int y = 0; y < before.getHeight(); ++y)
+                for (int x = 0; x < before.getWidth(); ++x)
+                {
+                    const auto a = before.getPixelAt (x, y), b = after.getPixelAt (x, y);
+                    if (std::abs ((int) a.getRed() - (int) b.getRed()) + std::abs ((int) a.getGreen() - (int) b.getGreen())
+                            + std::abs ((int) a.getBlue() - (int) b.getBlue()) > 60)
+                        ++changed;
+                }
+            expect (lit->hasKeyboardFocus (false) && changed > 20,
+                    "a focused lit switch shows a ring (" + juce::String (changed) + " px changed)");
+            shot ("focus-switch-on.png");
+        }
+    }
+
     if (shotsDir.isNotEmpty())
     {
-        editor.showPage ("MAIN");
-        settle (300);
         std::vector<juce::ComboBox*> menus;
         findAll<juce::ComboBox> (editor, menus);
         for (const auto bare : { false, true })

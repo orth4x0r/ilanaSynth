@@ -2456,7 +2456,8 @@ void PlayPage::layoutBodyCard ()
     // (+10: at 75 % the text floor makes the words wider than at the design size.)
     const auto typeW = packedMenuWidth ({}, { "Classic", "Bar", "Plate", "Bell", "Shell", "Guitar" }) + 10; // off-grid
     bodyType->setBounds ({ juce::jmax (x, bodyCoupling->getX() - 3 - typeW), centre - Space::headerControlHeight / 2, juce::jmin (typeW, bodyCoupling->getX() - 3 - x), Space::headerControlHeight }); // off-grid
-    const auto modelW = juce::jmin (packedMenuWidth ("MODEL", { "Classic", "Dense" }) + Space::s4, right - x);
+    // (+2: on Windows "Classic" measures half a px wider at 75 %'s text floor than here: the CI's Windows run, 2026-12-04.)
+    const auto modelW = juce::jmin (packedMenuWidth ("MODEL", { "Classic", "Dense" }) + Space::s4 + 2, right - x); // off-grid
     boardModel->setBounds ({ right - modelW, centre - Space::headerControlHeight / 2, modelW, Space::headerControlHeight });
 
     const auto top = card.getY() + headerHeight;

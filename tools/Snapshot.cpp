@@ -305,6 +305,7 @@ void closeSourcePopover (IlanaSynthAudioProcessorEditor& editor)
 #include "BlindspotScenes.h"
 #include "snapshot/UiGroupsReview.inc"
 #include "snapshot/UiGroupsLate.inc"
+#include "snapshot/UiGroupsModal.inc"
 #include "FxBlindSpotUiTests.h"
 
 struct UiGroup
@@ -367,6 +368,8 @@ const UiGroup uiGroups[] = {
     { "ECHO_GRAPH", uiGroup_ECHO_GRAPH },
     { "HELD_GRAPH", uiGroup_HELD_GRAPH },
     { "MODAL_SNAP", uiGroup_MODAL_SNAP },
+    { "MODAL_ENGINE", uiGroup_MODAL_ENGINE },
+    { "MODAL_KIT", uiGroup_MODAL_KIT },
     { "R6", uiGroup_R6 },
     { "R31C", uiGroup_R31C },
     { "DD", uiGroup_DD },
@@ -496,6 +499,22 @@ int runUiTests (const juce::StringArray& args)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI juceInitialiser;
+
+    // Every run works in its own temporary preset folder and settings file:
+    // the UI tests save presets ("Save and load" saves over the loaded one in
+    // place) and change settings, and on a real PC (verify.ps1, 2026-12-03)
+    // those were the user's own. ILANA_SNAPSHOT_REAL_FOLDERS=1 keeps the real
+    // ones, for a picture of the user's own browser.
+    const auto scratch = juce::File::getSpecialLocation (juce::File::tempDirectory)
+                             .getChildFile ("ilanaSnapshot-" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
+    struct RemoveScratch { juce::File folder; ~RemoveScratch() { folder.deleteRecursively(); } } removeScratch { scratch };
+    if (std::getenv ("ILANA_SNAPSHOT_REAL_FOLDERS") == nullptr)
+    {
+        scratch.getChildFile ("presets").createDirectory();
+        IlanaSynthAudioProcessor::userPresetDirectoryOverride = scratch.getChildFile ("presets");
+        IlanaSynthAudioProcessorEditor::settingsFileOverride() = scratch.getChildFile ("ilanaSynth.settings");
+        ModalParts::folderOverride() = scratch.getChildFile ("modal"); // (the Modal Engine's part files)
+    }
 
     if (argc < 2)
     {
@@ -2779,6 +2798,11 @@ int main (int argc, char** argv)
     for (const auto& pair : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("ILANA_SNAPSHOT_SET", ""), ",", ""))
         if (auto* parameter = processor.apvts.getParameter (pair.upToFirstOccurrenceOf ("=", false, false)))
             parameter->setValueNotifyingHost (parameter->convertTo0to1 (pair.fromFirstOccurrenceOf ("=", false, false).getFloatValue()));
+
+    // ILANA_SNAPSHOT_MODAL: the Modal Engine card's pictures (modalSnapshots, snapshot/UiGroupsModal.inc; "all" stops after them).
+    if (const auto modal = juce::SystemStats::getEnvironmentVariable ("ILANA_SNAPSHOT_MODAL", ""); modal.isNotEmpty())
+        if (modalSnapshots (processor, *pages, outDir, modal))
+            return 0;
 
     // ILANA_SNAPSHOT_SAMPLE="1": oscillator 1 holds a decaying electric-piano-like sample (as the mockups do), so a
     // Sample or Granular card shows its waveform instead of the drop zone.

@@ -102,6 +102,8 @@
 #endif
 
 #include "ModalPianoTable.h"
+#include "ModalPianoKit.h"
+#include "ModalShapeGlide.h"
 
 class ModalPiano
 {
@@ -110,7 +112,7 @@ public:
     static constexpr int maxModes = 16;     // the board's resonances
     static constexpr int maxGiant = 32;     // SIZE past x2: the giant body's 24 modes and up to 7 silent ones (addGiant)
     static constexpr int group = 8;         // slots run and skipped together (one AVX register, two SSE)
-    static constexpr int maxSlots = (maxPartials + maxModes + maxGiant + group - 1) / group * group;
+    static constexpr int maxSlots = (maxPartials + maxModes + maxGiant + ModalPianoKit::maxTarget + group - 1) / group * group; // (K3b: a body's modes)
     static constexpr int blockSize = 32;
     // Tests and benches turn it off to compare with every partial running
     // (CPU round 2026-10-31): skipping groups of silent partials, and
@@ -132,6 +134,7 @@ public:
     void prepare (double newSampleRate)
     {
         sampleRate = newSampleRate;
+        shapeGlide.prepare (sampleRate, blockSize);
         useAvx(); // (its first call reads the environment: here, not on the audio thread)
         ModalPianoTable::guitar(); // (parsed here too, not on the audio thread)
         designNoiseShared();
@@ -167,24 +170,24 @@ public:
         reset();
     }
 
-    // SIZE and SCALE as factors (1: the recording).
+    // SIZE and SCALE as factors (1: the recording). Mid-note they glide
+    // there (ModalShapeGlide); a note starts on them.
     void setShape (float newSize, float newScale)
     {
-        newSize = juce::jlimit (0.1f, 10.0f, newSize);
-        newScale = juce::jlimit (0.1f, 10.0f, newScale);
-        if (newSize == bodySize && newScale == stringScale)
-            return;
-        bodySize = newSize;
-        stringScale = newScale;
-        shapeDbDirty = true;
-        sized = newSize != 1.0f;
-        if (sized)
-            setBodyLaws();
-        else
-            giant = 0.0f;
-        stretchScale = 1.0f / (newScale * newScale * newScale);
-        pitchDirty = true;
+        if (shapeGlide.set (juce::jlimit (0.1f, 10.0f, newSize), juce::jlimit (0.1f, 10.0f, newScale)) && silent)
+            startShape();
     }
+
+private:
+    void startShape()
+    {
+        shapeGlide.start();
+        applyShape (shapeGlide.size, shapeGlide.scale);
+    }
+
+    void applyShape (float newSize, float newScale); // (ModalPianoEdits.h, beside K3b's body that follows it)
+
+public:
 
     void setParams (float newDecay, float newDamp, float newStiffness, float newHardness, float newDamper, bool newEco)
     {
@@ -201,8 +204,12 @@ public:
         eco = newEco;
     }
 
+    // K3b: the kit edits (ModalPianoKit.h, ModalPianoEdits.h); a new body plays from the next note.
+    void setEdits (const ModalPianoKit::Knobs& knobs);
+
     void trigger (float velocity, float randomUnit)
     {
+        startShape();   // (a note starts on its SIZE and SCALE, no glide)
         const auto& table = *tableData;
         count = slots = giantStart = 0;
         washOn = false;
@@ -264,7 +271,8 @@ public:
         modeA = &table.at (nearest, at.velocityIndex);
         modeB = &table.at (nearest, juce::jmin (at.velocityIndex + 1, (int) table.velocities.size() - 1));
         slots = count;
-        const auto modes = juce::jmin ((int) modeA->modes.size(), (int) modeB->modes.size(), maxModes);
+        kit.bodyOn = kit.wanted;
+        const auto modes = kit.bodyOn ? 0 : juce::jmin ((int) modeA->modes.size(), (int) modeB->modes.size(), maxModes);
         for (int m = 0; m < modes; ++m)
         {
             const auto k = slots++;
@@ -275,6 +283,8 @@ public:
             im[k] = std::sin (phase);
             amp[k] = 0.0f;
         }
+        if (kit.bodyOn)
+            kitAddBody (seed);
         modeSlots = slots;
         if (sized)
             addInfill (modes, seed);
@@ -307,7 +317,7 @@ public:
                 if (k >= modeSlots)
                     break; // (infill modes: random)
                 const auto& phases = k < count ? plucked->startPhase : plucked->modeStartPhase;
-                const auto i = (size_t) (k < count ? k : k - count);
+                const auto i = (size_t) (k < count ? k : tableModeOf (k));
                 if (i >= phases.size() || phases[i] == ModalPianoTable::noPhase)
                     continue;
                 const auto phase = phases[i] - std::atan2 (rotSin[k], rotCos[k]);
@@ -345,10 +355,10 @@ public:
                 balance = modeA->balance[(size_t) k];
                 phase = modeA->phase[(size_t) k];
             }
-            else if (k >= count && k < modeSlots)
+            else if (k >= count && k < modeSlots && tableModeOf (k) >= 0)
             {
-                balance = modeA->modeBalance[(size_t) (k - count)];
-                phase = modeA->modePhase[(size_t) (k - count)];
+                balance = modeA->modeBalance[(size_t) tableModeOf (k)];
+                phase = modeA->modePhase[(size_t) tableModeOf (k)];
             }
             // Each channel's gain, at the two channels' power average of 1.
             if (k >= modeSlots && k < giantStart)
@@ -400,7 +410,7 @@ public:
                 db += levelOffset;
                 if (sized)
                     db -= 2.0f * logSize; // (SIZE: a heavier top, a softer click)
-                burstVariance[b] = db < -175.0f ? 0.0f : std::pow (10.0f, db / 10.0f) * toVariance;
+                burstVariance[b] = db < -175.0f ? 0.0f : std::pow (10.0f, db / 10.0f) * toVariance * kit.attack * kit.attack;
                 burstFactor[b] = std::pow (10.0f, -juce::jmax (0.0f, fall) * (float) (blockSize / sampleRate) / 10.0f);
                 burstLive = burstLive || burstVariance[b] > 0.0f;
             }
@@ -412,7 +422,7 @@ public:
             attackRightA = &modeA->attackRight;
             attackRightB = &modeB->attackRight;
             attackMix = at.velocityWeight;
-            attackGain = std::pow (10.0f, gainDb / 20.0f);
+            attackGain = std::pow (10.0f, gainDb / 20.0f) * kit.attack;
             if (table.nearestAttack && modeA != modeB)
             {
                 const auto blendedDb = modeA->attackDb + attackMix * (modeB->attackDb - modeA->attackDb);
@@ -708,6 +718,19 @@ private:
     }
 
     int roundedCount() const { return (slots + group - 1) / group * group; }
+
+    // K3b (ModalPianoEdits.h).
+    ModalPianoKit kit;
+    int tableModeOf (int k) const { return kit.bodyOn ? (k - count < kit.pairs ? kit.slotA[k - count] : -1) : k - count; }
+    void kitAddBody (std::uint32_t& seed);
+    float kitRatio (int k, float ratio) const;
+    float kitShapeDb (int k, float partialHz);
+    void kitColour();
+    void kitModeHz (int k);
+    void kitGlide();
+    void kitReshape (float oldSize);
+    float kitTableModeDb (int m, int s, float u, float beyond) const;
+    float kitLevel (int k, double t, int s, float u);
 
     // SIZE and SCALE on a partial's level (2026-11-11; ilana: "size and
     // scale are not doin anything": they only moved the faint body modes
@@ -1240,8 +1263,10 @@ private:
         for (int k = 0; k < count; ++k)
         {
             const auto ratio = harmonic[k] + (measured[k] - harmonic[k]) * (stiffness * stretchScale);
-            hz[k] = (float) (ratio * frequency);
+            hz[k] = (float) ((kit.stretch != 0.0f ? kitRatio (k, ratio) : ratio) * frequency);
             shapeDb[k] = shapeGainDb (k, hz[k]);
+            if (kit.shapes())
+                shapeDb[k] += kitShapeDb (k, hz[k]);
             if (sized)
                 drainRate[k] = drainOf (hz[k]);
             const auto w = juce::MathConstants<double>::twoPi * juce::jmin ((double) hz[k], sampleRate * 0.49) / sampleRate;
@@ -1249,9 +1274,13 @@ private:
             rotSin[k] = (float) std::sin (w);
             blockTurn[k] = blockSize * (double) std::atan2 (rotSin[k], rotCos[k]);
         }
+        if (kit.bodyOn)
+            kitColour();
         for (int k = count; k < slots; ++k)
         {
-            if (! sized && k < modeSlots)
+            if (kit.bodyOn && k < modeSlots)
+                kitModeHz (k);
+            else if (! sized && k < modeSlots)
                 hz[k] = modeA != nullptr ? modeA->modes[(size_t) (k - count)] / bodySize : modeHz[k - count];
             else
                 moveMode (k);
@@ -1268,6 +1297,10 @@ private:
     void nextBlock()
     {
         untilBlock = blockSize;
+        if (shapeGlide.advance())
+            applyShape (shapeGlide.size, shapeGlide.scale);
+        if (kit.bodyOn && kit.morphNow != kit.morphTarget)
+            kitGlide();
         if (pitchDirty)
             updatePitch();
 
@@ -1307,7 +1340,7 @@ private:
                     noiseB[b] = c + levelOffset;
                 }
             const auto w = corners.velocityWeight;
-            for (int k = count; k < modeSlots; ++k)
+            for (int k = count; k < (kit.bodyOn ? count : modeSlots); ++k)
             {
                 const auto m = (size_t) (k - count);
                 const auto at = [times] (const ModalPianoTable::Entry& e, size_t mode, int t) { return e.modeLevels[mode * (size_t) times + (size_t) t]; };
@@ -1390,6 +1423,8 @@ private:
             auto db = levelA[k] + u * (levelB[k] - levelA[k]);
             if (beyond > 0.0f)
                 db += juce::jmin (-1.0f, (levelB[k] - levelA[k]) / (t1 - t0)) * beyond;
+            if ((kit.bodyOn && k >= count && k < modeSlots) || (kit.tilt != 0.0f && k < count))
+                db = kitLevel (k, t, s, u);
             if (! sized)
                 db -= (dampRate * juce::jmin (8.0f, hz[k] / 1000.0f)) * seconds
                       + releaseRate * releasedFor;
@@ -1523,6 +1558,7 @@ private:
             fadeTarget = alignedAttack ? 1.0f - x : std::cos (x * juce::MathConstants<float>::halfPi);
             rampTarget = alignedAttack ? x : std::sin (x * juce::MathConstants<float>::halfPi);
         }
+        rampTarget += (1.0f - kit.attack) * (1.0f - rampTarget); // (K3b ATTACK under 1: the partials start sooner)
         attackFadeStep = (fadeTarget - attackFade) / (float) blockSize;
         partialRampStep = (rampTarget - partialRamp) / (float) blockSize;
 
@@ -1536,6 +1572,7 @@ private:
     bool eco = false, pitchDirty = true, silent = true;
     const ModalPianoTable* tableData = &ModalPianoTable::get();
     float bodySize = 1.0f, stringScale = 1.0f, stretchScale = 1.0f;
+    ModalShapeGlide shapeGlide;
     bool shapeDbDirty = false;
     // SIZE's physics (setBodyLaws; sized: SIZE isn't 1, so it's on).
     bool sized = false;
@@ -1792,3 +1829,5 @@ private:
     float burstVariance[ModalPianoTable::noiseBandCount] {}, burstFactor[ModalPianoTable::noiseBandCount] {};
     bool burstLive = false;
 };
+
+#include "ModalPianoEdits.h"

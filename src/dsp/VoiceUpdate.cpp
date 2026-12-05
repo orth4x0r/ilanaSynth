@@ -57,6 +57,24 @@ void Voice::configureString (KarplusStrong& string, const VoiceParams::OscParams
     string.setEco (params.quality == 0);
     string.setFeedbackParams (settings.fbGain, settings.fbDistance);
     string.setModalShape (settings.modalSize, settings.modalScale);
+    if (string.isModal())
+    {
+        // K3b: BODY 0 is the recording's own board; then the Modal Engine's built-in bodies; then the
+        // oscillator's Modal Engine body A and B as they play (its edited copy, else the menu's).
+        // (K6 appended more built-in bodies after body B: ModalEngineParts::kitBody.)
+        const auto& custom = settings.meCustom;
+        const auto choice = ModalEngineParts::kitBody (settings.mpBody);
+        const auto* body = choice.kind == ModalEngineParts::KitBody::recorded ? nullptr
+                           : choice.kind == ModalEngineParts::KitBody::builtIn ? &ModalEngineParts::body (choice.body)
+                           : choice.kind == ModalEngineParts::KitBody::engineA ? (custom[2] != nullptr ? custom[2] : &ModalEngineParts::body (settings.meBody))
+                                                                              : (custom[3] != nullptr ? custom[3] : &ModalEngineParts::body (settings.meBodyB));
+        string.setModalEdits ({ settings.mpStretch, settings.mpTilt, settings.mpOddEven, settings.mpAttack, settings.mpMorph, body });
+    }
+    if (string.isModalEngine())
+    {
+        string.setModalEngineParts (settings.meExciter, settings.meString, settings.meBody, settings.meExciterB, settings.meExcMorph,
+                                    settings.meBodyB, settings.meMorph, settings.meCustom);
+    }
     if (string.isElectric())
         string.setElectricParams (settings.epDistance, settings.epPosition);
 }
@@ -491,7 +509,7 @@ bool Voice::heldSleepAllowed() const
         if (! settings.stringMode || settings.liveMode || settings.granularMode || settings.sampleMode)
             return false;
         const auto excite = (E) settings.stringExcite;
-        if (excite == E::Bow || excite == E::ModalBowed || excite == E::External || excite == E::Feedback || settings.stringSustain > 0.0f)
+        if (excite == E::Bow || excite == E::ModalBowed || excite == E::ModalEngine || excite == E::External || excite == E::Feedback || settings.stringSustain > 0.0f)
             return false;
     }
     // A route into a filter or the WEST gate could push it into

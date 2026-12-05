@@ -54,6 +54,9 @@ class IlanaSynthAudioProcessorEditor : public juce::AudioProcessorEditor,
                                        private juce::Timer
 {
 public:
+    // Points the editor's settings file elsewhere (the UI tests' temporary
+    // folder, so they never rewrite the user's own settings). Empty: the default.
+    static juce::File& settingsFileOverride() { static juce::File file; return file; }
     explicit IlanaSynthAudioProcessorEditor (IlanaSynthAudioProcessor&);
     ~IlanaSynthAudioProcessorEditor() override;
 
@@ -123,6 +126,9 @@ public:
     // DX7 bank import (the browser's IMPORT .SYX); the docked browser.
     bool isEditedBadgeShown() const { return presetDisplay.isShowingModified(); }
     void importSyxFile (const juce::File& file);
+    // 1.1: Vital presets (.vital) dropped, chosen or opened: saved as user
+    // presets under Vital/, then the first one loads (after its report).
+    void importVitalFiles (const juce::Array<juce::File>& files);
     // A .syx bank dropped anywhere on the window imports like IMPORT .SYX, and
     // an .ilanapreset loads (the oscillators' sample drop zones take their own
     // files first).
@@ -186,6 +192,7 @@ private:
     void setPresetDockShown (bool shown);
     juce::Rectangle<int> pageArea() const;
     void chooseSyxFile();
+    void chooseVitalFiles();
     int currentDesignWidth() const { return designWidth; }
     void applyAspectAndLimits();
     void showPresetMenu();

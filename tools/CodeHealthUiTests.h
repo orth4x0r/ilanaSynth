@@ -131,10 +131,31 @@ void runCodeHealthTests (IlanaSynthAudioProcessor& processor, IlanaSynthAudioPro
     well->loadSampleFile (second);
     well->loadSampleFile (second);
     settle (1);
-    expect (well->getLoadingName() == "second.wav", "a second drop of the same file keeps LOADING up");
+    // (A small file can finish decoding inside that settle: then LOADING is
+    // rightly gone, and the file must be the oscillator's. 1 run in 4 did, 2026-12-03.)
+    expect (well->getLoadingName() == "second.wav"
+                || (well->getLoadingName().isEmpty() && processor.getSamplePath (0) == second.getFullPathName()),
+            "a second drop of the same file keeps LOADING up until it is in");
     waitLoaded (5000);
     settle (200);
     expect (processor.getSamplePath (0) == second.getFullPathName(), "the later of two drops wins (" + processor.getSamplePath (0) + ")");
+
+    // A factory SOURCE picked while a file decodes wins: the file is dropped
+    // (it set SOURCE back to the loaded sample when it landed, 1.1 leftovers).
+    {
+        auto* source = processor.apvts.getParameter ("osc1_sample_factory");
+        well->loadSampleFile (first);
+        if (source != nullptr)
+            source->setValueNotifyingHost (source->convertTo0to1 (1.0f));
+        waitLoaded (5000);
+        settle (200);
+        const auto picked = (int) processor.apvts.getRawParameterValue ("osc1_sample_factory")->load();
+        expect (picked == 1 && processor.getSamplePath (0) == second.getFullPathName(),
+                "a factory SOURCE picked while a file decodes stays (SOURCE " + juce::String (picked) + ", OSC 1 has "
+                    + processor.getSamplePath (0) + ")");
+        if (source != nullptr)
+            source->setValueNotifyingHost (source->convertTo0to1 (0.0f));
+    }
 
     // A file that can't be read says why and leaves the sample as it was.
     const auto broken = folder.getChildFile ("broken.wav");

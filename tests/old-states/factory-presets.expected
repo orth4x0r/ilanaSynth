@@ -1,748 +1,772 @@
-5bfa373050380226 Init
-35bcdb82c729605b Rip Bass
-61f53740b1545e2e Scream Lead
-f59aec54877d464d FM Monster
-3612fb86068ff7bb Hard Sync Stab
-67acc0927f1c71ad Sub Destroyer
-1e84c14b5c99c3f5 Comb Pluck
-4ca84e11784a1093 Neuro Wobble
-c93ca466ae09b027 Scream Wobble
-298ac9dc6ada7467 Metal Pad
-ae19076b546c4492 PWM Pulse
-75bc6a08a8fec1e4 Doom Drone
-74919371384229cf Reese Ripper
-b39ea9bd5dbf5efd Acid Stab
-24ef0ec7aadc6478 Virus Hypersaw
-b691a734ef58426f Virus Pluck
-651994bb21e3eaad KS Bell
-96bbaafec04cdf45 Virus Pad
-11d44a45a1724729 String Drone
-a6aee5e401519d32 Tape Reese
-197a6605f0dc9897 Resonator Bass
-e5c706477013bdd2 FM Growl
-316b1c9c3e962ae2 Resonant Scream
-b19d416033068635 Tape Lead
-f5775b479f7bef76 Glitch Lead
-d3ce10a28053bb36 Smear Pluck
-30d6f944030061f5 Tap Pluck
-78b2954029000c30 Freeze Pad
-8ca67f7406271728 Chord Pad
-b9c04b407bba0dd4 MSEG Sweep
-96329273121a5025 Spectral Drone
-9d91c2b0bd17ddc7 Granular Cloud
-48838562ae9df622 Clock Weirdo
-d8bee83fdfe449e9 KS Marimba
-e52283c594c4ed57 Step Sequence
-30dc59f304001411 Chord Stab
-f72ff065c9c0c496 MPE Lead
-40cf43d19b4bc610 Tape Drone
-5cf99e27ac57114c Neon Bass
-2ff41243cf3e2b64 Crystal Keys
-799e7bc51f0da9d4 Vocal Chop
-7f386d22ed8cc86f Tape Choir
-fa22e55f0e168fd7 Metal Drip
-b29fc086bf2eda1f Hyper Pluck
-f855a11af9641eb1 S&H Techno
-8b2e14b4ee6dee40 Morph Pad
-ca5f7bd834e98165 Rust Bass
-2fdf3a950d51ad85 Glass Bell
-89f1d1fba6d19485 Warp Stab
-b0edb5160629a669 Sub Ritual
-7c6341ee32407e77 Amp Solo Lead
-fab8f8a80f1e5fc2 Shimmer Pad
-e01ad31d31e7a4ca Metal Keys
-eb1a62213a91c058 Vocal Pad
-da8862ed5e46be83 Sub Tone 808
-aa5d9b44583008ad Feedback Drone
-f8d3401e7564aa45 Frequency Shift
-82c90b23c7305686 Vowel Lead
-88eaaa8a434b0f81 Reverse Stutter
-87fb2ce3554c7f0f Granular Pad
-6d8b359878fc9803 Odd Octaver
-7b68a70e4f0fcb51 Wide Chord Pad
-38117a02cd0da74b Minor Chord Stab
-83ac041e925e5a32 Ring Bell
-932e520a9ece0840 Tape Wow Dub
-0a180d896475547f Clocked Bass
-46089f9b199fc9a8 MPE Glass
-a36ba30c9cc5ec55 Crushed Trap
-0c379c5e1c9bc331 Formant Scream
-47437beec6d4a51c Self-Osc Drone
-3a871567650b8981 Tremolo Keys
-3accbb27bdf88e6a Resonator Bell
-9c24b49afcd344df LFO 4 Sweep
-ce245d78e6bfc152 Quad Mod Pluck
-c962b2ac700b0f99 LFO 3 Wobble
-3a3f7785a1f212eb Arp Glass
-8636b5aa83446401 Resonator Pluck
-a5dd88b770f1ba08 Sub 808 Arp
-378453273bb9d974 Vocal Stutter
-4a48d4b4362ad465 Tape LFO Drift
-16df676bc0def0c1 Ladder Sub
-83b8a8ef72ac7a35 Diode Acid
-cf145e7ab9efef79 MS-20 Growl
-96598004f4233c08 Hyper Reese
-7af6857fa340b881 Comb Bass
-a7514bb372ebe664 Wavefold Sub
-815a38fa331f44fb FM Donk
-37a54f825dab9566 Sync Stab Bass
-f536e100700a1326 Neuro Formant
-32a9db1a02de65e7 Pluck Sub Bass
-eb0725a1c6574fc0 Octave Hyper Bass
-19cfb5917cb57f85 Rubber Mono
-09236f3b899366e5 Ring Bass
-9096a45360126a09 Deep House Bass
-178567c2a6327e68 Warp Wobble
-fb7e98dca4dda7ff Morph Filter Bass
-f95606a63a972a13 Tape Sub
-76dbf47a75359990 Distorted 808
-58c2e6624f68fe94 Dark Ladder Pluck Bass
-b8ca43d3d1b06ba4 Per-Voice Wobble
-bb5cfd150bd708d0 Supersaw Anthem
-b326a62b8882b68f Ladder Lead
-f1af319826da0acf Self-Osc Whistle
-81a3385a10a099fc Sync Scream
-a7fe95d650354611 FM Brass Lead
-8c8538416aa882b8 Hollow Pulse Lead
-ed70275a0bf955bf Talkbox Lead
-8d9b96c747802f70 Chip Lead
-4e14d9aad34b3bbe Diode Screamer
-2645942b86f3f606 Glass Lead
-c34c38580566bfbf Soft Saw Lead
-cacc1839f0cc04bb Ring Lead
-13746bbcf3ad4741 Fifth Stack Lead
-05693f7e34bccd49 Theremin
-a3f438b5171c0f1c Acid Squelch Lead
-802868cc271693a6 Stereo Bend Lead
-3e94a070da6aea86 Vintage Mono Lead
-d0fbd1179188a75c Octave Screamer
-185e5a2c5e0d4930 Pan Flute
-739369826d80b793 Ladder Pluck
-a31bdaea20e8a046 Supersaw Pluck
-ef37cd93001c7367 Comb Harp
-fbcf917e7cc98465 Nylon String
-fc42ff4ae009b7aa Pizzicato
-d071052de9e61dd7 Diode Blip
-dad037031cd2cbff FM Pluck
-db501dda0db73f88 Kalimba
-565c3dbd02b78981 Warp Pluck
-deaf7420d1268e8d Formant Pluck
-5e9ccc162768ec2d Muted Guitar
-2f96c688b35adc93 Glass Mallet
-2b8791ac14eb3b89 Resonant Drop
-f02775f9e3405615 Plucked Bell Stack
-bd90310af9186145 Vowel Pad
-2b7b06a91d81d124 Supersaw Pad
-32f2f2c2faa7fbb5 Comb Choir
-5b26bdf07a79ce87 Curve Motion Pad
-2f2a6b3c7216aa2d Dark Matter
-313c8ed676cbd486 Shimmer Glass Pad
-96a68054fe2fe3c6 Sweep Pad
-5777157194f5a454 Octave Stack Pad
-d53114f08c7d65b1 Pulse Width Pad
-b99b0e874adae110 Breathing Pad
-7fd569b8193c0df9 Tape Strings
-0ed569750c25883a FM E-Piano
-979e06a8c3b962d3 Warm Clav
-9b785db1d2db62ea Toy Piano
-568d8fd2157b871e Digital Bell Keys
-32e03515c045a9d0 Harpsichord
-efa64cb1e1a056d6 Vibraphone
-f33c0acfb8ca4a11 House Organ Chord
-859bbe822decefe6 Stab Ladder Chord
-05c0af9030ff82f3 Dub Chord
-c619274e3b6e0381 Lo-Fi Chord
-1bf0d912549840ee Sus Pad Chord
-e13bacbdf4c88fc4 Power Chord
-e5b69bb1e6970ba7 Minor Glass Chord
-3ab4f9ded7df5711 Ladder Arp
-064c74b409b3bad9 Random Glass Arp
-1881a0a25f50c399 Acid Arp
-b4c30407294b6772 FM Sequence
-ccc103c4fa009ba3 Trance Gate Arp
-d4cf04e2555af7b3 Bouncing Ball Arp
-28b7fa5dc3e43296 Chord Arp
-d536b51752a63b53 Comb Cathedral
-743f0a368f95de45 Self-Osc Choir
-7f92664c4a550c5e Ring Drone
-a21c122fe52443f2 Stairway Drone
-c56eaa019e0b0c39 Tidal Drone
-bb04a3e2b577d702 Bowed Metal
-5377b47778c11dca Riser Sweep
-afa94c74e53c1118 Laser Zap
-537a84ebc226dbc7 Noise Sweep
-1bd598aa290f2b08 Alarm Siren
-4e5d53be3c0d7410 Glitch Gate
-8ed0dd35da9f6978 Down Lifter
-3b52f4af7a50809f Freq Shift Wash
-e9bc7d29ff135239 Soft Synth Piano
-ee5319555c23540b Pulse Arp Down
-88659825e8f373df Converge Bells
-0a487aae51773090 Deep Space Drone
-f91e6862a2042edf Oversampled Grind
-f92e58038a8a4c05 Stutter Hit
-e512cd48420e4e29 Radio Tuning
-fc6bf0d8f5f5f04d Ladder Swell Pad
-db1ce843993f6d14 EQ Sculpted Pad
-06359412899da514 Sitar Pluck
-9dbd7be0d58f91a4 Legato Glide Lead
-f99df817b3fa44af Chaos Kick
-f07f1484ddbf5623 FM Snare
-ae1f060b815db4ca Metal Hat
-b38258b17ccd8fce Granular Clap
-1dd3348a2306fcfc Drunk Tom
-bea61943952f0e3e Spectral Rim
-9512f48c249b4664 Operator Bell
-32fc5abdb62703ae Through-Zero Growl
-7ae88f7076b9f42d Feedback Choir
-2ecf0503e86df3d9 Key FM Scream
-e911875d61023ba1 Stretched Glass Keys
-d8d09e7b257e7f12 Formant Shifter
-13c440974a9e96f2 Harmonic Cut Pad
-ea3d3d1bd98f0f96 Smeared Organ
-d5f2be3fb8ffbf68 Shift Bass
-6b7b1f4d52e5029d Grain Choir
-36da3332e059126f Swarm
-e6d2b8efed45c901 Vinyl Dust Keys
-d13a94a7c292fbe5 Frozen Grain Lead
-18b50744d4a9a6af Lorenz Bass
-d42decb6ba0e8982 Drunk Tape Keys
-3cbeccf228b303d1 Chaos Filter Pad
-c6453531575ef646 Gated Supersaw
-d62bd71fac5d4832 Swing Gate Pad
-3e4285e1d1590c92 Stutter Stab
-a0431b49ea8be6ae Pentatonic Rain
-743daf608e25a35e Scale Walker
-c8773d84dcaafbad Hirajoshi Spray
-8709784b31b79759 Blues Machine
-7c30e5c49386a286 Granular Riser
-750fc57925cc5065 Lorenz Radio
-d9cd69338af5ca88 Audio Rate Siren
-5a6af59ee3cb1027 Bitwise Arp
-823f2939e99d18d4 Throat Drone
-8b50004eedd4cc71 Hammered Strings
-f5d6ff0a5c192428 Pedal Bloom
-77d40ee3038e50a2 Honky Hammers
-a4c6842cdc088c1f Bolted Strings
-fa287e3caa8631f1 Bowed Board
-0e298889032412fb Osc-Struck Strings
-8c3afa06ac52e093 Euclid Pluck Machine
-57ecef083b0b6397 Probability Bells
-d1fbdc000f6304ff Strummed Harp
-eb4cfd448e5aee30 Euclid Kalimba
-e75c620302ee4cba Metal Plate Hybrid
-a66f7797e44520a5 Bell Shell Hybrid
-40a95de674199fb7 Glass Shell Hybrid
-d5993a15f26d8285 Supersaw Bell Body
-0ae48a520a73fc46 Tine Keys
-af7fa69c2a902169 Reed Keys
-4df937d6de1505ca Live Body
-2cd63c4243817bb7 Live Wah
-92b19bc1392b1119 Live Grains
-90597011465b8362 Live Strings
-e85646bfbea5ec96 Felt Hammer Board
-a256c8f17bab73d8 Nylon Twelve
-2f3efedcde7d7dc9 Cello Section
-af67f036826c090b Solo Cello
-6f132af738113170 Harp Cascade
-be9bafa81763ab37 Detuned Zither
-82b5a56d42062d84 Slide Fiddle
-f9d706c8d1c71b86 Contrabass Growl
-f42207222846909f String Ensemble Wide
-552d1f98d8046fba Six-Layer Stack
-5d9f304e996b84fb Fifth Engine
-a2f975d7982fd7ca Route Split Pad
-775a10f1eb440a1c Layered Sync Choir
-e3cf5e5849be0479 Modulated Route Bass
-8e1ef3df2e85f3e1 Lorenz Wash
-bc60f4bca4d307bb Pendulum Swing Pad
-e89a6dc8b307b4bf Spring Bounce Bass
-3b65b0fa5983ebb1 Double Pendulum Chaos
-426e3729a40e770a Henon Glitch
-d454ee32469eed17 Rossler Tide
-db93957f11a194cb Stick-Slip Growl
-c7abf335c32b0d15 Bouncing Ball FX
-d175a8cfe45b57c0 Bright Concert Grand
-d6d8a82eabc8d6da Detuned Saloon
-8d8d45e2d7a17e31 Prepared Piano Bells
-cbacea4db00f536d Toy Grand
-4b461ecab0c0d75b Dense Board Piano
-b920ec338b8f5da1 Vintage Tine
-bc78b58d91d4c96f Growl Reed
-b8a84805577dab96 Chorused Tine
-e7eb53facc17bed5 Distorted Tine Rock
-43ea3f965d0dae09 DX Stack Bass
-0eaa4e40eff53d6a DX Bell Pad
-05ce4c03143bc791 Two Pairs Keys
-3d3ea18abb2fc16c One Drives Three
-dc9e816d4a4854d3 DX Keys Classic
-fe32c7f978e89876 Ratio Snap Bell
-ecc99d9222ac281c Fixed Freq Clang
-581f3acc7b92f5cb Feedback Chain Bass
-09ccb5493cf727ca Six-Op Organ
-ade57a8d9df2a383 Inharmonic Pluck
-da6bad883cad1135 PD Casio Lead
-f219a1727562c9d6 Warp Stack Bass
-7939372c88c352ca Envelope Warp Pluck
-c7fd07dbba918cd0 PD Formant Voice
-6037e137eee2ab9f Dual Stage Warp Lead
-a243a1d9142ef873 PD Metallic Bell
-5aa34d8acab4fccb Warp Envelope Pad
-289a375f42b8de86 PD Growl Bass
-38bcae87305cc914 Euclid Bass Sequence
-d9f6619058fc0690 Prob Seq Bells
-12553dc1b5ef6e1d Strummed Pad
-e62167f78886ca07 Ratchet Arp Machine
-8cdba8e5cd3b63ce Euclid Trance Gate
-c7a4ff174814d3d6 Scale Spray Keys
-c84b1a81168bb14f Prob Seq Drone
-f246965b3607855a Euclid Exciter Pluck
-9a605e7b6dc89f71 Marimba Bar Body
-40e084aba59fd9a0 Vibraphone Plate
-3f09ffb2666d3f72 Church Bell Shell
-27ec7a193a8c33e5 Glass Chime Body
-47ca0f49b21bd3e7 Coupled String Body
-6898d0a5f1c4000b Feedback Body Growl
-905c980007984c9d West Body Pluck
-c4d57ff438c2f73d Deep FM Bell Body
-34aaeef9fc494b2f Struck Board Pad
-8ff06825036494c7 Sympathetic Body Drone
-a00bfb6b0ff0e035 West Folded Bass
-8cd4687118e13443 Buchla Bongo Melody
-723a69de9520b7de Steiner Growl
-3dade042562dd76b Vowel Bank Voice
-33f3d6a95635e5b8 Talking Filter Lead
-67316bf85e881f32 Twin Peak Pad
-ee8638eec2b79567 OTA Squelch
-f303ce5b9d9c5dd2 Comb Morph Pluck
-7b2658f90b6ea181 Phaser Notch Sweep
-d23a21c65da284c9 SEM Classic Lead
-3a5ccbe2fe04d82e Feedback Guitar Drone
-f514f2522f9e4fa2 Screaming Feedback Lead
-3f10910a7056bf1c Vector Corner Morph
-e494fbbf7d02f8f7 Vector Path Drift
-71233c1d4c0ae6a7 Feedback Distance Growl
-60ffe83427ed6f5e Vector Strike Pad
-dca767fff431a1f7 Bounced Bell Grains
-9f2cab9f6badc56c Resampled FM Texture
-b934b143a7ac17ea Baked Chaos Loop
-ff3eb651bb9a8765 Reversed Piano Wash
-daf3227aa567e780 Frozen Feedback Table
-51eca59b9d10ef01 Tabled Cello
-9c0b4e4ad21ae9c0 Live Comb Wash
-7fa815f016036bac Live Feedback Loop
-4abf5dfc00526c25 Live Struck Bells
-34f8dbc3307bbdff Live West Fold
-2f73ff450e7d4c0a Live Vector Morph
-faae3f53d5524062 Live Ring FM
-962a1e7201a13e17 Live Granular Delay
-d61b6043d4766975 Live Formant Filter
-0957a58b1c726fdb Live Feedback Strings
-eed14f02248c390f Live Twin Peak Wah
-c297b1f8f1b96dee BRASS 1 (ROM1A)
-16063c43b689953d BRASS 2 (ROM1A)
-41ce5029cee990ad BRASS 3 (ROM1A)
-ed8cbc3ce2881b85 STRINGS 1 (ROM1A)
-e4a0e11750a93a8d STRINGS 2 (ROM1A)
-0fb9b4abcf695170 STRINGS 3 (ROM1A)
-d9646d6eb446a011 ORCHESTRA (ROM1A)
-f3242075a9d46389 PIANO 1 (ROM1A)
-3408d3403d37a4e2 PIANO 2 (ROM1A)
-38b1d8cb746bfbf2 PIANO 3 (ROM1A)
-2b03be3dbe877910 E.PIANO 1 (ROM1A)
-ce74113084b11169 GUITAR 1 (ROM1A)
-6da430449de8ed65 GUITAR 2 (ROM1A)
-db64ec56a500c5c8 SYN-LEAD 1 (ROM1A)
-982905f3c683234b BASS 1 (ROM1A)
-d4a3eee166e53471 BASS 2 (ROM1A)
-3467e0f2501f52db E.ORGAN 1 (ROM1A)
-7fee838704f90048 PIPES 1 (ROM1A)
-c74c4cd3ec0ca1c2 HARPSICH 1 (ROM1A)
-a4d1191048c09803 CLAV 1 (ROM1A)
-a501c2996d60915e VIBE 1 (ROM1A)
-dd59d24beeaf041e MARIMBA (ROM1A)
-921b050b7b65d3aa KOTO (ROM1A)
-647759f143cd4000 FLUTE 1 (ROM1A)
-a65902320748d65a ORCH-CHIME (ROM1A)
-e2ea811ff2993102 TUB BELLS (ROM1A)
-3e5110a6d6ed0b1d STEEL DRUM (ROM1A)
-438a280af64b7563 TIMPANI (ROM1A)
-34fee3a4743c6261 REFS WHISL (ROM1A)
-5b67ae67aaff6c11 VOICE 1 (ROM1A)
-3cb9311e6baa3fd0 TRAIN (ROM1A)
-8d2f30d1ebdcf78d TAKE OFF (ROM1A)
-0de23b65f4d85a73 PIANO 4 (ROM1B)
-5ef987a4ec5ec689 PIANO 5 (ROM1B)
-5166b988b87acbf0 E.PIANO 2 (ROM1B)
-b3fb7aac351ad334 E.PIANO 3 (ROM1B)
-ae4d4bccb1dbc542 E.PIANO 4 (ROM1B)
-a2f83fdd51087aca PIANO 5THS (ROM1B)
-bebb17c81c5956e5 CELESTE (ROM1B)
-b1d36f0cb41b0cc9 TOY PIANO (ROM1B)
-801fab876284df45 HARPSICH 2 (ROM1B)
-e9a8f82d90481788 HARPSICH 3 (ROM1B)
-3903c1fdb2a1d8d8 CLAV 2 (ROM1B)
-d8384eaf8e8ee139 CLAV 3 (ROM1B)
-4dba03ea49ab20dc E.ORGAN 2 (ROM1B)
-58bf4500939cd9a2 E.ORGAN 3 (ROM1B)
-6ee667120a2693ac E.ORGAN 4 (ROM1B)
-ee63ab5334001a5d E.ORGAN 5 (ROM1B)
-9167aefe8c4a0da2 PIPES 2 (ROM1B)
-f4ec2adf084d47cb PIPES 3 (ROM1B)
-2837c2cb4f57c93a PIPES 4 (ROM1B)
-f89f40330adf56aa CALIOPE (ROM1B)
-8c2074a8738ba64d ACCORDION (ROM1B)
-2f0bb51197527863 SITAR (ROM1B)
-dcfb001182b994fd GUITAR 3 (ROM1B)
-8809f08af8261055 GUITAR 4 (ROM1B)
-9ae55a0232f8c71b GUITAR 5 (ROM1B)
-d8701f64b28f38c0 GUITAR 6 (ROM1B)
-33d536aa4f0e515a LUTE (ROM1B)
-73fb19d65066e081 BANJO (ROM1B)
-9450f902a5096a3a HARP 1 (ROM1B)
-32dbc58967f3b517 HARP 2 (ROM1B)
-25e76e6e7923bbf0 BASS 3 (ROM1B)
-a568b29a5e1656ed BASS 4 (ROM1B)
-bd01b26c3f725de5 PICCOLO (ROM2A)
-cb170b62cd48d7a7 FLUTE 2 (ROM2A)
-f24b5dd82e349341 OBOE (ROM2A)
-26e6929daf994a6a CLARINET (ROM2A)
-f24122480985e4d6 SAX BC (ROM2A)
-973cac97a5819e55 BASSOON (ROM2A)
-19409b4443ba5b04 STRINGS 4 (ROM2A)
-cfb31cf316a3941c STRINGS 5 (ROM2A)
-3acd6f24c31e9543 STRINGS 6 (ROM2A)
-4c314d23506c54ca STRINGS 7 (ROM2A)
-924054c67d244b3d STRINGS 8 (ROM2A)
-b32f835020e92272 BRASS 4 (ROM2A)
-dec0645d42f931d4 BRASS 5 (ROM2A)
-3775e0ff9d5bbd84 BRASS 6 BC (ROM2A)
-81d9d487a0cb686c BRASS 7 (ROM2A)
-9c4635b63f83076d BRASS 8 (ROM2A)
-5e3e98885afad761 RECORDER (ROM2A)
-732b6e0c7808468c HARMONICA1 (ROM2A)
-f7f886cb9eb230c6 HRMNCA2 BC (ROM2A)
-d98dfa9d31680869 VOICE 2 (ROM2A)
-d1de71e6c243a8c7 VOICE 3 (ROM2A)
-fd21642fcc2285b7 GLOKENSPL (ROM2A)
-3bf8dd07d62b4c1c VIBE 2 (ROM2A)
-92aba10fb66d2222 XYLOPHONE (ROM2A)
-f0bad0823d6dbbcc CHIMES (ROM2A)
-5fae267c91630d18 GONG 1 (ROM2A)
-277fbecf01cf1c81 GONG 2 (ROM2A)
-e8f8657767b63452 BELLS (ROM2A)
-98f505bd376c44f3 COW BELL (ROM2A)
-08d761e79575aee7 BLOCK (ROM2A)
-0298788fe6803ff4 FLEXATONE (ROM2A)
-24299d1b49bfc610 LOG DRUM (ROM2A)
-39d93333c5169292 SYN-LEAD 2 (ROM2B)
-a09751add3abd62e SYN-LEAD 3 (ROM2B)
-3da9585c28379884 SYN-LEAD 4 (ROM2B)
-5abc9155b2a9e5ad SYN-LEAD 5 (ROM2B)
-47520c26685f2f16 SYN-CLAV 1 (ROM2B)
-74fe357834121cb1 SYN-CLAV 2 (ROM2B)
-5dc254357f495478 SYN-CLAV 3 (ROM2B)
-4fcf95efc5d76ac5 SYN-PIANO (ROM2B)
-398b4f8769aedaae SYNBRASS 1 (ROM2B)
-82b6a4ed2197dfb4 SYNBRASS 2 (ROM2B)
-00703e4c6df7a9ed SYNORGAN 1 (ROM2B)
-d1556e11e4ec4a57 SYNORGAN 2 (ROM2B)
-e8c97f666acfe024 SYN-VOX (ROM2B)
-5498be08743ab028 SYN-ORCH (ROM2B)
-aae827ade397b220 SYN-BASS 1 (ROM2B)
-4a83d3719fde5661 SYN-BASS 2 (ROM2B)
-273608f488dd1abc HARP-FLUTE (ROM2B)
-188a78ee84177907 BELL-FLUTE (ROM2B)
-c85fc81959cc8c9e E.P-BRS BC (ROM2B)
-4ba99eabb25d8b9a T.BL-EXPA (ROM2B)
-721681a950677fed CHIME-STRG (ROM2B)
-e7e55f395c64cb83 B.DRM-SNAR (ROM2B)
-37507906f5af3749 SHIMMER (ROM2B)
-37653d6bd9e6c9d9 EVOLUTION (ROM2B)
-cb2963c4d63ca8fd WATER GDN (ROM2B)
-afc39d69be322a4c WASP STING (ROM2B)
-e2ac50272d0ff419 LASER GUN (ROM2B)
-9663256e6255a203 DESCENT (ROM2B)
-ddacc7e3c5b07a83 OCTAVE WAR (ROM2B)
-03b8d71387c128c8 GRAND PRIX (ROM2B)
-db305b00679eb253 ST.HELENS (ROM2B)
-9627c3fce5ccf7bb EXPLOSION (ROM2B)
-ad5089cfa123fb7e FLUTE 1 (ROM3A)
-65ddfee40c98d4ee HARPSICH 1 (ROM3A)
-4376f361b8924c56 STRG ENS 1 (ROM3A)
-42c22cb4a7358a0e BRIGHT BOW (ROM3A)
-1535bd5faf1895ee BRASSHORNS (ROM3A)
-7daed87603eac125 BR TRUMPET (ROM3A)
-cb8b588f585df767 MARIMBA (ROM3A)
-a40fcc71733b4ef9 E.PIANO 1 (ROM3A)
-42ee089460f1a866 PIANO 1 (ROM3A)
-7fd46bc9238ba9e4 PIPES 1 (ROM3A)
-9f92b8a37b251ab7 E.ORGAN 1 (ROM3A)
-61e3c5caa76f6ea7 E.BASS 1 (ROM3A)
-0fc36bcf7fefcbf9 CLAV 1 (ROM3A)
-66b0b5e6a861913c HARMONICA1 (ROM3A)
-75503c6ed000a4a8 JAZZ GUIT1 (ROM3A)
-dd134f61dc04695c PRC SYNTH1 (ROM3A)
-d80ae0ac6a02927e SAX BC (ROM3A)
-a9e902b9cb206f3c FRETLESS 1 (ROM3A)
-39b7c3102c1b72ea HARP 1 (ROM3A)
-0dbea37cf0862b58 TIMPANI (ROM3A)
-b0f53aacaf9bca8b HEAVYMETAL (ROM3A)
-1675731679416b31 STEEL DRUM (ROM3A)
-a0b53628f9fc92bb SYN-LEAD 1 (ROM3A)
-2dd0fed290a43ed2 VOICES BC (ROM3A)
-0f47ae83eec19a6e CLAV ENS (ROM3A)
-061ea1e06432e8fb LASERSWEEP (ROM3A)
-54452852843605a4 TUB ERUPT (ROM3A)
-12664f545d8f3665 GRAND PRIX (ROM3A)
-265595acc5df3d57 REFS WHISL (ROM3A)
-dd21c4526d294bc4 TRAIN (ROM3A)
-a777209b3b061ba4 BRASS S H (ROM3A)
-8d2f30d1ebdcf78d TAKE OFF (ROM3A)
-db5c833e5787f7b4 PIANO 2 (ROM3B)
-cb232b25b3150a5f E.GRAND 1 (ROM3B)
-471e12e1b06203b8 E.GRAND 2 (ROM3B)
-d69dca57976a1a0c HONKY TONK (ROM3B)
-896f781c58d663ac E.PIANO 2 (ROM3B)
-fbddf80bd4944dda E.PIANO 3 (ROM3B)
-8a3500fb4c1791e5 E.PIANO 4 (ROM3B)
-9f3104bad5411041 CELESTE (ROM3B)
-1ba2e2fae0f95e70 FUNK CLAV (ROM3B)
-c9b24f58fd6d6e99 CLAV ENS 2 (ROM3B)
-12580c2b44178fb7 PERC CLAV (ROM3B)
-99c62a4960541235 HARPSICH 2 (ROM3B)
-208d18361bdd29bb E.ORGAN 2 (ROM3B)
-f4a6a284bcd60ee6 E.ORGAN 3 (ROM3B)
-1026e5d271be995f 60-S ORGAN (ROM3B)
-5a2d5d29853a629b PIPES 2 (ROM3B)
-9066a04efe5e9bfe PIPES 3 (ROM3B)
-9cc6387434a41101 CALIOPE (ROM3B)
-c0406747766fcee5 ACCORDION (ROM3B)
-3404c2b71f6d170a TOY PIANO (ROM3B)
-295a64026e7f282d SITAR (ROM3B)
-63e373782321c67f KOTO (ROM3B)
-e116674b3087f8a3 JAZZ GUIT2 (ROM3B)
-1816448e7fd35f97 SPANISHGTR (ROM3B)
-7077549888b15dc3 FOLK GUIT (ROM3B)
-577a8b6c3abd43d6 LUTE (ROM3B)
-73fb19d65066e081 BANJO (ROM3B)
-938fd926d36f77f2 CLAS.GUIT (ROM3B)
-6288502101abe7cb HARP 2 (ROM3B)
-6b2364d445cd15c5 E.BASS 2 (ROM3B)
-cba2773e77af18a2 FRETLESS 2 (ROM3B)
-329d06771f72b853 PLUCK BASS (ROM3B)
-fe72997afba92372 PICCOLO (ROM4A)
-c2b7f082e99a46da FLUTE 2 (ROM4A)
-4f1b3a6d8cfde586 OBOE (ROM4A)
-eb2663bfd363718f CLARINET (ROM4A)
-58ebe86befb64abb BASSOON (ROM4A)
-3ad27eee0d370ce9 PAN FLUTE (ROM4A)
-70af1c812f803f60 LEAD BRASS (ROM4A)
-8375f6184ef0878b HORNS (ROM4A)
-4713e24065e45f44 SOLO TBONE (ROM4A)
-49a4a3a4964dcecf BRASS BC (ROM4A)
-f921e8cbc0b2c3c4 BRASS 5THS (ROM4A)
-4d73911b68c035f9 SYNTHBRASS (ROM4A)
-38df966efb0c9b1f STRG QRT 1 (ROM4A)
-abcab54ac1baa3ce STRG ENS 2 (ROM4A)
-d5804af68dcddaae VIOLA SECN (ROM4A)
-ecf6e27047242332 STRGS LOW (ROM4A)
-e032060672f18ab2 HIGH STRGS (ROM4A)
-bb9faca236e5942f PIZZ STGS (ROM4A)
-4f3fe48748d6e062 STG CRSNDO (ROM4A)
-6d0fb9a0a5d73ba2 STGS 5THS (ROM4A)
-c7737a21f23fa9f3 BELLS (ROM4A)
-e85d598f52341ccd TUB BELLS (ROM4A)
-3dbeb006ecb9e898 RECORDERS (ROM4A)
-f0bad0823d6dbbcc CHIMES (ROM4A)
-b43f1950ec01d60d VOICES (ROM4A)
-92aba10fb66d2222 XYLOPHONE (ROM4A)
-98f505bd376c44f3 COWBELL (ROM4A)
-08d761e79575aee7 WOOD BLOCK (ROM4A)
-eb311e025abf93c4 FLEXATONE (ROM4A)
-1860609a2d515c7a LOG DRUM (ROM4A)
-fd21642fcc2285b7 GLOKENSPL (ROM4A)
-fa285222224c0436 VIBE (ROM4A)
-6dc6f143b5b00c8d CLAV-E.PNO (ROM4B)
-a585f429a88e5b08 PERC BRASS (ROM4B)
-6efed8efe7614b3b PRC SYNTH2 (ROM4B)
-92ae0ed0aec78c0f HARPSI-STG (ROM4B)
-32fba614f11dec63 CHIME-STRG (ROM4B)
-273608f488dd1abc HARP-FLUTE (ROM4B)
-188a78ee84177907 BELL-FLUTE (ROM4B)
-8cdc323499313da7 STRG-CHIME (ROM4B)
-9bce6abdbd0f19b9 STRG-MARIM (ROM4B)
-768e9a3710d65b23 STRG-PIZZT (ROM4B)
-b36147747ed7b86d ORCHESTRA (ROM4B)
-f119f3a0e70c7db8 LEAD GUITR (ROM4B)
-4fb1b52ec47705c5 PIANO-BRS (ROM4B)
-079617d28ad336f5 BRS-CHIME (ROM4B)
-f03d6a36af2402b3 B.DRM-SNAR (ROM4B)
-4e8e90737622fd04 E.P-BRS BC (ROM4B)
-c294a3e4e8cd34d1 ORG-BRS BC (ROM4B)
-e4424d43da4b852c CLV-BRS BC (ROM4B)
-6929b8884960b47c WHISTLES (ROM4B)
-804a72bf55ed7853 FILTER SWP (ROM4B)
-4cec1cb454d53e04 FUNKY RISE (ROM4B)
-1b4dcf6755a8293f WILD BOAR (ROM4B)
-37507906f5af3749 SHIMMER (ROM4B)
-97b6c52e9dd95b79 EVOLUTION (ROM4B)
-cb2963c4d63ca8fd WATER GDN (ROM4B)
-afc39d69be322a4c WASP STING (ROM4B)
-7a06722bda2d138d MULTI NOTE (ROM4B)
-7855c7b15b5ea7be DESCENT (ROM4B)
-ddacc7e3c5b07a83 OCTAVE WAR (ROM4B)
-6e89584e05478ea7 ..GOTCHA.. (ROM4B)
-d57858175f8def9b ST.HELENS (ROM4B)
-515e64fef91042bb EXPLOSION (ROM4B)
-9b88409a0ccc5c03 Say Again. (DEXED01)
-30b6febaf1d22dbd LAURIE (DEXED01)
-db38add343b0d944 Beatmehrdr (DEXED01)
-4a288ff0b20541e0 PHAROH (DEXED01)
-941530a135f871e9 Chroma 5 \ (DEXED01)
-fe37df01ff26ec55 Lavitar \ (DEXED01)
-f9bd66ee1e7c4605 SloSwl //\ (DEXED01)
-d9ed8f3e5db2dfee OB Genviv\ (DEXED01)
-fae5ca5186b3b92e SAW EM UP (DEXED01)
-114dae21da342561 LFORez ++\ (DEXED01)
-045e25e7ec89dfc0 ENCOUNTERS (DEXED01)
-2d168e4f69d6c59f Thunder 3 (DEXED01)
-10fa893fffc39a0b EchoEcho 3 (DEXED01)
-be427b371f10511e -ANALOG 1- (DEXED01)
-2f5fd11235503ba3 P.ICE 25.1 (DEXED01)
-d32ede0a803079d1 FLEXI 4 (DEXED01)
-9b8e5f20b9770281 ARP 2600 (DEXED01)
-8c78a5945145cce4 Arp+BuzzRs (DEXED01)
-43dde2269097566e TRW (DEXED01)
-5170da07c6314743 MIRIDOR 1 (DEXED01)
-775dc719d19d01e8 DEVIL TACK (DEXED01)
-7929e095772983a6 RUMBLE 1 (DEXED01)
-8abeebe5e1b234fa CASCADE 21 (DEXED01)
-afdfeb5c84d33bcb C,D,Eb,F (DEXED01)
-59b498e4a4130e77 TundStatc^ (DEXED01)
-f8ca187145b4512c -WOBBLE 1- (DEXED01)
-b749c2cd34561f69 FILTER-SWP (DEXED01)
-dacc2a390b924b70 SAHARA (DEXED01)
-639e11f4755022d9 ELECTRON 1 (DEXED01)
-5844f0bc1ff5677f BANKS, T. (DEXED01)
-5ee7efe6deeb9032 Slow3D Pad (DEXED01)
-7329463e10611234 LFO SWEEP (DEXED01)
-5c99f796d7fd357e Tresillo Gate
-729007e0e182fcf8 Seven Over Four
-fc69c470d5b685a1 Breathing Choir
-a6c5edbaf0ae87ec Gated Cathedral
-62a90495d3da803b Triplet Arp Through Gate
-b541e6926b5ee46a Dotted Five Drone
-dd303866897220f5 Half Time Gate Bass
-d1e6441b09ca8b20 Euclid Gate Stack
-8cb557c60e4f18b5 Gate Build Riser
-dd5d0ef543cf7775 Stutter Bell Machine
-79d24597ee58d439 Random Gate Choir
-eff9c5ce91d56bfa Acid Fold Lead
-a192f3cc8a5a1e54 Arp Gate Bass
-0e0a243a4942eba3 Bowed Choir
-4dfffb718bbf95a4 Bowed Lead
-78526ef3a91a6022 Bowed Piano
-c2d870d067cfcd9e Cable Pluck Bass
-d9add07233702b38 Chance Mallets
-e88c43fc954406b4 Drop Pluck
-54e324388c096f7a Euclid Mallets
-3f278c50c24db43f Felt Upright
-777c14a7527e9ee6 FM Walk
-987ddcb290ff81f2 Frozen Hammers
-2711dc0e1dcf2722 Gate Stab Chords
-9339d672ec706baf Gated Glass Pluck
-722fb576495d18fd Glass Harp Keys
-f4b31a80723a0730 Holt Pad
-37b7ff1d9c6a78d2 Koto Snap
-d0823857fb6a8d98 Operator Bass
-76b0467dde6b82c9 Operator Clav
-c2bb3727f8f2314e Operator Lead
-16b4a3531b21fa26 Operator Tines
-bf6015367b8969a5 Pear Lead
-d5998f994c3afcdf Picked Steel
-9d9218954f8ae90a Reed Growl Bass
-883ad84e903fc8be Reed Lead
-981ef9200080630d Reed Pump Organ
-8d3a606e0d4f5431 Resonant Drone
-9c236c027baca35c Soundboard Bloom
-f32fe5757d416e24 Spray Harp
-0a3380cb7ce3fe0f Sympathetic Haze
-2eef600e0cbb49ae Tine Room
-dd93e48e509ca0e1 Toy Box Piano
-1300fc6e982ee3c8 Upright Thump
-59624adb9a865db6 West Glow Pad
-21e174e37a5e8de5 West Marimba
-56a47f87cfc84db4 Z Ladder Bass
-c75655f7db2a4c61 Operator Glass Lead
-9e69be9faea91d52 Folded Supersaw
-98c5c82001e18d86 Moving Comb Sync
-819ec643739b37bb Formant Chorus Lead
-fb0c958eb19c791b Formant Operator Lead
-f89e7a5cf9acedb7 Deep Pulse Gate Pad
-89b169212e1bbee2 CZ Gate Pad
-7a6d657a7206c1d5 Talking Saw Pluck
-f12205df5fb17d2a Cluster Formant Pluck
-db290c5b79b8a6b0 Rounded Saw Gate Pluck
-4692887f452bf64d Vowel Octave Bass
-ccaf671abd89cb98 Vowel Pulse Bass
-5eb78f6d18c8ab16 Analog 303 Bass
-5bb4096745382032 Talking Pulse Bass
-f8f65d5b84697de1 Scramble Chorus Keys
-78e51c9f63276245 Plain Hall Keys
-8f029fbad064b608 CZ Bitwise Lead
-7c6e6c730f0d917a Pulse Operator Lead
-380bd912f3f32480 Logistic Product Lead
-d22c6c42d49d2341 Twin Sine Holt Lead
-dc19ea445d36e6ee Talking CZ Pad
-285e033fd6223b8b Scramble Saw Pluck
-3852e3a184734c60 Organ Saw Pluck
-69881114fc667d88 Wavecrush Analog Bass
-a9e2f658e3c12059 Vocoder Drive Bass
-13754ed1cdd44359 Ladder Triangle Bass
-4d526ea3d768e2fc Vocoder Pulse Bass
-f25c872f595e7bcb Tine Vowel Keys
-1b1af07663f6ef28 Modal Grand
-7f1fe2e2c887e919 Lorenz Chord Pad
-18a6bb7abaa4cc14 Chaos Bell Keys
-086d94a15a5e72c9 Chaos Saw Pluck
-1d83126687ba0a8e Frame Snap Reese
-6ab2c90359606a99 Vowel Strike Keys
-f82b594c10b1ec39 Euclid Vowel Glass
-252413f020d8691d Feedback Bow Pluck
-6576b4eb68a99561 Hexagon Choir Pad
-46dc93bea20748e5 Triangle Vector Lead
-c15d221d0d3a09aa Pentagon Glass Keys
-b3d2f1b4da57ffff Hushed Grand
-ae67ac8c6bba33d9 Octave Drop Bass
-e3570d49397624ba Trance Pluck
-aea1153ba7a61737 Rave Hoover
-82a04dd645d5632e Reese Screech
-a42dd599a44be0b0 Synth Brass Lead
-8c18bd588ab3d09e Arcade Pulse Lead
-acbfa428fd7d1acd Vox Glide Lead
-c4677dfb8bc1180e Rave Kick
-8053c4acfdc6e423 Snap Clap
-9773d6b446956b18 Closed Hat
-c68c8e6012791eed Deep Grit 808
-8546cc7515e8dd07 Modal Violin
-768b87b04337283e Modal Viola
-8405fbd538721b19 Modal Cello
-038b999513f47e93 Nylon Classical
-6412a43263150b77 Tenor Uke
-11a0f5f3ba952cde Guitarron Bass
-e7bc5546200afeee Shapeshifter Guitar
-8a8279b5a6d41d65 Cathedral Guitar
-9163c3f8197336a2 Liquid Nylon
-62e13c6fc9c33ce3 Crushed Uke
-3e5383086d5b4067 Modal Double Bass
-eccb94867ced3ca4 Pizzicato Cello
-57e2ba0f2e20d005 Bowed Glass
-f5adf0baeb339526 Cistern Drone
-a0ab809030c22199 Modal Chamber Strings
-54571e232c14bef2 Fuzz Cello
-ea6524bc0d88d8b8 Bedroom Upright
-b8251aea1d354e7b Giant Plate Piano
-a5cb257534b24c94 Crushed Grand Gate
-df0d518068c046ef Plucked And Bowed
-92f05a3997191e4f Nylon Saw Pluck
+a3ea4ef4d9c57dad Init
+872cb4e0c6d4b1a0 Rip Bass
+ebb07510c6983621 Scream Lead
+3dc2e9508b702cf2 FM Monster
+a6c7b02f69c414d3 Hard Sync Stab
+29b6ef6ffc54db10 Sub Destroyer
+f0829c0e6e96e624 Comb Pluck
+761b39390a7cc4f7 Neuro Wobble
+b0ed4de0f018c766 Scream Wobble
+62ea523ac05cc9dc Metal Pad
+1cf9899febae2dc6 PWM Pulse
+ff3d8ffbeaf1765c Doom Drone
+03845bd09b2406b5 Reese Ripper
+97fa06f156fed77b Acid Stab
+de42feec5319d881 Virus Hypersaw
+6ee9547b00068244 Virus Pluck
+03d6df87aa2e97e3 KS Bell
+08d5d65be2e7b718 Virus Pad
+45f8dceb0c8d3199 String Drone
+e946b098ab073444 Tape Reese
+1d16b39858a696cf Resonator Bass
+5796f4017e1020c9 FM Growl
+c2afaf4388fbef57 Resonant Scream
+05e1eb9d621d49ae Tape Lead
+a281232c9d6b09fa Glitch Lead
+2081af77e877f82c Smear Pluck
+d88bdcf460d7d195 Tap Pluck
+8f275e33655fb136 Freeze Pad
+3ed351a9ac4442f6 Chord Pad
+588d78aadabb3985 MSEG Sweep
+f7918db9ffe19d5e Spectral Drone
+15453894059ea8a4 Granular Cloud
+a8aa811b4e8eba54 Clock Weirdo
+f755002d4c76643b KS Marimba
+60f308fa590fb381 Step Sequence
+15088b7cb9f46edf Chord Stab
+842e7693ef90b3f5 MPE Lead
+13bd50cf21b66a71 Tape Drone
+c6a447e2bcedd2f6 Neon Bass
+b0d0cb863ac28edc Crystal Keys
+ff8527d2799b50fe Vocal Chop
+86d55acf4b20811a Tape Choir
+dc2a9b15bd73b2eb Metal Drip
+601a17f65aa6dcab Hyper Pluck
+9da546ecb4b8b605 S&H Techno
+ca0b1d3115e9b96a Morph Pad
+35de706b07c83217 Rust Bass
+02fa99e439488591 Glass Bell
+bf92b54cda948a22 Warp Stab
+a01dc286c3e99d39 Sub Ritual
+7fb6c226b4a1405a Amp Solo Lead
+8c6bdae87f36f4f5 Shimmer Pad
+540b849e0f7d1b5a Metal Keys
+00ca8032dcd70e6f Vocal Pad
+3e9a65054954c04b Sub Tone 808
+05a830df40873d67 Feedback Drone
+4231cfc7baec9bb4 Frequency Shift
+1634db2b26eb1a26 Vowel Lead
+b0ee9751345b7e41 Reverse Stutter
+3f188e9a12fc0527 Granular Pad
+799578e1ec94c402 Odd Octaver
+e0e0857afe419638 Wide Chord Pad
+b860ecab7738c0d6 Minor Chord Stab
+4b65b7171d7df9e9 Ring Bell
+c81593e6617c324c Tape Wow Dub
+e3ce6ed65bc68608 Clocked Bass
+60b5ee5bb64a6742 MPE Glass
+3accfaeaa13d4535 Crushed Trap
+3d3e07a03911e9df Formant Scream
+6431849346be5e0a Self-Osc Drone
+efd1100918dca472 Tremolo Keys
+88378ad69f62ddbc Resonator Bell
+13e8ed57518b83f0 LFO 4 Sweep
+744dc18255e88a79 Quad Mod Pluck
+805d71ea3db9669d LFO 3 Wobble
+4ed7ad8f659ed745 Arp Glass
+93afbba1d92f6610 Resonator Pluck
+5131197b36fc2fe2 Sub 808 Arp
+d5fe365d77bbfd5c Vocal Stutter
+665c2da15bfc3b8d Tape LFO Drift
+8f87b04b9cfe4acf Ladder Sub
+8ab9f3c04229e735 Diode Acid
+42d9d7354c322910 MS-20 Growl
+d06578737c20d5b6 Hyper Reese
+5372da61314fdde3 Comb Bass
+e9683ef10238b7a0 Wavefold Sub
+11429a7ad74c4d9c FM Donk
+3e8711745729e5cf Sync Stab Bass
+8a010f166e4264c3 Neuro Formant
+6a68c1ab9e277f8b Pluck Sub Bass
+23b0a8a8a850c6ed Octave Hyper Bass
+6ca026f50aa660dc Rubber Mono
+c1ea47ac629e2094 Ring Bass
+88bf669a27dd4f4b Deep House Bass
+23c60f5a35b91b11 Warp Wobble
+4f7910b209344fd8 Morph Filter Bass
+295efeb2f74ad657 Tape Sub
+621615f98bc34ada Distorted 808
+c38b14d8330284df Dark Ladder Pluck Bass
+1f08b4bb73486d4e Per-Voice Wobble
+f62daec04807f21f Supersaw Anthem
+44496bf1ffbcb7b1 Ladder Lead
+a8d471763661486d Self-Osc Whistle
+252146720471d0bd Sync Scream
+c40dc10dd143d988 FM Brass Lead
+fd09c98e853e1142 Hollow Pulse Lead
+0bcf5b6aadaa1a73 Talkbox Lead
+d675de42ba5fee32 Chip Lead
+44db6206c4c80086 Diode Screamer
+149f6ee53a746921 Glass Lead
+b9c5d8e3b97872d2 Soft Saw Lead
+19090fbc73114505 Ring Lead
+cee462d581044780 Fifth Stack Lead
+034c25f8aaf36af8 Theremin
+f95271d06a3e9389 Acid Squelch Lead
+c5a385b60728ada9 Stereo Bend Lead
+f848bc3bbdf2ebc4 Vintage Mono Lead
+7ec38ee79fbbc896 Octave Screamer
+0190b008e570074d Pan Flute
+66924614a1a32a39 Ladder Pluck
+e3109c00687ef64a Supersaw Pluck
+615de341952567c8 Comb Harp
+a43dfc8d37cbbdf2 Nylon String
+75e18d7e91dc359e Pizzicato
+1ca8db62c439bfdb Diode Blip
+5e01708c15594a8a FM Pluck
+170d18817b837a53 Kalimba
+a0072323b1b22ce7 Warp Pluck
+be78de6545c9abe2 Formant Pluck
+f867caaabc87a671 Muted Guitar
+10ea19c3a5cfc296 Glass Mallet
+b2f7ba11741e4977 Resonant Drop
+3e6ad136c28f1f36 Plucked Bell Stack
+2c1e2ea04ee98935 Vowel Pad
+f22097a8c4e6f032 Supersaw Pad
+bfd1fa1fccb36ea9 Comb Choir
+a22f8bbfa65ce302 Curve Motion Pad
+34bb521a6469fa52 Dark Matter
+591a11a5a03d1c0c Shimmer Glass Pad
+74144b4b5f45603e Sweep Pad
+6a2150f02ba17fa4 Octave Stack Pad
+626c441ed8b390bf Pulse Width Pad
+4b9aa3d911c356ab Breathing Pad
+7ce3f7d6df71c25e Tape Strings
+d411b884b2fb2d73 FM E-Piano
+876b692dabcb4a03 Warm Clav
+20acdf1a2b8f031c Toy Piano
+191bdaa7162d5658 Digital Bell Keys
+987192101cbe7db4 Harpsichord
+fefbed4af88a22d8 Vibraphone
+edb1b468f9fc64c7 House Organ Chord
+92e8b21908ec98dc Stab Ladder Chord
+a40c7f0bc9c24624 Dub Chord
+4f5d6511a1037f58 Lo-Fi Chord
+9ac37f658de05f67 Sus Pad Chord
+48456cdb4af2ba38 Power Chord
+848c1cefd266be34 Minor Glass Chord
+2d249e8e7a8648e5 Ladder Arp
+750748b1a9016dfc Random Glass Arp
+7fd65b30c6cf7a5f Acid Arp
+2aa5d7cc6cc32ba3 FM Sequence
+d6f7076713c2a7dc Trance Gate Arp
+ffdc8ff48db10227 Bouncing Ball Arp
+b21c8b1396c3f7db Chord Arp
+09f4925e881810b1 Comb Cathedral
+eb05284c3dabd79b Self-Osc Choir
+1ad7a4461bf06889 Ring Drone
+91032c02fd87af50 Stairway Drone
+4b7f33aa01a77011 Tidal Drone
+e4a3a745387bc929 Bowed Metal
+bd2f65115b1ddf3b Riser Sweep
+d6d79e2aa61658d4 Laser Zap
+0ca290d4450e8dfd Noise Sweep
+23f69a40e64a8c7c Alarm Siren
+65f19a094d57f38c Glitch Gate
+3c02a56cab39cf7e Down Lifter
+7e46af911b152434 Freq Shift Wash
+8e3e987f35276734 Soft Synth Piano
+cb6d943f2ead700d Pulse Arp Down
+632dd749f539a05e Converge Bells
+9a13ed970b8d209f Deep Space Drone
+23722380f08082ce Oversampled Grind
+bd12b59d012f7405 Stutter Hit
+e430a5e3a1985d68 Radio Tuning
+01eb9ea554fad879 Ladder Swell Pad
+94020c749b709464 EQ Sculpted Pad
+f8cb45cb4554dd66 Sitar Pluck
+f78d188052d36b70 Legato Glide Lead
+d5a7fdc94c1e6394 Chaos Kick
+9b4337bcfb0070bd FM Snare
+5a94acec80e5987e Metal Hat
+d6fb89224787a855 Granular Clap
+ea7b5362e4e36c49 Drunk Tom
+459bf02772832c05 Spectral Rim
+f467e2662a3eb4d2 Operator Bell
+2ed1f46ece3be252 Through-Zero Growl
+e27ac4836fb95eec Feedback Choir
+8b3d12750d5dc0bd Key FM Scream
+94779887a769a3fc Stretched Glass Keys
+17b3d7c6a273941c Formant Shifter
+55c5b005f9b8b27a Harmonic Cut Pad
+327ea876cdd1e671 Smeared Organ
+fd4a18f90a9e8e09 Shift Bass
+7c8b0a2cfaea9682 Grain Choir
+edc2f7b04d712e19 Swarm
+39f0880a57c319cb Vinyl Dust Keys
+0d679683279c3c03 Frozen Grain Lead
+bfcab90389ec78f1 Lorenz Bass
+86e63f8c7fad4bd4 Drunk Tape Keys
+c3fb5fbb44feef1f Chaos Filter Pad
+ab1050db8332a441 Gated Supersaw
+45efd392792d5241 Swing Gate Pad
+d85b0411fc249012 Stutter Stab
+14a3c00fde2cf6e4 Pentatonic Rain
+d2c47ac7c9fd43da Scale Walker
+6a2106961ce979d0 Hirajoshi Spray
+cecbea70a8b6f8af Blues Machine
+d7c7254f7280b437 Granular Riser
+8dcd0b47418d0aa1 Lorenz Radio
+2ea44ffd40b1cfae Audio Rate Siren
+033f324a8e3ea732 Bitwise Arp
+4fe5637cf622efa5 Throat Drone
+97561066746669e0 Hammered Strings
+eb75b62a1b79dfea Pedal Bloom
+8b09e22dfdf5c19c Honky Hammers
+70286602b996a018 Bolted Strings
+5b443794262d1ce9 Bowed Board
+9666700dc7f56716 Osc-Struck Strings
+1432a6e461dbb8d4 Euclid Pluck Machine
+57fbab0839e65ca1 Probability Bells
+d2fd06c4bbb68832 Strummed Harp
+ed60bae32b5f2836 Euclid Kalimba
+fbee1fca18ff6458 Metal Plate Hybrid
+6af53037b4d55e22 Bell Shell Hybrid
+9e5800aad91934e7 Glass Shell Hybrid
+1801d150303cf3ad Supersaw Bell Body
+49c4a5a7b8e2fe55 Tine Keys
+60eed5c0f8097ed4 Reed Keys
+1841de34e1511371 Live Body
+15b502aa13be9344 Live Wah
+1fc3f7800940690f Live Grains
+4207171d55391830 Live Strings
+bfc201ab97e85fe3 Felt Hammer Board
+47d36fcabc602c20 Nylon Twelve
+70a7c51122fe99c8 Cello Section
+a465a9e479be35ab Solo Cello
+912a46f411af2da5 Harp Cascade
+35b49e0054878ed3 Detuned Zither
+8b8f07c3e6147aaa Slide Fiddle
+8ef290120bd30134 Contrabass Growl
+c6814230f4ccd070 String Ensemble Wide
+5b437971d63aab0b Six-Layer Stack
+5631ec6a73a884ef Fifth Engine
+4051a0c562be2c72 Route Split Pad
+9d56ac9b5ff8cc64 Layered Sync Choir
+15f85d27931ec974 Modulated Route Bass
+228b3ab2777a4890 Lorenz Wash
+98edf9cef914b1b8 Pendulum Swing Pad
+54e466d6d5f0ccd2 Spring Bounce Bass
+f35e700da53a9157 Double Pendulum Chaos
+8f0c68abd80eb7b3 Henon Glitch
+03fc7d977817e33e Rossler Tide
+e080954abbaec359 Stick-Slip Growl
+a94d0619d94187d0 Bouncing Ball FX
+3c172f5edb41eb99 Bright Concert Grand
+14900880b8b7c015 Detuned Saloon
+dcd3d973a6dde3cd Prepared Piano Bells
+9f6f182eeadf73a4 Toy Grand
+7c73ae8bb44d4957 Dense Board Piano
+605fecc99cd2d154 Vintage Tine
+fdca9fd4c3df2328 Growl Reed
+69b38b4e457bbff1 Chorused Tine
+adbd4b51340e0c5f Distorted Tine Rock
+8c2732537c7f3223 DX Stack Bass
+e0a9dc94d66a1fe0 DX Bell Pad
+a52bfc9ed99c2168 Two Pairs Keys
+1e4d0e811a13d7fd One Drives Three
+74ea656ae55ab801 DX Keys Classic
+8543d2a0940c67a1 Ratio Snap Bell
+f4314849e5454a0b Fixed Freq Clang
+7eff09f9996db801 Feedback Chain Bass
+7c593599436849b9 Six-Op Organ
+37bb4160f1f2b96e Inharmonic Pluck
+9f422817e270f292 PD Casio Lead
+9076562fd67b97f8 Warp Stack Bass
+b2b5868ea53f63fd Envelope Warp Pluck
+b7ed229371388d73 PD Formant Voice
+2c0908ac4d14fa1e Dual Stage Warp Lead
+ec275d8d49bcb927 PD Metallic Bell
+d361c8c8c1b48c65 Warp Envelope Pad
+40977255bcbd1d75 PD Growl Bass
+e0ae16d06d90d104 Euclid Bass Sequence
+3542027e244dbcce Prob Seq Bells
+c75562f12864a8b9 Strummed Pad
+47f684b6292734df Ratchet Arp Machine
+4642c12a7b85513c Euclid Trance Gate
+607b6174988f25fc Scale Spray Keys
+04bf55db6e8b6327 Prob Seq Drone
+6f37629fb7be15be Euclid Exciter Pluck
+46bb7637c42c9122 Marimba Bar Body
+f257532d02fe07fa Vibraphone Plate
+38475c2cc6d5978f Church Bell Shell
+39765d1213c6141c Glass Chime Body
+9f188a272b158216 Coupled String Body
+1f1116dca9f01b16 Feedback Body Growl
+7ee714c5099ee1ff West Body Pluck
+9417fefcb7a3c0ec Deep FM Bell Body
+245c3a17d47d160f Struck Board Pad
+93ce7512d8b9f16d Sympathetic Body Drone
+3c2c1dac7e16a282 West Folded Bass
+b02d1a745a89f44b Buchla Bongo Melody
+147282620ab4d295 Steiner Growl
+6b92ffff25d6d96e Vowel Bank Voice
+fb7bc8ecae4de1cd Talking Filter Lead
+2f169c42466419fe Twin Peak Pad
+9f6397322c80f0c7 OTA Squelch
+9fd7da0a743b757b Comb Morph Pluck
+2f418db327dca1b6 Phaser Notch Sweep
+f6b7d88a1e55804b SEM Classic Lead
+3fc508c737c7b952 Feedback Guitar Drone
+dd49ff5082c0cc21 Screaming Feedback Lead
+714d307ee5850bb7 Vector Corner Morph
+4abb7da240f185c1 Vector Path Drift
+a6a533e722987df9 Feedback Distance Growl
+94193bb4ffaa460d Vector Strike Pad
+26064fb5812af4ba Bounced Bell Grains
+81c218d331056533 Resampled FM Texture
+818772ba1b927b4f Baked Chaos Loop
+0bbb72ad64aa732f Reversed Piano Wash
+62dfd68bfe7a4cda Frozen Feedback Table
+846bfe046a8d1d4c Tabled Cello
+c8335c46b9ba3d70 Live Comb Wash
+41c851c29e1c5ccc Live Feedback Loop
+15a242d2f3d36a5b Live Struck Bells
+781a0fffdfd4ae1f Live West Fold
+e1ffef9b4b2df923 Live Vector Morph
+922214dab15a7c13 Live Ring FM
+1938e0df24303145 Live Granular Delay
+989fd4ce1e7b8739 Live Formant Filter
+811b59bc0954ff74 Live Feedback Strings
+6e0f0a646a45294d Live Twin Peak Wah
+09d28ec21959e511 BRASS 1 (ROM1A)
+b937dad3a810d988 BRASS 2 (ROM1A)
+02cae8732e70f209 BRASS 3 (ROM1A)
+41813b45565d9115 STRINGS 1 (ROM1A)
+4259251ee9533872 STRINGS 2 (ROM1A)
+6cfe634495612802 STRINGS 3 (ROM1A)
+305b1373b86db0f5 ORCHESTRA (ROM1A)
+c5c416932c31f8ba PIANO 1 (ROM1A)
+6c4642e125283414 PIANO 2 (ROM1A)
+3342c0b7684e6cc9 PIANO 3 (ROM1A)
+73bf44a821aea2c5 E.PIANO 1 (ROM1A)
+c3797f2e8226b12a GUITAR 1 (ROM1A)
+f8587f6c90761c00 GUITAR 2 (ROM1A)
+a9054995666d8aa7 SYN-LEAD 1 (ROM1A)
+cee44b6683648e6a BASS 1 (ROM1A)
+b05ede644c35eb5c BASS 2 (ROM1A)
+3017085888a542ff E.ORGAN 1 (ROM1A)
+1d0524875b06cc24 PIPES 1 (ROM1A)
+4e11da4baec261b5 HARPSICH 1 (ROM1A)
+166eb98ef7fa8010 CLAV 1 (ROM1A)
+abc03570c9e3500f VIBE 1 (ROM1A)
+e101e61ccd76f265 MARIMBA (ROM1A)
+9f58d6ecacde09f1 KOTO (ROM1A)
+472ae5134c844726 FLUTE 1 (ROM1A)
+869c95fb1321f079 ORCH-CHIME (ROM1A)
+68b9d564e85e835b TUB BELLS (ROM1A)
+f217ef3830a66127 STEEL DRUM (ROM1A)
+2135b04b1d8d89fd TIMPANI (ROM1A)
+d3e22afe34533d7d REFS WHISL (ROM1A)
+560c67800d3c35df VOICE 1 (ROM1A)
+a5adadbf08c0d445 TRAIN (ROM1A)
+264abdca09966ded TAKE OFF (ROM1A)
+a710c022c96e01ca PIANO 4 (ROM1B)
+66af3e6bba40a52e PIANO 5 (ROM1B)
+e8086847dbf97a99 E.PIANO 2 (ROM1B)
+51e7fee5761af5a4 E.PIANO 3 (ROM1B)
+ae521b21697845c2 E.PIANO 4 (ROM1B)
+340edee7211064c7 PIANO 5THS (ROM1B)
+b12dbd8f807709ef CELESTE (ROM1B)
+7df9a9d422a7730b TOY PIANO (ROM1B)
+c4c25275d17dfe97 HARPSICH 2 (ROM1B)
+ee2e9c8e91789614 HARPSICH 3 (ROM1B)
+9fc1d907671521ce CLAV 2 (ROM1B)
+57411135819708cd CLAV 3 (ROM1B)
+78f184c63dd076fd E.ORGAN 2 (ROM1B)
+50466a0991030f05 E.ORGAN 3 (ROM1B)
+907c42f9dacc7ae9 E.ORGAN 4 (ROM1B)
+66c957014fb3469d E.ORGAN 5 (ROM1B)
+14ef96614b7451f7 PIPES 2 (ROM1B)
+ce24606f22ce9cda PIPES 3 (ROM1B)
+7258666ecef9cc78 PIPES 4 (ROM1B)
+c8c4f4cbbb10e5c3 CALIOPE (ROM1B)
+6c25a98d8026f821 ACCORDION (ROM1B)
+d8b57bd6be87da31 SITAR (ROM1B)
+4a6faba5ef57e38b GUITAR 3 (ROM1B)
+bc8f1d2ede5b7e3d GUITAR 4 (ROM1B)
+3f1adcc4c68f20c7 GUITAR 5 (ROM1B)
+c6064ff407f60a66 GUITAR 6 (ROM1B)
+02f91a499a5c03e9 LUTE (ROM1B)
+2645d5ee4edfbf81 BANJO (ROM1B)
+9cc0cc22d56f1bf5 HARP 1 (ROM1B)
+82fe55337713255b HARP 2 (ROM1B)
+831a892db9a92a05 BASS 3 (ROM1B)
+c5cd3a6568c6f33c BASS 4 (ROM1B)
+b7efb5c076ef5f94 PICCOLO (ROM2A)
+c2636f46c8fd394a FLUTE 2 (ROM2A)
+badb167f8911e7f4 OBOE (ROM2A)
+418040ef20c479ae CLARINET (ROM2A)
+a58720955889c782 SAX BC (ROM2A)
+204b5b82169e37b5 BASSOON (ROM2A)
+fbe490942d981bcb STRINGS 4 (ROM2A)
+6e1e8e5396c2b3f9 STRINGS 5 (ROM2A)
+6b1f0dca38da9ed1 STRINGS 6 (ROM2A)
+0b41763871f52eb1 STRINGS 7 (ROM2A)
+e31e36658037112f STRINGS 8 (ROM2A)
+27e57d919b8d53bf BRASS 4 (ROM2A)
+0b2825350e503fac BRASS 5 (ROM2A)
+8d16bd71d13876c4 BRASS 6 BC (ROM2A)
+6efe727cac745601 BRASS 7 (ROM2A)
+5a15a1872f765e99 BRASS 8 (ROM2A)
+7dd37a4f19582472 RECORDER (ROM2A)
+93430b60ccd98752 HARMONICA1 (ROM2A)
+e7e70b1e16b7f3c3 HRMNCA2 BC (ROM2A)
+1a9b4c7753a6d544 VOICE 2 (ROM2A)
+c6649677b5d9f799 VOICE 3 (ROM2A)
+23344e96b175e3da GLOKENSPL (ROM2A)
+205adb00cb5d0b95 VIBE 2 (ROM2A)
+73c251a6202a5a20 XYLOPHONE (ROM2A)
+1a6ba78b97922061 CHIMES (ROM2A)
+6c29a44ea03735ae GONG 1 (ROM2A)
+71372542d71b784d GONG 2 (ROM2A)
+f2103235a5fcada2 BELLS (ROM2A)
+291d7317ce34e77f COW BELL (ROM2A)
+f072777f50dd7484 BLOCK (ROM2A)
+6851c1c08af7dc11 FLEXATONE (ROM2A)
+8621bee1cf5019e1 LOG DRUM (ROM2A)
+5e83df0a649c0b8b SYN-LEAD 2 (ROM2B)
+321325a5398561ad SYN-LEAD 3 (ROM2B)
+cb5b662a68565871 SYN-LEAD 4 (ROM2B)
+03364ac3278c2c1d SYN-LEAD 5 (ROM2B)
+e779783612b0d0f9 SYN-CLAV 1 (ROM2B)
+0239775a67c13952 SYN-CLAV 2 (ROM2B)
+73ad95b3937e4729 SYN-CLAV 3 (ROM2B)
+163f4fa215beb760 SYN-PIANO (ROM2B)
+f1bd6394ef1a51bb SYNBRASS 1 (ROM2B)
+ca59a1324fb51023 SYNBRASS 2 (ROM2B)
+5f579db988465525 SYNORGAN 1 (ROM2B)
+3cd25ec39b19399e SYNORGAN 2 (ROM2B)
+36b061c38256c676 SYN-VOX (ROM2B)
+a88177fe27119ffc SYN-ORCH (ROM2B)
+01d2186ba66d8a3d SYN-BASS 1 (ROM2B)
+98681d422401bf48 SYN-BASS 2 (ROM2B)
+d4b61f2ed239002f HARP-FLUTE (ROM2B)
+92620b7f83f57a7e BELL-FLUTE (ROM2B)
+650e2cf5008bfd03 E.P-BRS BC (ROM2B)
+824d004727ba5153 T.BL-EXPA (ROM2B)
+021e7feb713fdac9 CHIME-STRG (ROM2B)
+978a1aacc063232a B.DRM-SNAR (ROM2B)
+ba2665415e22b51d SHIMMER (ROM2B)
+1c7d91625babda55 EVOLUTION (ROM2B)
+f28a0621cad4fa83 WATER GDN (ROM2B)
+616116dca312fb9a WASP STING (ROM2B)
+6300b9e2b3126892 LASER GUN (ROM2B)
+f2e131e37b49ab3e DESCENT (ROM2B)
+600a8a7809490568 OCTAVE WAR (ROM2B)
+1e8a149e53a731a8 GRAND PRIX (ROM2B)
+5df81eef40157875 ST.HELENS (ROM2B)
+be82290a3185d97c EXPLOSION (ROM2B)
+95ef69d2046c0c46 FLUTE 1 (ROM3A)
+8d9d769a66ac0398 HARPSICH 1 (ROM3A)
+8989a4ecd17bedb6 STRG ENS 1 (ROM3A)
+fe25bcf2e3990c9b BRIGHT BOW (ROM3A)
+12ee11326f8b97db BRASSHORNS (ROM3A)
+a188e98971de106f BR TRUMPET (ROM3A)
+48218fdbdeb9c3a1 MARIMBA (ROM3A)
+b8fd8f1c4fff0d71 E.PIANO 1 (ROM3A)
+f34cbae0c3f83a63 PIANO 1 (ROM3A)
+1d0524875b06cc24 PIPES 1 (ROM3A)
+cfbdb355d4939d5d E.ORGAN 1 (ROM3A)
+cee44b6683648e6a E.BASS 1 (ROM3A)
+6e43d7e2d99f2d76 CLAV 1 (ROM3A)
+3a111592c7a65f77 HARMONICA1 (ROM3A)
+f3cce19e76eda3ea JAZZ GUIT1 (ROM3A)
+5d52d2c961d1baf0 PRC SYNTH1 (ROM3A)
+f9266b0b4ea0a70e SAX BC (ROM3A)
+01f8695ed61299b5 FRETLESS 1 (ROM3A)
+3424b481566bb91a HARP 1 (ROM3A)
+0f1a5a1135369033 TIMPANI (ROM3A)
+35af9b76623fdcfa HEAVYMETAL (ROM3A)
+7ce62766f9bd4a98 STEEL DRUM (ROM3A)
+6e6e0269dd6e0120 SYN-LEAD 1 (ROM3A)
+a0d4a67192d2acab VOICES BC (ROM3A)
+19f1b32bd40b0cea CLAV ENS (ROM3A)
+b72aaee6d5320870 LASERSWEEP (ROM3A)
+59664acf938cd452 TUB ERUPT (ROM3A)
+ea9c405aba854e63 GRAND PRIX (ROM3A)
+d3e22afe34533d7d REFS WHISL (ROM3A)
+7d8f9db61a32540e TRAIN (ROM3A)
+2442665905c4ca9c BRASS S H (ROM3A)
+264abdca09966ded TAKE OFF (ROM3A)
+b4869f3a6e8a66b0 PIANO 2 (ROM3B)
+ec194bba2737a0bf E.GRAND 1 (ROM3B)
+c048d90ef29f3f03 E.GRAND 2 (ROM3B)
+5797d4312ec6cbe2 HONKY TONK (ROM3B)
+c78d8f6d3fe20f73 E.PIANO 2 (ROM3B)
+7c05dbf913af3072 E.PIANO 3 (ROM3B)
+1dacfbfc9f66436b E.PIANO 4 (ROM3B)
+d7e584d58e80606a CELESTE (ROM3B)
+7e8abe77446c05e0 FUNK CLAV (ROM3B)
+41398efd9a499a57 CLAV ENS 2 (ROM3B)
+217208613e9ec298 PERC CLAV (ROM3B)
+a1970440550ace47 HARPSICH 2 (ROM3B)
+fb7ff766b3049147 E.ORGAN 2 (ROM3B)
+3a9b382aba0959c1 E.ORGAN 3 (ROM3B)
+38ad3c8d440b93b4 60-S ORGAN (ROM3B)
+3db547f6d1a79613 PIPES 2 (ROM3B)
+b5862b07a8083fed PIPES 3 (ROM3B)
+4a6a360189a80551 CALIOPE (ROM3B)
+3d86c9a935a41f35 ACCORDION (ROM3B)
+d178b314b8fa27e3 TOY PIANO (ROM3B)
+b5e6cf10754de699 SITAR (ROM3B)
+d9ba65646914406a KOTO (ROM3B)
+5d65cec84dfdcf26 JAZZ GUIT2 (ROM3B)
+d8a70e6d71e149e5 SPANISHGTR (ROM3B)
+8e97cbd5abb4d8be FOLK GUIT (ROM3B)
+5f452518f33010aa LUTE (ROM3B)
+2645d5ee4edfbf81 BANJO (ROM3B)
+657c786734b3f0e5 CLAS.GUIT (ROM3B)
+a5ecaa3db5037a99 HARP 2 (ROM3B)
+4e8d3600b1fa20a0 E.BASS 2 (ROM3B)
+424d7b5308273219 FRETLESS 2 (ROM3B)
+a01cd2514fe8b578 PLUCK BASS (ROM3B)
+ae01785a59220680 PICCOLO (ROM4A)
+a82f4df04fa117f5 FLUTE 2 (ROM4A)
+886d4fd01403614e OBOE (ROM4A)
+77c579c13f710877 CLARINET (ROM4A)
+96fb2426007657f1 BASSOON (ROM4A)
+de80be27357f260d PAN FLUTE (ROM4A)
+da5a721b7009556a LEAD BRASS (ROM4A)
+d866517275d3e3f3 HORNS (ROM4A)
+89fe27521a112c34 SOLO TBONE (ROM4A)
+8a45fdba6ab975be BRASS BC (ROM4A)
+5277e22e7858940c BRASS 5THS (ROM4A)
+b937dad3a810d988 SYNTHBRASS (ROM4A)
+05830ed3fa6c418d STRG QRT 1 (ROM4A)
+0cf314f7bd39ed0d STRG ENS 2 (ROM4A)
+b39e7b6a20183ef7 VIOLA SECN (ROM4A)
+4d9d09b58cec9a98 STRGS LOW (ROM4A)
+44ac11606a1ce613 HIGH STRGS (ROM4A)
+341e4d231f1682a6 PIZZ STGS (ROM4A)
+9dc488d98d50b3b6 STG CRSNDO (ROM4A)
+ac749fdf2eaec7c2 STGS 5THS (ROM4A)
+32f8e7c521b835d5 BELLS (ROM4A)
+02df0915c3ad4697 TUB BELLS (ROM4A)
+889d170dbb81163b RECORDERS (ROM4A)
+1a6ba78b97922061 CHIMES (ROM4A)
+18929d370f603828 VOICES (ROM4A)
+73c251a6202a5a20 XYLOPHONE (ROM4A)
+291d7317ce34e77f COWBELL (ROM4A)
+f072777f50dd7484 WOOD BLOCK (ROM4A)
+d69570cee3c03ad6 FLEXATONE (ROM4A)
+53a49a0ec7f5b1b4 LOG DRUM (ROM4A)
+23344e96b175e3da GLOKENSPL (ROM4A)
+55b191fa41f98f3b VIBE (ROM4A)
+111eb6c4e6904e69 CLAV-E.PNO (ROM4B)
+c1ee99428fba595f PERC BRASS (ROM4B)
+8db896ce02e5ebb7 PRC SYNTH2 (ROM4B)
+fd0cd90d45309590 HARPSI-STG (ROM4B)
+9efe0dcb6a1db941 CHIME-STRG (ROM4B)
+d4b61f2ed239002f HARP-FLUTE (ROM4B)
+92620b7f83f57a7e BELL-FLUTE (ROM4B)
+3c82703472b15120 STRG-CHIME (ROM4B)
+4cb697f421dc7920 STRG-MARIM (ROM4B)
+c871d6d6875549a8 STRG-PIZZT (ROM4B)
+305b1373b86db0f5 ORCHESTRA (ROM4B)
+f76721267ede59ee LEAD GUITR (ROM4B)
+03ec9c715e8c5dcd PIANO-BRS (ROM4B)
+8cff90510368b9db BRS-CHIME (ROM4B)
+ab44088b89591d5c B.DRM-SNAR (ROM4B)
+fc473ee0a84290e2 E.P-BRS BC (ROM4B)
+5dff3c0844b475bd ORG-BRS BC (ROM4B)
+6322508a10d49628 CLV-BRS BC (ROM4B)
+cf59297994f1f811 WHISTLES (ROM4B)
+c5a65c8efa0c7f6c FILTER SWP (ROM4B)
+d04b37fd001b8f29 FUNKY RISE (ROM4B)
+fced39efb4b096ca WILD BOAR (ROM4B)
+ba2665415e22b51d SHIMMER (ROM4B)
+2ea09086765e06c3 EVOLUTION (ROM4B)
+f28a0621cad4fa83 WATER GDN (ROM4B)
+616116dca312fb9a WASP STING (ROM4B)
+82843e0deedc982f MULTI NOTE (ROM4B)
+9321454d13d8b6f2 DESCENT (ROM4B)
+600a8a7809490568 OCTAVE WAR (ROM4B)
+c42e416a933a2a8b ..GOTCHA.. (ROM4B)
+38e73b75ec6b02cf ST.HELENS (ROM4B)
+9f969acbd5fe7286 EXPLOSION (ROM4B)
+73c68aff7af718f1 Say Again. (DEXED01)
+9218947d1cd1922e LAURIE (DEXED01)
+d044f15763e856e1 Beatmehrdr (DEXED01)
+9e8f72ac1375c1dd PHAROH (DEXED01)
+0a0e2d0cac20748b Chroma 5 \ (DEXED01)
+d3ec7d4160ece42b Lavitar \ (DEXED01)
+7f1c0be43c15d439 SloSwl //\ (DEXED01)
+1c67fe0ec9b05ff5 OB Genviv\ (DEXED01)
+c691125bec5b7497 SAW EM UP (DEXED01)
+4ffd1ffdff98804e LFORez ++\ (DEXED01)
+c3c30182558c5186 ENCOUNTERS (DEXED01)
+5884f4e70730e841 Thunder 3 (DEXED01)
+6a4a78c84fa140cf EchoEcho 3 (DEXED01)
+295964570336916a -ANALOG 1- (DEXED01)
+e26c4f7e9ab0fd06 P.ICE 25.1 (DEXED01)
+b784d1ad9bbe78b5 FLEXI 4 (DEXED01)
+b4a73be22bc6d828 ARP 2600 (DEXED01)
+c6068e107c350742 Arp+BuzzRs (DEXED01)
+aec64cd875c8b4dd TRW (DEXED01)
+d1026386ce91610f MIRIDOR 1 (DEXED01)
+7d3a036d5eeddf09 DEVIL TACK (DEXED01)
+eac181826884fb45 RUMBLE 1 (DEXED01)
+be6b8229345992ca CASCADE 21 (DEXED01)
+7a0d85561cfee6fd C,D,Eb,F (DEXED01)
+2e9b96e63d88bb12 TundStatc^ (DEXED01)
+fe5bf5ac635b7569 -WOBBLE 1- (DEXED01)
+049a09c5afa96e45 FILTER-SWP (DEXED01)
+b036166dcdd19ffd SAHARA (DEXED01)
+a24ab8c6b986d2c8 ELECTRON 1 (DEXED01)
+b9feeb8eec017bf9 BANKS, T. (DEXED01)
+842780fba9f9ad06 Slow3D Pad (DEXED01)
+99561ec08ad0aaf4 LFO SWEEP (DEXED01)
+8b0401487ca2efef Tresillo Gate
+e195c4e9f6089bb9 Seven Over Four
+9f4df0be6347c141 Breathing Choir
+afa2cf05c18a49d6 Gated Cathedral
+aa9b68ea4318c9de Triplet Arp Through Gate
+028a9a49a12ea70a Dotted Five Drone
+b9517c1681aba56b Half Time Gate Bass
+1a53195cf5237c3f Euclid Gate Stack
+fe6b4dc06722f1f5 Gate Build Riser
+fa63197088137985 Stutter Bell Machine
+e811207d3e52b296 Random Gate Choir
+fba7481e1f9a81cf Acid Fold Lead
+c353d698316a2406 Arp Gate Bass
+f36085ff4239976a Bowed Choir
+e4936be6f1bc1204 Bowed Lead
+4500707dd7e2825a Bowed Piano
+2f442ef6745c917c Cable Pluck Bass
+fb7c55a3ff85d26a Chance Mallets
+8ec374b57adb3ed1 Drop Pluck
+400eb88b6ae1bb88 Euclid Mallets
+c474fbf8de8dec1c Felt Upright
+abe85486584b7272 FM Walk
+420c010d1a404c7f Frozen Hammers
+8420f5b9689fa193 Gate Stab Chords
+799c34a85ff41bb5 Gated Glass Pluck
+63c5ab5dce0d5301 Glass Harp Keys
+4a1e3eeb59bb8168 Holt Pad
+d5385823791e02b5 Koto Snap
+5854160a51b9e6ac Operator Bass
+7f9abc0b42b58229 Operator Clav
+3b04616f25e28d7b Operator Lead
+21b94f84d6ba51ff Operator Tines
+3ef3e8765a2f6c05 Pear Lead
+58fc1c952516d57b Picked Steel
+22e606905c79ba45 Reed Growl Bass
+56f78505249f5258 Reed Lead
+f218419d729cc5ff Reed Pump Organ
+81c1b545d0df36f0 Resonant Drone
+c276b7d64281c000 Soundboard Bloom
+89db9160ac8b443e Spray Harp
+a7db4a1833b9f141 Sympathetic Haze
+64d760d93c36e630 Tine Room
+4b979604dd2756e8 Toy Box Piano
+eabc49a9068b74d8 Upright Thump
+494f4dc285b27c26 West Glow Pad
+ca82f63df5184ecb West Marimba
+63535f099a6782aa Z Ladder Bass
+8bc49fb9cf1bd33c Operator Glass Lead
+84f2b04ed1bdc88c Folded Supersaw
+5c8b2523dc693cbc Moving Comb Sync
+ae9197609f99df68 Formant Chorus Lead
+9e29f72fe1c09ba4 Formant Operator Lead
+120c3988fb1651c0 Deep Pulse Gate Pad
+f7f13f23fd473b7a CZ Gate Pad
+b9d16454e8c3f820 Talking Saw Pluck
+6274fb57e451be83 Cluster Formant Pluck
+5c69bb4c4405ae8a Rounded Saw Gate Pluck
+5da9434f27eada72 Vowel Octave Bass
+efc461ea28341148 Vowel Pulse Bass
+26d7f675750da38f Analog 303 Bass
+d6d6a08df802c503 Talking Pulse Bass
+6936fbffe712a528 Scramble Chorus Keys
+8ea3a6b901f9e744 Plain Hall Keys
+6a9f6094a00da1b1 CZ Bitwise Lead
+05b54e29ba6b211a Pulse Operator Lead
+b4fca74b04ddc769 Logistic Product Lead
+f9a7729331be6661 Twin Sine Holt Lead
+7e504af10ffa4467 Talking CZ Pad
+1ba1444ecad69329 Scramble Saw Pluck
+c7b4e026415f586a Organ Saw Pluck
+551926675bb3aa15 Wavecrush Analog Bass
+6c667c1d801ed73f Vocoder Drive Bass
+75e08fe0b018148b Ladder Triangle Bass
+8022005ba0f9442a Vocoder Pulse Bass
+3185e31a5aa676e7 Tine Vowel Keys
+d5edf190ea4a9b8f Modal Grand
+1ddb2d863054ad0f Lorenz Chord Pad
+5c247d3488117cfc Chaos Bell Keys
+40a587a096ee1ec7 Chaos Saw Pluck
+a8b0921dfbc946f7 Frame Snap Reese
+291974b3e3394092 Vowel Strike Keys
+e1c9280a4c2f2227 Euclid Vowel Glass
+32c25d0a78c53a12 Feedback Bow Pluck
+a840bb47cfd0da2d Hexagon Choir Pad
+a603cf6e2801c8a9 Triangle Vector Lead
+e5cf086f07f129e8 Pentagon Glass Keys
+e162a7a2328c9206 Hushed Grand
+621078d232a8e2ed Octave Drop Bass
+6d9a3e4f36fd33e7 Trance Pluck
+6ebd368a4144abf5 Rave Hoover
+556c6172cc73e648 Reese Screech
+722e0c44b61b6565 Synth Brass Lead
+58c93752e77e3d0d Arcade Pulse Lead
+27e4898282ba39a5 Vox Glide Lead
+81ae57d005ec8f87 Rave Kick
+837e2e82f0487828 Snap Clap
+bdc24222eaf4dcb7 Closed Hat
+739000a85085882c Deep Grit 808
+d9810c14212c332e Modal Violin
+28d2a68b78dc7f24 Modal Viola
+4d4e36000f63fa8a Modal Cello
+d56dbf9dca623b64 Nylon Classical
+0df775f0940f4d2e Tenor Uke
+800f793a7e30802c Guitarron Bass
+008b9df3e73b1ddc Shapeshifter Guitar
+7ac654f19c908644 Cathedral Guitar
+88ba98ee38bf7e03 Liquid Nylon
+eaf88a16625cdc36 Crushed Uke
+93ffd96fbf77212d Modal Double Bass
+797e7b993ca7a60a Pizzicato Cello
+97f724fe456d41ca Bowed Glass
+09642c5e5c390ebf Cistern Drone
+e4346ea600951587 Modal Chamber Strings
+1b0e5cb2700cec7d Fuzz Cello
+16fa922ce40ecbc6 Bedroom Upright
+eb12726d387e02c5 Giant Plate Piano
+ae8a542867b2e3da Crushed Grand Gate
+3cf5b66ab9da57d3 Plucked And Bowed
+a26293ea6373da4b Nylon Saw Pluck
+24e1871809d9ae57 Collapsed Cello
+0a0904e08097a2e2 Gutted Guitar Gate
+9f3ca908e71424b7 Warped Violin Wail
+3ef6705acc2d0732 Fiddle Static Bloom
+75dd9ccb1a419b97 Broken Console Lead
+4213770b33acc156 Glitch Arp Wreck
+84bc5d3fbc08c7b9 Dead Pixel Pluck
+10d8c633aa79483a Rave Siren Lead
+c4defaa93a8000de Glass Hyperpluck
+73e13d04a6b37ddb Pitched Modal Bell
+1c9e11507b69f413 Heartbreak Chimes
+f1ae2b47fabdd6d9 Detuned Heartbreak Stack
+0a83ef89390f0228 Autotune Tears Lead
+3c6f4190fbfc4672 Supersaw Gate Pluck
+89913c5fcf1b0251 Sunrise Gated Pad
+ea93ed811ea1dced Anthem Stab Chord
+528fe42e80807021 Euphoric Build Arp
+9087deab3faf0cb6 Rinse Reese
+2c82d166db95de9b Neuro Teeth
+0fe6ce6b4afa45b6 Tearout Fold Bass
+987d6904bc9dd3b1 Half Step Reese
+7102aef2eabd572a Violin To Glass Morph
+ccf3afb8eae30ef4 Bell To Board Strike
+8d40cd8db64f30e7 Breath Bar Hammer

@@ -320,7 +320,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
     addChoice ("sub_scale", "Osc3 Scale Quantize", Scales::getNames(), 0);
     addChoice ("sub_scale_root", "Osc3 Scale Root", Scales::getRootNames(), 0);
     addChoice ("sub_route", "Osc3 Filter Route", FilterRoute::getNames(), 0);
-    addChoice ("sub_excite", "Osc3 Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed" }, 0);
+    addChoice ("sub_excite", "Osc3 Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed", "Modal Engine" }, 0);
     addFloat ("sub_string_decay", "Osc3 String Decay", 0.0f, 1.0f, 0.75f);
     addFloat ("sub_string_damp", "Osc3 String Damp", 0.0f, 1.0f, 0.35f);
     addFloat ("sub_string_sustain", "Osc3 String Sustain", 0.0f, 1.0f, 0.0f);
@@ -463,7 +463,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
         const auto prefix = "osc" + juce::String (osc);
 
         addChoice (prefix + "_mode", "Osc" + juce::String (osc) + " Mode", oscModeChoices, 0);
-        addChoice (prefix + "_excite", "Osc" + juce::String (osc) + " Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed" }, 0);
+        addChoice (prefix + "_excite", "Osc" + juce::String (osc) + " Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed", "Modal Engine" }, 0);
         addFloat (prefix + "_string_decay", "Osc" + juce::String (osc) + " String Decay", 0.0f, 1.0f, 0.75f);
         addFloat (prefix + "_string_damp", "Osc" + juce::String (osc) + " String Damp", 0.0f, 1.0f, 0.35f);
         addFloat (prefix + "_string_sustain", "Osc" + juce::String (osc) + " String Sustain", 0.0f, 1.0f, 0.0f);
@@ -805,7 +805,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
         addChoice (id ("scale_root"), name + " Scale Root", Scales::getRootNames(), 0);
         addChoice (id ("route"), name + " Filter Route", FilterRoute::getNames(), 0);
         addChoice (id ("chord"), name + " Chord", { "Off", "Octave", "Fifth", "Power", "Major", "Minor", "Sus4" }, 0);
-        addChoice (id ("excite"), name + " Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed" }, 0);
+        addChoice (id ("excite"), name + " Excite", { "Burst", "Noise", "Saw", "Pulse", "Bow", "Bright Hammer", "Osc In", "Tine", "Reed", "Piano", "Feedback", "Modal Piano", "Modal Guitar", "Modal Bowed", "Modal Engine" }, 0);
         addFloat (id ("string_decay"), name + " String Decay", 0.0f, 1.0f, 0.75f);
         addFloat (id ("string_damp"), name + " String Damp", 0.0f, 1.0f, 0.35f);
         addFloat (id ("string_sustain"), name + " String Sustain", 0.0f, 1.0f, 0.0f);
@@ -1487,6 +1487,49 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
     // top, which on a High Pass or Band Pass muted instead. On for every
     // old patch.
     addBool ("f2_on", "F2 On", true);
+
+    // The Modal Engine's parts (excite 14, ModalEngineParts.h): the exciter,
+    // string and body menus, append only. Bow / Gut / Violin, near Modal Bowed.
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+    {
+        const auto prefix = juce::String (OscillatorIds::prefixes[(size_t) osc]);
+        const auto name = "Osc" + juce::String (osc + 1);
+        // (K6 appended the parts fitted to the Modal Piano's and Modal Guitar's tables.)
+        addChoice (prefix + "_me_exciter", name + " Modal Exciter", { "Bow", "Pluck", "Hammer", "Mallet", "Breath", "Hammer (Grand)", "Pluck (Nylon)" }, 0);
+        addChoice (prefix + "_me_string", name + " Modal String", { "Gut", "Stiff Steel", "Piano Wire", "Bar", "Plate", "Bell", "Grand String", "Nylon String" }, 0);
+        addChoice (prefix + "_me_body", name + " Modal Body", { "Violin", "Viola", "Cello", "Guitar Box", "Grand Board", "Upright Board",
+                                                                "Bar", "Plate", "Bell", "Glass", "Shell", "None", "Grand Board (Fitted)", "Guitar Box (Fitted)" }, 0);
+    }
+
+    // K2 (append only): the Modal Engine's second body and exciter and the
+    // two morphs toward them (0: K1's sound, the B part not played).
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+    {
+        const auto prefix = juce::String (OscillatorIds::prefixes[(size_t) osc]);
+        const auto name = "Osc" + juce::String (osc + 1);
+        addChoice (prefix + "_me_body_b", name + " Modal Body B", { "Violin", "Viola", "Cello", "Guitar Box", "Grand Board", "Upright Board",
+                                                                    "Bar", "Plate", "Bell", "Glass", "Shell", "None", "Grand Board (Fitted)", "Guitar Box (Fitted)" }, 0);
+        addFloat (prefix + "_me_morph", name + " Modal Morph", 0.0f, 1.0f, 0.0f);
+        addChoice (prefix + "_me_exciter_b", name + " Modal Exciter B", { "Bow", "Pluck", "Hammer", "Mallet", "Breath", "Hammer (Grand)", "Pluck (Nylon)" }, 0);
+        addFloat (prefix + "_me_exc_morph", name + " Modal Exciter Morph", 0.0f, 1.0f, 0.0f);
+    }
+
+    // K3b (append only): the Modal Piano's and Modal Guitar's kit edits (ModalPianoKit.h), all neutral at
+    // their defaults (the recording as it was): BODY's choice (the recording's own board, the Modal
+    // Engine's bodies, its body A and B), MORPH toward it, STRETCH, TILT, ODD/EVEN, ATTACK.
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+    {
+        const auto prefix = juce::String (OscillatorIds::prefixes[(size_t) osc]);
+        const auto name = "Osc" + juce::String (osc + 1);
+        addChoice (prefix + "_mp_body", name + " Modal Kit Body", { "Recorded", "Violin", "Viola", "Cello", "Guitar Box", "Grand Board", "Upright Board",
+                                                                    "Bar", "Plate", "Bell", "Glass", "Shell", "None", "Engine Body A", "Engine Body B",
+                                                                    "Grand Board (Fitted)", "Guitar Box (Fitted)" }, 0);
+        addFloat (prefix + "_mp_morph", name + " Modal Kit Morph", 0.0f, 1.0f, 1.0f);
+        addFloat (prefix + "_mp_stretch", name + " Modal Kit Stretch", -1.0f, 1.0f, 0.0f);
+        addFloat (prefix + "_mp_tilt", name + " Modal Kit Tilt", -1.0f, 1.0f, 0.0f);
+        addFloat (prefix + "_mp_odd_even", name + " Modal Kit Odd Even", -1.0f, 1.0f, 0.0f);
+        addFloat (prefix + "_mp_attack", name + " Modal Kit Attack", 0.0f, 1.0f, 1.0f);
+    }
 
     return layout;
 }

@@ -120,6 +120,11 @@ juce::ValueTree IlanaSynthAudioProcessor::buildFullState()
         if (options.getNumChildren() > 0)
             state.appendChild (options, nullptr);
 
+        // K3: the Modal Engine's edits (ModalParts.h), each part embedded.
+        state.removeChild (state.getChildWithName (ModalParts::stateTag), nullptr);
+        if (auto modal = ModalParts::toValueTree (modalStates); modal.getNumChildren() > 0)
+            state.appendChild (modal, nullptr);
+
         for (int i = 0; i < numUserSlots; ++i)
         {
             const auto number = juce::String (i + 1);
@@ -577,6 +582,14 @@ void IlanaSynthAudioProcessor::applyFullState (const juce::ValueTree& stateIn)
                 setSectionColour (key, picked[(size_t) key]);
     }
     clipState.loadFrom (state);   // no Clips child: no clips
+    // K3: the Modal Engine's edits (no ModalEngine child: none, ADVANCED off).
+    {
+        const auto modal = state.getChildWithName (ModalParts::stateTag);
+        const auto loaded = ModalParts::fromValueTree (modal);
+        for (int osc = 0; osc < OscillatorIds::count; ++osc)
+            setModalState (osc, loaded[(size_t) osc]);
+        state.removeChild (modal, nullptr);
+    }
     // FX CHAIN 1 / CHAIN 2 (none saved: one chain, CHAIN 1 showing).
     {
         const auto other = state.getProperty ("fxOtherChain").toString();
@@ -1080,7 +1093,9 @@ void IlanaSynthAudioProcessor::setStateInformation (const void* data, int sizeIn
     const auto state = juce::ValueTree::fromXml (*xml);
     const auto newer = savedByNewerBuild (state);
     const auto savedBy = state.getProperty ("build").toString();
+    restoringHostState = true;
     applyFullState (state);
+    restoringHostState = false;
     loadedPresetFile = juce::File(); // the host's session, not a preset file
 
     setStateLoadNotice (newer ? "This track was saved by a newer ilanaSynth build"
@@ -1133,6 +1148,7 @@ IlanaSynthAudioProcessor::PatchData IlanaSynthAudioProcessor::capturePatchData()
     data.tuningMapping = tuningState.getMappingText();
     data.colours = getSectionColours();
     data.reverbIr = reverbIrFile;
+    data.modal = modalStates;
     return data;
 }
 
@@ -1177,6 +1193,10 @@ bool IlanaSynthAudioProcessor::samePatchData (const PatchData& a, const PatchDat
         || a.reverbIr != b.reverbIr)
         return false;
 
+    for (size_t osc = 0; osc < a.modal.size(); ++osc)
+        if (! ModalParts::sameState (a.modal[osc], b.modal[osc]))
+            return false;
+
     if (a.fx != b.fx && (a.fx == nullptr || b.fx == nullptr || ! FxPatchData::samePatch (*a.fx, *b.fx)))
         return false;
 
@@ -1193,6 +1213,10 @@ bool IlanaSynthAudioProcessor::samePatchData (const PatchData& a, const PatchDat
 
 void IlanaSynthAudioProcessor::restorePatchData (const PatchData& data, const PatchData& reference)
 {
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+        if (! ModalParts::sameState (data.modal[(size_t) osc], reference.modal[(size_t) osc]))
+            setModalState (osc, data.modal[(size_t) osc]);
+
     if (data.reverbIr != reference.reverbIr)
         setReverbIrPath (data.reverbIr);
 
@@ -1353,7 +1377,24 @@ void IlanaSynthAudioProcessor::endEdit()
     auto after = capturePatchData();
 
     if (! samePatchData (before, after))
+    {
         undoManager.perform (new PatchDataEdit (*this, std::move (before), std::move (after)));
+        tellHostPatchChanged();
+    }
+}
+
+void IlanaSynthAudioProcessor::tellHostPatchChanged()
+{
+    const auto tell = [this] { updateHostDisplay (ChangeDetails{}.withNonParameterStateChanged (true)); };
+
+    if (juce::MessageManager::existsAndIsCurrentThread())
+        tell();
+    else if (juce::MessageManager::getInstanceWithoutCreating() != nullptr)
+        juce::MessageManager::callAsync ([alive = std::weak_ptr<void> (lifetime), tell]
+        {
+            if (! alive.expired())
+                tell();
+        });
 }
 
 juce::int64 IlanaSynthAudioProcessor::getPatchDataHash() const
@@ -1469,6 +1510,12 @@ juce::int64 IlanaSynthAudioProcessor::getPatchDataHash() const
     addText (getParamCcMapText());
     add (data.colours.data(), sizeof (data.colours));
     addText (data.reverbIr);
+    for (const auto& modal : data.modal)
+    {
+        // (By content: an undo that puts the same parts back is not an edit.)
+        const auto text = modal != nullptr ? ModalParts::toValueTree ({ modal }).toXmlString() : juce::String();
+        addText (text);
+    }
     addText (data.tuningScale);
     addText (data.tuningMapping);
 

@@ -143,10 +143,15 @@ inline void runDialogUiTests (IlanaSynthAudioProcessor& processor, IlanaSynthAud
                       [&] (bool yes, bool) { answered = true; accepted = yes; });
         press (tab);
         const auto skipsHidden = cancelConfirm != nullptr && cancelConfirm->hasKeyboardFocus (true);
+        expect (skipsHidden, "Tab skips hidden confirmation choices and focuses CANCEL");
         press (juce::KeyPress (juce::KeyPress::returnKey));
-        settle (50); // Button::triggerClick delivers the action asynchronously.
-        expect (skipsHidden && answered && ! accepted && ! confirm->isAsking(),
-                "hidden choices are skipped and Return on focused CANCEL cancels");
+        // JUCE posts a focused button's click to the native event loop.
+        const auto start = juce::Time::getMillisecondCounter();
+        while (! answered && juce::Time::getMillisecondCounter() - start < 2000)
+            settle (10);
+        expect (answered && ! accepted && ! confirm->isAsking(), "Return on focused CANCEL cancels the request");
+        if (confirm->isAsking())
+            confirm->finish (false); // Discard the callback before its captures leave scope.
     }
 
     processor.loadFactoryPreset (juce::jmax (0, processor.getFactoryPresetNames().indexOf ("Init")));

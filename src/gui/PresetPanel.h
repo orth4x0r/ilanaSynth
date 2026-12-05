@@ -157,8 +157,8 @@ public:
     // so it reads as on top; a click there closes it.
     void setScrimArea (juce::Rectangle<int> area) { scrimArea = area; }
 
-    // Called with the preset index, and whether the browser should close.
-    std::function<void (int, bool)> onLoad;
+    // The editor completes the request after any confirmation over an edited patch.
+    std::function<void (int, std::function<void (bool loaded)>)> onLoad;
     std::function<void()> onFavouriteChanged;
     // SAVE AS pressed (the editor opens its save panel).
     std::function<void()> onSaveAs;
@@ -299,6 +299,7 @@ public:
     // Docked, closing is the editor's (it gives the page back).
     void close()
     {
+        ++loadGeneration;
         stopAudition();
         if (docked)
         {
@@ -321,7 +322,10 @@ public:
     void visibilityChanged() override
     {
         if (! isVisible())
+        {
+            ++loadGeneration;
             stopAudition();
+        }
     }
 
     // Sort orders (kept in the settings).
@@ -994,6 +998,7 @@ private:
     bool auditioning = false;
     juce::uint32 auditionStarted = 0;
     int auditionGeneration = 0;
+    unsigned loadGeneration = 0;
     juce::TextButton playButton { "PLAY C3" };
     juce::TextButton autoPlayButton { "AUTO-PLAY" };
 
@@ -1831,9 +1836,7 @@ private:
         }
 
         loadedBySelection = true;
-        loadRow (lastRowSelected, false);
-
-        scheduleAutoPlay (names[filtered[lastRowSelected]]);
+        loadRow (lastRowSelected, false, true);
     }
 
     juce::String tagAt (int row, int x) const
@@ -1929,7 +1932,7 @@ private:
         return false;
     }
 
-    void loadRow (int row, bool closeAfter)
+    void loadRow (int row, bool closeAfter, bool preview = false)
     {
         if (! juce::isPositiveAndBelow (row, filtered.size()))
         {
@@ -1954,7 +1957,22 @@ private:
         noteRecent (names[selectedPreset]);
 
         if (onLoad != nullptr)
-            onLoad (selectedPreset, closeAfter);
+        {
+            const auto request = ++loadGeneration;
+            const auto autoPlay = preview && autoPlayButton.getToggleState();
+            onLoad (selectedPreset, [safeThis = juce::Component::SafePointer<PresetPanel> (this),
+                                     name = names[selectedPreset], closeAfter, autoPlay, request, generation = auditionGeneration] (bool loaded)
+            {
+                if (safeThis == nullptr || safeThis->loadGeneration != request)
+                    return;
+                if (! loaded)
+                    safeThis->selectLoadedPreset();
+                else if (closeAfter)
+                    safeThis->close();
+                else if (autoPlay && safeThis->auditionGeneration == generation)
+                    safeThis->scheduleAutoPlay (name);
+            });
+        }
 
         list.repaint();
         repaint (detailsArea);
@@ -1992,9 +2010,7 @@ private:
 
         const juce::ScopedValueSetter<bool> quiet (suppressLoad, true);
         list.selectRow (row);
-        loadRow (row, false);
-
-        scheduleAutoPlay (names[filtered[row]]);
+        loadRow (row, false, true);
     }
 
     void scheduleAutoPlay (const juce::String& name)

@@ -10,7 +10,7 @@ inline void runBrowserAuditionUiTests (IlanaSynthAudioProcessor& processor, Ilan
     PresetPanel panel (processor, nullptr); // No saved browser preferences are changed.
     host.addAndMakeVisible (panel);
     panel.setBounds (host.getLocalBounds());
-    panel.onLoad = [&] (int index, bool) { processor.loadPresetByIndex (index); };
+    panel.onLoad = [&] (int index, std::function<void (bool)> done) { done (processor.loadPresetByIndex (index)); };
     panel.onDockedClose = [&] { panel.setVisible (false); };
     panel.setDocked (true);
     panel.open();
@@ -80,6 +80,54 @@ inline void runBrowserAuditionUiTests (IlanaSynthAudioProcessor& processor, Ilan
     panel.open();
     settle (160);
     expect (! panel.isAuditioning(), "floating close/reopen cancels pending AUTO-PLAY too");
+
+    std::function<void (bool)> answer;
+    panel.onLoad = [&] (int index, std::function<void (bool)> done)
+    {
+        answer = [&, index, done = std::move (done)] (bool accepted) { done (accepted && processor.loadPresetByIndex (index)); };
+    };
+    panel.stepSelection (1);
+    settle (160);
+    expect (answer != nullptr && ! panel.isAuditioning(), "AUTO-PLAY waits while the load confirmation is open");
+    if (answer != nullptr)
+    {
+        std::exchange (answer, {}) (true);
+        settle (160);
+        expect (panel.isAuditioning(), "confirming the preset after the preview delay still auditions it");
+    }
+    panel.stepSelection (1);
+    expect (answer != nullptr, "a second selection asks for its own confirmation");
+    if (answer != nullptr)
+    {
+        panel.close();
+        panel.open();
+        std::exchange (answer, {}) (true);
+        settle (160);
+        expect (! panel.isAuditioning(), "confirming after close and reopen leaves the old preview cancelled");
+    }
+    panel.stepSelection (1);
+    expect (answer != nullptr, "a third selection can be cancelled");
+    if (answer != nullptr)
+    {
+        std::exchange (answer, {}) (false);
+        settle (160);
+        expect (! panel.isAuditioning(), "cancelling the preset confirmation leaves the preview silent");
+    }
+
+    auto* search = findChild<juce::TextEditor> (panel);
+    expect (search != nullptr && search->onReturnKey != nullptr, "the search field handles Return");
+    if (search != nullptr && search->onReturnKey != nullptr)
+    {
+        search->onReturnKey();
+        expect (answer != nullptr, "Return requests a load-and-close confirmation");
+        if (answer != nullptr)
+        {
+            panel.close();
+            panel.open();
+            std::exchange (answer, {}) (true);
+            expect (panel.isOpen(), "a late Return confirmation keeps the newly reopened browser open");
+        }
+    }
 
     panel.close();
     host.setLookAndFeel (nullptr);

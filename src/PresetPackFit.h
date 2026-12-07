@@ -17,19 +17,21 @@ inline void addFitPresets (const std::function<void (const FactoryPreset&)>& add
     using B = Builder;
     constexpr int ModalSteelExcite = 15, ModalUprightExcite = 16;
 
-    // The fitted steel-string guitar, in a small room.
+    // The fitted steel-string guitar, in a small room. Its table (version 6
+    // since 2026-12-07) measures after key-up per key, so DAMPER 0.5 plays
+    // Ample's release as recorded and the amp's release mustn't cut it short.
     add (B ("Modal Steel", "Pluck")
              .string (1, 0.8f, ModalSteelExcite, 0.5f, 0.0f)
-             .set ("osc1_string_stiffness", 0.5f).set ("osc1_hammer_hard", 0.5f).set ("osc1_damper", 0.1f)
+             .set ("osc1_string_stiffness", 0.5f).set ("osc1_hammer_hard", 0.5f).set ("osc1_damper", 0.5f)
              .set ("osc2_on", 0).set ("sub_on", 0)
              .filter1 (LP, 20000.0f, 0.0f)
-             .amp (0.001f, 5.0f, 1.0f, 1.0f).velocity (0.0f)
+             .amp (0.001f, 5.0f, 1.0f, 4.0f).velocity (0.0f)
              .macro (1, "PLUCK", { { param ("osc1_hammer_hard"), 0.45f } })
              .macro (2, "DECAY", { { param ("osc1_string_decay"), 0.4f } })
              .macro (3, "SIZE", { { param ("osc1_modal_size"), 0.2f } })
              .macro (4, "ROOM", { { D::FxReverbMix, 0.35f } })
              .fx ({ FxReverb }).reverb (Room, 0.45f, 0.14f)
-             .master (3.3f));
+             .master (4.5f));
 
     // The fitted upright piano, its knobs as Modal Grand's but a 4 s release:
     // its table (version 6) measures after key-up per key, DAMPER 0.5 plays
@@ -46,5 +48,5 @@ inline void addFitPresets (const std::function<void (const FactoryPreset&)>& add
              .macro (2, "DECAY", { { param ("osc1_string_decay"), 0.3f } })
              .macro (3, "DAMP", { { param ("osc1_string_damp"), 0.5f } })
              .macro (4, "ROOM", { { D::FxReverbMix, 0.3f } })
-             .master (5.7f).fx ({ FxLimiter, FxReverb }).limiter (-0.5f).reverb (Room, 0.55f, 0.16f));
+             .master (7.5f).fx ({ FxLimiter, FxReverb }).limiter (-0.5f).reverb (Room, 0.55f, 0.16f));
 }

@@ -102,6 +102,7 @@
 #endif
 
 #include "ModalPianoTable.h"
+#include "ModalPianoNoise.h"
 #include "ModalPianoKit.h"
 #include "ModalPianoRelease.h"
 #include "ModalShapeGlide.h"
@@ -445,6 +446,7 @@ public:
             partialRamp = 0.0f;
         }
         hasNoise = ! modeA->noiseLevels.empty();
+        fine.start (hasNoise && table.fineNoise && ! modeA->fineNoiseLevels.empty(), at);
         release.setUp (table, at.entries, at.weights, levelOffset, sampleRate, blockSize);
         for (auto& band : noise)
         {
@@ -478,6 +480,8 @@ public:
         {
             released = elapsed;
             burstLive = (hasNoise && release.startKeyOff (damper, burstVariance, burstFactor)) || burstLive;
+            if (fine.on)
+                fine.keyUp();
         }
         if (untilBlock == 0)
             nextBlock();
@@ -535,11 +539,14 @@ public:
             noiseSeed = noiseSeed * 1664525u + 1013904223u;
             const auto white = ((float) (noiseSeed >> 8) * (2.0f / 16777216.0f) - 1.0f) * 1.7320508f;
             auto sum = 0.0f;
-            for (auto& band : noise)
-            {
-                sum += band.gain * band.filter (band.left, white);
-                band.gain += band.step;
-            }
+            if (fine.on)
+                sum = fine.mono (white);
+            else
+                for (auto& band : noise)
+                {
+                    sum += band.gain * band.filter (band.left, white);
+                    band.gain += band.step;
+                }
             left += sum;
             right += sum;
         }
@@ -550,12 +557,15 @@ public:
             noiseSeedRight = noiseSeedRight * 1664525u + 1013904223u;
             const auto whiteLeft = ((float) (noiseSeed >> 8) * (2.0f / 16777216.0f) - 1.0f) * 1.7320508f;
             const auto whiteRight = ((float) (noiseSeedRight >> 8) * (2.0f / 16777216.0f) - 1.0f) * 1.7320508f;
-            for (auto& band : noise)
-            {
-                left += band.gain * band.filter (band.left, whiteLeft);
-                right += band.gain * band.filter (band.right, whiteRight);
-                band.gain += band.step;
-            }
+            if (fine.on)
+                fine.stereo (whiteLeft, whiteRight, left, right);
+            else
+                for (auto& band : noise)
+                {
+                    left += band.gain * band.filter (band.left, whiteLeft);
+                    right += band.gain * band.filter (band.right, whiteRight);
+                    band.gain += band.step;
+                }
         }
         left *= partialRamp;
         right *= partialRamp;
@@ -1346,6 +1356,7 @@ private:
                     noiseA[b] = a + levelOffset;
                     noiseB[b] = c + levelOffset;
                 }
+            fine.segment (corners, s, times, levelOffset);
             const auto w = corners.velocityWeight;
             for (int k = count; k < (kit.bodyOn ? count : modeSlots); ++k)
             {
@@ -1508,6 +1519,8 @@ private:
                 // (The guitar's top band sits at -138..-150 dB: its floor is lower.)
                 variance[(size_t) b] = db < (pluckNoise ? -175.0f : -140.0f) ? 0.0f : std::pow (10.0f, db / 10.0f) * toVariance;
             }
+            if (fine.on)
+                fine.steady (variance.data(), noiseA, noiseB, u, pluckNoise);
             // (The steady noise only: the burst, scaled too, made the
             // pluck's first 5 ms louder still against the reference.)
             if (pluckNoise)
@@ -1520,6 +1533,8 @@ private:
                 for (int b = 0; b < ModalPianoTable::noiseBandCount; ++b)
                 {
                     variance[(size_t) b] += burstVariance[b];
+                    if (fine.on)
+                        fine.addBurst (b, burstVariance[b]);
                     burstVariance[b] = burstVariance[b] * burstFactor[b] < 1.0e-12f ? 0.0f : burstVariance[b] * burstFactor[b];
                     burstLive = burstLive || burstVariance[b] > 0.0f;
                 }
@@ -1549,11 +1564,14 @@ private:
             if (washOn)
                 for (int b = 1; b < ModalPianoTable::noiseBandCount; ++b)
                     loudest = juce::jmax (loudest, washLastDb[b]);
-            for (int j = 0; j < ModalPianoTable::noiseBandCount; ++j)
-            {
-                auto& band = noise[(size_t) j];
-                band.step = (std::sqrt (washOn ? power[(size_t) j] + wash[j] : power[(size_t) j]) - band.gain) / (float) blockSize;
-            }
+            if (fine.on)
+                fine.setSteps (washLastDb, washOn, blockSize);
+            else
+                for (int j = 0; j < ModalPianoTable::noiseBandCount; ++j)
+                {
+                    auto& band = noise[(size_t) j];
+                    band.step = (std::sqrt (washOn ? power[(size_t) j] + wash[j] : power[(size_t) j]) - band.gain) / (float) blockSize;
+                }
         }
 
         // The crossfade from the recording's attack into the partials, as
@@ -1633,28 +1651,9 @@ private:
 
     float modeHz[maxModes] {};
 
-    // The noise between the partials: white noise through one filter per
-    // band of the table's (a low-pass, then octave band-passes), each two
-    // biquads deep: the bass's noise is ~50 dB above the treble's, and a
-    // second-order skirt would leak more than that into the top bands.
-    struct NoiseBand
-    {
-        struct State { float x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, z1 = 0, z2 = 0; };
-        float b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
-        State left, right;
-        float gain = 0, step = 0;
-
-        float filter (State& st, float white)
-        {
-            const auto y = b0 * white + b1 * st.x1 + b2 * st.x2 - a1 * st.y1 - a2 * st.y2;
-            st.x2 = st.x1; st.x1 = white;
-            st.y2 = st.y1; st.y1 = y;
-            const auto z = b0 * y + b1 * st.u1 + b2 * st.u2 - a1 * st.z1 - a2 * st.z2;
-            st.u2 = st.u1; st.u1 = y;
-            st.z2 = st.z1; st.z1 = z;
-            return z;
-        }
-    };
+    // The noise between the partials (ModalPianoNoise.h), and version 7's finer bank.
+    using NoiseBand = ModalNoiseBand;
+    ModalFineNoise fine;
     std::array<NoiseBand, ModalPianoTable::noiseBandCount> noise {};
     float noiseA[ModalPianoTable::noiseBandCount] {}, noiseB[ModalPianoTable::noiseBandCount] {};
     float noiseLeak[ModalPianoTable::noiseBandCount][ModalPianoTable::noiseBandCount] {};
@@ -1668,159 +1667,11 @@ private:
     bool pluckNoise = false;
     float noiseMedian[ModalPianoTable::noiseBandCount] {};
 
-    // designNoise's results depend on the sample rate alone: designed once
-    // per rate and copied to every voice (each voice's prepare designing
-    // its own made a plugin load or rate change take seconds).
     void designNoiseShared()
     {
-        struct Design
-        {
-            double rate = 0.0;
-            float coefs[ModalPianoTable::noiseBandCount][5] {};
-            float leak[ModalPianoTable::noiseBandCount][ModalPianoTable::noiseBandCount] {};
-            float median[ModalPianoTable::noiseBandCount] {}, gain[ModalPianoTable::noiseBandCount] {};
-        };
-        static std::mutex lock;
-        static std::vector<Design> designs;
-        const std::lock_guard<std::mutex> hold (lock);
-        constexpr int bands = ModalPianoTable::noiseBandCount;
-        for (const auto& d : designs)
-            if (d.rate == sampleRate)
-            {
-                for (int j = 0; j < bands; ++j)
-                {
-                    auto& f = noise[(size_t) j];
-                    f.b0 = d.coefs[j][0]; f.b1 = d.coefs[j][1]; f.b2 = d.coefs[j][2]; f.a1 = d.coefs[j][3]; f.a2 = d.coefs[j][4];
-                    for (int b = 0; b < bands; ++b)
-                        noiseLeak[j][b] = d.leak[j][b];
-                    noiseMedian[j] = d.median[j];
-                    noiseGain[j] = d.gain[j];
-                }
-                return;
-            }
-        designNoise();
-        Design d;
-        d.rate = sampleRate;
-        for (int j = 0; j < bands; ++j)
-        {
-            const auto& f = noise[(size_t) j];
-            d.coefs[j][0] = f.b0; d.coefs[j][1] = f.b1; d.coefs[j][2] = f.b2; d.coefs[j][3] = f.a1; d.coefs[j][4] = f.a2;
-            for (int b = 0; b < bands; ++b)
-                d.leak[j][b] = noiseLeak[j][b];
-            d.median[j] = noiseMedian[j];
-            d.gain[j] = noiseGain[j];
-        }
-        if (designs.size() >= 8)
-            designs.erase (designs.begin());
-        designs.push_back (d);
-    }
-
-    void designNoise()
-    {
-        constexpr int bands = ModalPianoTable::noiseBandCount;
-        const auto nyquist = 0.49 * sampleRate;
-        for (int j = 0; j < bands; ++j)
-        {
-            const auto lo = (double) ModalPianoTable::noiseBands[j][0], hi = juce::jmin ((double) ModalPianoTable::noiseBands[j][1], nyquist);
-            auto& f = noise[(size_t) j];
-            if (j == 0)
-            {
-                // Below the band's top: the bass's noise falls ~30 dB by the
-                // next band, and the skirt must be well down by then.
-                const auto w = juce::MathConstants<double>::twoPi * 0.6 * hi / sampleRate, alpha = std::sin (w) / (2.0 * 0.7071), c = std::cos (w);
-                const auto a0 = 1.0 + alpha;
-                f.b0 = f.b2 = (float) ((1.0 - c) / 2.0 / a0);
-                f.b1 = (float) ((1.0 - c) / a0);
-                f.a1 = (float) (-2.0 * c / a0);
-                f.a2 = (float) ((1.0 - alpha) / a0);
-            }
-            else
-            {
-                const auto centre = std::sqrt (lo * juce::jmax (lo * 1.01, hi)), q = 4.0; // (narrower than the band, for the same reason)
-                const auto w = juce::MathConstants<double>::twoPi * centre / sampleRate, alpha = std::sin (w) / (2.0 * q), c = std::cos (w);
-                const auto a0 = 1.0 + alpha;
-                f.b0 = (float) (alpha / a0);
-                f.b1 = 0.0f;
-                f.b2 = (float) (-alpha / a0);
-                f.a1 = (float) (-2.0 * c / a0);
-                f.a2 = (float) ((1.0 - alpha) / a0);
-            }
-        }
-
-        // noiseLeak[b][j]: band j's filter's mean power gain over band b
-        // (log-spaced: the table's median sits near the band's middle).
-        for (int b = 0; b < bands; ++b)
-        {
-            const auto lo = juce::jmax (20.0, (double) ModalPianoTable::noiseBands[b][0]);
-            const auto hi = juce::jmin ((double) ModalPianoTable::noiseBands[b][1], nyquist);
-            for (int j = 0; j < bands; ++j)
-            {
-                const auto& f = noise[(size_t) j];
-                auto sum = 0.0;
-                constexpr int points = 48;
-                for (int i = 0; i < points; ++i)
-                {
-                    const auto hz = lo * std::pow (hi / lo, (i + 0.5) / points);
-                    const auto z = std::polar (1.0, -juce::MathConstants<double>::twoPi * hz / sampleRate);
-                    const auto h = ((double) f.b0 + (double) f.b1 * z + (double) f.b2 * z * z)
-                                   / (1.0 + (double) f.a1 * z + (double) f.a2 * z * z);
-                    sum += std::norm (h) * std::norm (h); // (two stages)
-                }
-                noiseLeak[b][j] = (float) (hi > lo ? sum / points : (b == j ? 1.0 : 0.0));
-            }
-            noiseLeak[b][b] = juce::jmax (1.0e-6f, noiseLeak[b][b]);
-        }
-
-        // noiseMedian[b]: 1 over the median, over evenly spaced Hz in band
-        // b (as the table's FFT bins), of the filters' power when the
-        // Gauss-Seidel passes ask every band for a variance of 1.
-        double power[bands] {};
-        for (int pass = 0; pass < 60; ++pass)
-            for (int b = 0; b < bands; ++b)
-            {
-                auto others = 0.0;
-                for (int j = 0; j < bands; ++j)
-                    if (j != b)
-                        others += noiseLeak[b][j] * power[j];
-                power[b] = juce::jmax (0.0, (1.0 - others) / noiseLeak[b][b]);
-            }
-        for (int b = 0; b < bands; ++b)
-        {
-            const auto lo = juce::jmax (20.0, (double) ModalPianoTable::noiseBands[b][0]);
-            const auto hi = juce::jmin ((double) ModalPianoTable::noiseBands[b][1], nyquist);
-            constexpr int points = 255;
-            std::array<double, points> psd {};
-            for (int i = 0; i < points; ++i)
-            {
-                const auto hz = lo + (hi - lo) * (i + 0.5) / points;
-                const auto z = std::polar (1.0, -juce::MathConstants<double>::twoPi * hz / sampleRate);
-                for (int j = 0; j < bands; ++j)
-                {
-                    const auto& f = noise[(size_t) j];
-                    const auto h = ((double) f.b0 + (double) f.b1 * z + (double) f.b2 * z * z)
-                                   / (1.0 + (double) f.a1 * z + (double) f.a2 * z * z);
-                    psd[(size_t) i] += power[j] * std::norm (h) * std::norm (h);
-                }
-            }
-            std::nth_element (psd.begin(), psd.begin() + points / 2, psd.end());
-            noiseMedian[b] = hi > lo && psd[points / 2] > 0.0 ? (float) (1.0 / psd[points / 2]) : 1.0f;
-        }
-
-        // noiseGain[j]: band j's filter's output variance for white noise of 1.
-        for (int j = 0; j < bands; ++j)
-        {
-            const auto& f = noise[(size_t) j];
-            auto sum = 0.0;
-            constexpr int points = 2048;
-            for (int i = 0; i < points; ++i)
-            {
-                const auto z = std::polar (1.0, -juce::MathConstants<double>::pi * (i + 0.5) / points);
-                const auto h = ((double) f.b0 + (double) f.b1 * z + (double) f.b2 * z * z)
-                               / (1.0 + (double) f.a1 * z + (double) f.a2 * z * z);
-                sum += std::norm (h) * std::norm (h);
-            }
-            noiseGain[j] = (float) juce::jmax (1.0e-9, sum / points);
-        }
+        ModalNoiseDesign<ModalPianoTable::noiseBandCount>::shared (sampleRate, ModalPianoTable::noiseBands, 0.6, 4.0)
+            .apply (noise, noiseLeak, noiseMedian, noiseGain);
+        fine.design (sampleRate);
     }
     const ModalPianoTable::Entry* modeA = nullptr;
     const ModalPianoTable::Entry* modeB = nullptr;

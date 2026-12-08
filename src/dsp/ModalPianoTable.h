@@ -63,6 +63,11 @@ struct ModalPianoTable
         // its fall (dB/s). Empty: the DAMPER rule.
         std::vector<float> releaseDrop;            // [releaseBands * releaseTimes]
         std::vector<float> keyOffDb, keyOffFall;   // [noiseBandCount]
+        // Version 7 (ModalFineNoise): the noise also per half-octave band
+        // (fineBands; the noiseLevels' measure, dB) at each time, and the
+        // burst's level per half-octave band (dB). Empty: octave bands only.
+        std::vector<float> fineNoiseLevels;        // [fineBandCount * times]
+        std::vector<float> fineBurstDb;            // [fineBandCount]
     };
 
     enum ModeKind : unsigned char { boardMode = 0, airMode = 1, topMode = 2, stringMode = 3 };
@@ -86,6 +91,13 @@ struct ModalPianoTable
     static constexpr float noiseBands[noiseBandCount][2] { { 0, 500 }, { 500, 1000 }, { 1000, 2000 },
                                                           { 2000, 4000 }, { 4000, 8000 }, { 8000, 16000 } };
     static constexpr int noiseFftSize = 16384;
+    // Version 7's half-octave bands, each inside the octave band fineParent names.
+    static constexpr int fineBandCount = 13;
+    static constexpr float fineBands[fineBandCount][2] { { 0, 250 }, { 250, 354 }, { 354, 500 }, { 500, 707 }, { 707, 1000 },
+                                                        { 1000, 1414 }, { 1414, 2000 }, { 2000, 2828 }, { 2828, 4000 },
+                                                        { 4000, 5657 }, { 5657, 8000 }, { 8000, 11314 }, { 11314, 16000 } };
+    static constexpr int fineParent[fineBandCount] { 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 };
+    bool fineNoise = false; // (version 7)
 
     std::vector<float> times;       // seconds after the strike
     // Version 6: the times after key-up the drop is measured at, and its

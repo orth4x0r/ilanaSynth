@@ -186,7 +186,7 @@ namespace
         const auto count = in.read<std::uint16_t>();
         const auto timeCount = in.read<std::uint16_t>();
         table.rate = in.read<float>();
-        if (version < 1 || version > 6 || timeCount == 0)
+        if (version < 1 || version > 7 || timeCount == 0)
             return {};
         for (int t = 0; t < timeCount; ++t)
             table.times.push_back (in.read<float>());
@@ -202,6 +202,7 @@ namespace
                 table.releaseBands.push_back (in.read<float>());
         }
         table.modelledPluck = version >= 5;
+        table.fineNoise = version >= 7;
         while (table.lateTime < timeCount - 1 && table.times[(size_t) table.lateTime] < 0.0499f)
             ++table.lateTime;
 
@@ -300,6 +301,17 @@ namespace
                     entry.keyOffDb.push_back (in.read<float>());
                 for (size_t b = 0; b < bands; ++b)
                     entry.keyOffFall.push_back (in.read<float>());
+            }
+            if (version >= 7)
+            {
+                // Version 7: the noise per half-octave band (ModalFineNoise).
+                const auto fine = in.has (2) ? in.read<std::uint16_t>() : 0;
+                if (fine != ModalPianoTable::fineBandCount || ! in.has ((size_t) fine * (2 * (size_t) timeCount + 4)))
+                    return {};
+                for (int i = 0; i < fine * timeCount; ++i)
+                    entry.fineNoiseLevels.push_back ((float) in.read<std::int16_t>() / 64.0f);
+                for (int k = 0; k < fine; ++k)
+                    entry.fineBurstDb.push_back (in.read<float>());
             }
             read.push_back (std::move (entry));
         }

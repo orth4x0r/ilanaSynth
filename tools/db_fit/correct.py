@@ -59,7 +59,8 @@ def band_errors(ref, syn, sr, times, keyup, rtimes):
         if t >= keyup - 0.05:
             rows.append(None)
         elif t < 0.05:
-            rows.append(at(t, RA, SA, tA, cA, 0.004))
+            # (the first frames' centres sit 5 ms in: the note's start reads them)
+            rows.append(at(max(t, 0.0055), RA, SA, tA, cA, 0.004))
         else:
             rows.append(at(t, RB, SB, tB, cB, max(0.011, 0.15 * t)))
     rel = [at(keyup + rt, RB, SB, tB, cB, max(0.011, 0.15 * rt)) for rt in rtimes] if rtimes is not None else None
@@ -73,6 +74,7 @@ def main():
     ap.add_argument("--step", type=float, default=0.7)
     ap.add_argument("--smooth", type=float, default=0.25)
     ap.add_argument("--no-gain", action="store_true")
+    ap.add_argument("--koff", type=float, default=0.0)
     a = ap.parse_args()
     s = SETS[a.set]; sr = s["sr"]
     tab = T.load(a.tin)
@@ -192,15 +194,24 @@ def main():
                 e["nlevels"][b, ti] -= np.clip(a.step * np.nan_to_num(dn), -CLAMP, CLAMP) + dg
                 if ti == 0 and "burst" in e:
                     e["burst"][b] -= np.clip(a.step * np.nan_to_num(dn), -CLAMP, CLAMP) + dg
+            if "fine" in e:  # (version 7: the half-octave bands, read between the partials too)
+                for k, (lo, hi) in enumerate(T.FINE_BANDS):
+                    sel = (cB >= max(lo, 30)) & (cB < hi) & ~tonal
+                    if not sel.any():
+                        sel = (cB >= max(lo, 30)) & (cB < hi)
+                    dn = float(np.nan_to_num(np.nanmean(row[sel]))) if sel.any() else 0.0
+                    e["fine"][k, ti] -= np.clip(a.step * dn, -CLAMP, CLAMP) + dg
+                    if ti == 0:
+                        e["fburst"][k] -= np.clip(a.step * dn, -CLAMP, CLAMP) + dg
         if len(e.get("attack", [])):  # (a recorded attack: the same loudness move)
             e["ascale"] *= 10 ** (-dg / 20)
             e["rscale"] *= 10 ** (-dg / 20)
         moved.append(np.nanmean(np.abs(G)))
         if R is not None:
             drops.setdefault(e["note"], []).append(R)
-        if tab["version"] == 6:
+        if tab["version"] >= 6:
             e["koff"] -= dg
-    if tab["version"] == 6:
+    if tab["version"] >= 6:
         for e in tab["entries"]:
             if e["note"] not in drops:
                 continue
@@ -208,6 +219,14 @@ def main():
             for bi, bf in enumerate(tab["rbands"]):
                 for ri in range(len(rtimes)):
                     e["drop"][bi, ri] -= np.clip(a.step * at_freq(R[ri], bf), -CLAMP, CLAMP)
+            if a.koff > 0:
+                # the key-off noise: the first 0.15 s after key-up, per noise band
+                # (the drop moves too, so a smaller step)
+                early = np.nanmean(R[np.array(rtimes) <= 0.155], 0)
+                for b, (lo, hi) in enumerate(T.NOISE_BANDS):
+                    sel = (cB >= max(lo, 30)) & (cB < hi)
+                    if sel.any() and np.isfinite(early[sel]).any():
+                        e["koff"][b] -= np.clip(a.koff * float(np.nanmean(early[sel])), -CLAMP, CLAMP)
     T.save(tab, a.tout)
     print("corrected %d entries (measured %d), mean |err| at the table times %.2f dB, median gain %.1f dB -> %s"
           % (len(tab["entries"]), len(meas), float(np.mean(moved)), gmed, a.tout))

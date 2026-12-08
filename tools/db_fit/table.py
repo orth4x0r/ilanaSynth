@@ -6,6 +6,10 @@ import numpy as np
 
 NB = 6  # noise bands (build_modal_piano.NOISE_BANDS)
 NOISE_BANDS = [(0, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000)]
+# Version 7's fine noise (half-octave bands; each inside one of NOISE_BANDS)
+FINE_BANDS = [(0, 250), (250, 354), (354, 500), (500, 707), (707, 1000), (1000, 1414), (1414, 2000),
+              (2000, 2828), (2828, 4000), (4000, 5657), (5657, 8000), (8000, 11314), (11314, 16000)]
+FINE_PARENT = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
 
 
 class Reader:
@@ -28,9 +32,9 @@ def load(path):
     assert r.b[:4] == b"IMPT"
     r.p = 4
     ver, count, nt, rate = r.take("<HHHf")
-    assert ver in (4, 5, 6), "table version %d not handled" % ver
+    assert ver in (4, 5, 6, 7), "table version %d not handled" % ver
     t = dict(version=ver, rate=rate, times=np.array(r.take("<%df" % nt)), entries=[])
-    if ver == 6:
+    if ver >= 6:
         nrt, nrb = r.take("<HH")
         t["rtimes"] = np.array(r.take("<%df" % nrt))
         t["rbands"] = np.array(r.take("<%df" % nrb))
@@ -57,10 +61,14 @@ def load(path):
         e["pphase"], e["mphase"] = r.i16(n), r.i16(m)
         e["burst"] = np.array(r.take("<%df" % NB))
         e["fall"] = np.array(r.take("<%df" % NB))
-        if ver == 6:
+        if ver >= 6:
             e["drop"] = r.i16(len(t["rbands"]) * len(t["rtimes"])).reshape(len(t["rbands"]), len(t["rtimes"])) / 64
             e["koff"] = np.array(r.take("<%df" % NB))
             e["kfall"] = np.array(r.take("<%df" % NB))
+        if ver >= 7:
+            (nf,) = r.take("<H")
+            e["fine"] = r.i16(nf * nt).reshape(nf, nt) / 64
+            e["fburst"] = np.array(r.take("<%df" % nf))
         t["entries"].append(e)
     assert r.p == len(r.b), (r.p, len(r.b))
     return t
@@ -79,7 +87,7 @@ def save(t, path):
     nt = len(t["times"])
     out += struct.pack("<HHHf", t["version"], len(t["entries"]), nt, t["rate"])
     out += struct.pack("<%df" % nt, *t["times"])
-    if t["version"] == 6:
+    if t["version"] >= 6:
         out += struct.pack("<HH", len(t["rtimes"]), len(t["rbands"]))
         out += struct.pack("<%df" % len(t["rtimes"]), *t["rtimes"])
         out += struct.pack("<%df" % len(t["rbands"]), *t["rbands"])
@@ -100,9 +108,12 @@ def save(t, path):
         out += struct.pack("<ff", e["start"], e["rise"])
         out += raw16(e["pphase"]) + raw16(e["mphase"])
         out += struct.pack("<%df" % NB, *e["burst"]) + struct.pack("<%df" % NB, *e["fall"])
-        if t["version"] == 6:
+        if t["version"] >= 6:
             out += q64(e["drop"])
             out += struct.pack("<%df" % NB, *e["koff"]) + struct.pack("<%df" % NB, *e["kfall"])
+        if t["version"] >= 7:
+            nf = len(e["fburst"])
+            out += struct.pack("<H", nf) + q64(e["fine"]) + struct.pack("<%df" % nf, *e["fburst"])
     open(path, "wb").write(out)
 
 

@@ -618,6 +618,60 @@ void runModalEngineTests()
                    + juce::String (full.bodyCount()) + " -> " + juce::String (eco.bodyCount()) + " body; rms " + juce::String (db (b.rms) - db (a.rms), 1) + " dB)");
     }
 
+    // Eco keeps the body's loudest half and its level: a hammered note through
+    // every body, C2..C6, within 2 dB of the full engine (the Cello body's C6
+    // was 7.5 dB down when Eco kept the lower half).
+    {
+        auto worst = 0.0;
+        juce::String where;
+        for (int body = 0; body < (int) ModalEngineParts::bodies().size(); ++body)
+            for (int note = 36; note <= 84; note += 12)
+            {
+                ModalEngine full, eco;
+                full.prepare (rate);
+                eco.prepare (rate);
+                Knobs light;
+                light.eco = true;
+                const auto a = renderEngine (full, 2, 1, body, midiHz (note), 0.8f, 1.0, 0.0);
+                const auto b = renderEngine (eco, 2, 1, body, midiHz (note), 0.8f, 1.0, 0.0, light);
+                const auto gap = std::abs (db (b.rms) - db (a.rms));
+                if (gap > worst)
+                    where = juce::String (ModalEngineParts::bodies()[(size_t) body].name) + " at " + juce::String (note);
+                worst = std::max (worst, gap);
+            }
+        check (worst < 2.0, "modal engine: Eco keeps each body's level within 2 dB (worst " + juce::String (worst, 2) + " dB, " + where + ")");
+    }
+
+    // The breath as loud at 96 kHz as at 48 (within 2 dB; it was up to 2.8 dB louder).
+    {
+        auto worst = 0.0;
+        for (const auto string : { 0, 1, 5, 6 })
+        {
+            double level[2] {};
+            for (int which = 0; which < 2; ++which)
+            {
+                const auto sr = which == 0 ? 48000.0 : 96000.0;
+                ModalEngine engine;
+                engine.prepare (sr);
+                engine.setParts (4, string, 0);
+                engine.setParams (0.75f, 0.35f, 0.0f, 0.0f, 0.5f, 0.5f, 0.0f, 0.5f, 0.0f, false);
+                engine.setShape (1.0f, 1.0f);
+                engine.setNote (220.0);
+                engine.trigger (0.8f, 0.37f);
+                auto sum = 0.0;
+                const auto n = (int) (1.5 * sr);
+                for (int i = 0; i < n; ++i)
+                {
+                    const auto x = engine.process (0.0f, true);
+                    sum += (double) x * x;
+                }
+                level[which] = db (std::sqrt (sum / n));
+            }
+            worst = std::max (worst, std::abs (level[1] - level[0]));
+        }
+        check (worst < 2.0, "modal engine: Breath at 96 kHz within 2 dB of 48 kHz (" + juce::String (worst, 2) + " dB)");
+    }
+
     // A default note: within 3 dB RMS of a default Modal Bowed note (the whole patch, Init).
     {
         for (const auto note : { 48, 57, 67 })

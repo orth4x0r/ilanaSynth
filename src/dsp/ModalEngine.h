@@ -82,6 +82,11 @@ public:
         howlRise = (float) (1.0 - std::exp (-(double) blockSize / (0.005 * sampleRate)));
         howlFall = (float) (1.0 - std::exp (-(double) blockSize / (0.05 * sampleRate)));
         howlListen = (long long) (0.1 * sampleRate);
+        // (Noise per sample spreads over the whole band: at a higher rate less
+        // of it lands in the band the string and body hear. These keep the
+        // breath and the pluck's burst as loud at 96 kHz as at 48.)
+        breathRate = (float) std::pow (48000.0 / sampleRate, breathRateExponent);
+        burstRate = (float) std::sqrt (sampleRate / 48000.0);
         updateHowlRelease();
         // (The built-in lists are made here, off the audio thread.)
         ModalEngineParts::exciters();
@@ -180,6 +185,7 @@ public:
             }
             bodyFixed = body.fixedPitch;
             bodyLevelDb = body.levelDb;
+            pickEcoBody();
             bodyDirty = true;
             pairsDirty = true;
         }
@@ -248,7 +254,12 @@ public:
             damperAmount = damperNow;
             updateHowlRelease();
             if (eco != ecoOn)
+            {
                 bodyDirty = pairsDirty = true;
+                if (! bodySlots)   // (Eco's set of body modes is another: they start still)
+                    std::fill (std::begin (by1), std::end (by1), 0.0f), std::fill (std::begin (by2), std::end (by2), 0.0f),
+                    std::fill (std::begin (bx1), std::end (bx1), 0.0f), std::fill (std::begin (bx2), std::end (bx2), 0.0f);
+            }
             ecoOn = eco;
             stringDirty = true;
         }
@@ -643,7 +654,7 @@ private:
         d.breathLast = d.breathLow;
         const auto pressure = juce::jlimit (0.0f, 1.0f, grip + expression * 0.75f);
         const auto level = pressure * pressure * (1.0f + d.turbulence) * (0.5f + 0.5f * velocityLevel);
-        return d.breathHigh * level * d.envelope * d.values[ModalEngineParts::force];
+        return d.breathHigh * level * d.envelope * d.values[ModalEngineParts::force] * breathRate;
     }
 
     // The breath's turbulence: low-passed noise at the block rate.
@@ -734,7 +745,7 @@ private:
         burstSeed = burstSeed * 1664525u + 1013904223u;
         const auto white = (float) (burstSeed >> 8) * (2.0f / 16777216.0f) - 1.0f;
         burstLow = white + burstPole * (burstLow - white);
-        const auto sample = burstLevel * burstLow;
+        const auto sample = burstLevel * burstLow * burstRate;
         burstLevel *= burstFall;
         if (burstLevel < 1.0e-9f)
             burstLevel = 0.0f;
@@ -1007,42 +1018,77 @@ private:
         const auto fromSlots = bodySlots;
         bodySlots = false;
         const auto size = (double) bodySize;
-        const auto count = ecoOn ? (bodyModes + 1) / 2 : bodyModes;
+        const auto count = ecoOn ? ecoCount : bodyModes;
         auto loudest = -200.0;
         for (int j = 0; j < bodyModes; ++j)
             loudest = juce::jmax (loudest, (double) bodyDbIn[j]);
         const auto level = std::pow (10.0, (double) bodyLevelDb / 20.0);
         bodyDirect = bodyModes == 0 ? 1.0f : (float) (level * std::pow (10.0, (loudest + (double) ModalEngineParts::directDb) / 20.0));
+        const auto modeLevel = ecoOn ? level * (double) ecoGain : level;
         // (Each mode keeps its own resonator, j, in or out of range: they used
         // to be packed, so a mode leaving the range mid-note (SIZE or the
         // note moving) handed every later resonator its neighbour's motion
         // under new coefficients, a click. One out of range rests silent.
         // From the morph's slots: A's mode j was slot j, so it keeps its motion.)
-        juce::ignoreUnused (fromSlots);
         auto active = 0;
-        for (int j = 0; j < count; ++j)
+        for (int k = 0; k < count; ++k)
         {
+            // (Slot k plays mode j: all of them in order, or Eco's loudest half in order.)
+            const auto j = ecoOn ? ecoIndex[k] : k;
             const auto hz = (bodyFixed ? (double) bodyHzIn[j] : (double) bodyHzIn[j] * frequency) / size;
-            if (j >= bodyActive)
-                bx1[j] = bx2[j] = by1[j] = by2[j] = 0.0f;
+            if (fromSlots)
+            {
+                bx1[k] = bx1[j];   // (j >= k: copied upward in order, nothing overwritten before it is read)
+                bx2[k] = bx2[j];
+                by1[k] = by1[j];
+                by2[k] = by2[j];
+            }
+            else if (k >= bodyActive)
+                bx1[k] = bx2[k] = by1[k] = by2[k] = 0.0f;
+            activeSource[k] = j;
             if (hz >= sampleRate * 0.45 || hz < 10.0)
             {
-                bodyB0[j] = bodyA1[j] = bodyA2[j] = bodyGain[j] = 0.0f;
-                bx1[j] = bx2[j] = by1[j] = by2[j] = 0.0f;
-                activeSource[j] = j;
+                bodyB0[k] = bodyA1[k] = bodyA2[k] = bodyGain[k] = 0.0f;
+                bx1[k] = bx2[k] = by1[k] = by2[k] = 0.0f;
                 continue;
             }
             const auto width = 2.1988 / ((double) bodyRingIn[j] * size);   // (T60 to bandwidth: 6.9078 / pi)
             const auto r = std::exp (-juce::MathConstants<double>::pi * width / sampleRate);
-            active = j;
-            bodyB0[active] = (float) ((1.0 - r * r) * 0.5);
-            bodyA1[active] = (float) (-2.0 * r * std::cos (juce::MathConstants<double>::twoPi * hz / sampleRate));
-            bodyA2[active] = (float) (r * r);
-            bodyGain[active] = (float) (level * std::pow (10.0, (double) bodyDbIn[j] / 20.0));
-            activeSource[active] = j;
-            ++active;   // (one past the last mode in range: the ones over it cost nothing)
+            bodyB0[k] = (float) ((1.0 - r * r) * 0.5);
+            bodyA1[k] = (float) (-2.0 * r * std::cos (juce::MathConstants<double>::twoPi * hz / sampleRate));
+            bodyA2[k] = (float) (r * r);
+            bodyGain[k] = (float) (modeLevel * std::pow (10.0, (double) bodyDbIn[j] / 20.0));
+            active = k + 1;   // (one past the last mode in range: the ones over it cost nothing)
         }
         bodyActive = active;
+    }
+
+    // Eco's body: the loudest half of its modes by their power over a log
+    // grid (a mode's dB, and its width over its Hz), kept in Hz order, and the
+    // gain that brings that half's power to the whole body's. It used to be the
+    // lower half, which dropped every high formant: a Cello body under Eco was
+    // 7.5 dB quieter at C6, a Violin's 2.4. (Worked out when the part changes.)
+    void pickEcoBody()
+    {
+        float weight[maxBody];
+        int order[maxBody];
+        auto total = 0.0;
+        for (int j = 0; j < bodyModes; ++j)
+        {
+            weight[j] = std::pow (10.0f, bodyDbIn[j] / 10.0f) / (bodyRingIn[j] * juce::jmax (10.0f, bodyHzIn[j]));
+            total += weight[j];
+            order[j] = j;
+        }
+        ecoCount = (bodyModes + 1) / 2;
+        std::partial_sort (order, order + ecoCount, order + bodyModes, [&weight] (int a, int b) { return weight[a] > weight[b] || (weight[a] == weight[b] && a < b); });
+        std::sort (order, order + ecoCount);
+        auto kept = 0.0;
+        for (int k = 0; k < ecoCount; ++k)
+        {
+            ecoIndex[k] = order[k];
+            kept += weight[order[k]];
+        }
+        ecoGain = kept > 0.0 ? (float) juce::jlimit (1.0, 2.0, std::sqrt (total / kept)) : 1.0f;
     }
 
     // A body's direct path under its modes (K1's: directDb under its loudest mode, by its level).
@@ -1239,6 +1285,8 @@ private:
     long long elapsed = 0, releasedAt = -1;
     Stage stage = Stage::full;
     bool silent = true, stringDirty = true, bodyDirty = true, ecoOn = false, buzzOn = false;
+    int ecoIndex[maxBody] {}, ecoCount = 0;
+    float ecoGain = 1.0f;
     float ringFactor = 1.0f, dampFactor = 1.0f, stretchB = 0.0f, exciteAt = 0.11f, damperAmount = 0.0f;
     float grip = 0.5f, bowSpeed = 0.2f, hardness = 0.5f, buzzAmount = 0.0f, buzzGain = 0.0f;
     float bodySize = 1.0f, stringScale = 1.0f, velocityLevel = 0.5f;
@@ -1249,6 +1297,8 @@ private:
     float breathLowCoefficient = 0.3f, breathHighPole = 0.98f, turbulencePole = 0.01f;
     float pushedGain = 1.0f;
     float halfRate = 24000.0f, bodyDirect = 1.0f, bodyMotion = 0.0f, peakOut = 1.0e-6f;
+    float breathRate = 1.0f, burstRate = 1.0f;
+    static constexpr double breathRateExponent = 0.3;   // (measured: 96 kHz was 0.3-2.8 dB louder, 1.8 on average)
     float bodySquares = 0.0f, bodyLevel = 0.0f, howlRef = 0.0f, buzzNow = 0.0f, buzzCap = 1.0f, howlFade = 1.0f;
     float howlRise = 0.5f, howlFall = 0.05f, howlReleaseFall = 0.99f;
     long long howlListen = 4800;

@@ -5,6 +5,7 @@
 //   ilanaModalProbe [howl values...]
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "dsp/ModalEngine.h"
+#include <complex>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -51,8 +52,118 @@ static Result run (int exc, int str, int body, float howl, float decay, float gr
     return { 10.0 * std::log10 (sum / n + 1e-20), peak, lim / n, slope, 10.0 * std::log10 (tail / (total - held - sr) + 1e-20) };
 }
 
+// ILANA_PROBE_MODE=levels: per body, its levelDb against a dense grid's;
+// breath level by DECAY and string; the Hammer (Grand) peaks over the keyboard;
+// eco against full level per body.
+static double denseLevel (const ModalPart& body, int points)
+{
+    constexpr double rate = 48000.0, pi = 3.14159265358979323846;
+    auto loudest = -200.0;
+    for (const auto& mode : body.modes) loudest = std::max (loudest, (double) mode.db);
+    const auto direct = std::pow (10.0, (loudest + (double) ModalEngineParts::directDb) / 20.0);
+    auto power = 0.0;
+    for (int i = 0; i < points; ++i)
+    {
+        const auto hz = 60.0 * std::pow (8000.0 / 60.0, (i + 0.5) / points);
+        const auto z1 = std::polar (1.0, -2.0 * pi * hz / rate);
+        const auto z2 = z1 * z1;
+        std::complex<double> response (direct, 0.0);
+        for (const auto& mode : body.modes)
+        {
+            if (mode.freq >= rate * 0.45) continue;
+            const auto width = 2.1988 / (double) mode.ring;
+            const auto r = std::exp (-pi * width / rate);
+            const auto b0 = (1.0 - r * r) * 0.5;
+            const auto a1 = -2.0 * r * std::cos (2.0 * pi * mode.freq / rate);
+            response += std::pow (10.0, mode.db / 20.0) * b0 * (1.0 - z2) / (1.0 + a1 * z1 + r * r * z2);
+        }
+        power += std::norm (response) / points;
+    }
+    return -10.0 * std::log10 (std::max (1.0e-12, power));
+}
+
+static double rmsOf (int exc, int str, int body, float decay, float hz, float vel, bool eco, double sr, double* peak = nullptr, float scale = 1.0f)
+{
+    ModalEngine e;
+    e.prepare (sr);
+    e.setParts (exc, str, body);
+    e.setParams (decay, 0.35f, 0.0f, 0.0f, 0.5f, 0.5f, 0.35f, 0.5f, 0.0f, eco);
+    e.setShape (1.0f, scale);
+    e.setNote (hz);
+    e.trigger (vel, 0.37f);
+    double sum = 0, pk = 0;
+    const int n = (int) (1.5 * sr);
+    for (int i = 0; i < n; ++i) { const auto x = e.process (0.0f, true); sum += x * x; pk = std::max (pk, (double) std::abs (x)); }
+    if (peak) *peak = pk;
+    return 10.0 * std::log10 (sum / n + 1e-20);
+}
+
+static int levels()
+{
+    const auto& bodies = ModalEngineParts::bodies();
+    std::printf ("body levelDb: name, now, dense (200k points)\n");
+    for (const auto& b : bodies)
+        if (! b.modes.empty() && b.fixedPitch)
+            std::printf ("  %-22s %7.2f %7.2f\n", b.name.c_str(), b.levelDb, denseLevel (b, 200000));
+    std::printf ("eco - full (dB), Hammer on Steel at C2..C6, per body\n");
+    for (int b = 0; b < (int) bodies.size(); ++b)
+    {
+        std::printf ("  %-22s", bodies[(size_t) b].name.c_str());
+        for (int note = 36; note <= 84; note += 12)
+        {
+            const auto hz = (float) (440.0 * std::pow (2.0, (note - 69) / 12.0));
+            std::printf (" %6.1f", rmsOf (2, 1, b, 0.75f, hz, 0.8f, true, 48000) - rmsOf (2, 1, b, 0.75f, hz, 0.8f, false, 48000));
+        }
+        std::printf ("\n");
+    }
+    std::printf ("Breath level (dB) by string at DECAY 0.25/0.5/0.75/1, A3, Violin; then 96k - 48k at 0.75\n");
+    for (int s = 0; s < (int) ModalEngineParts::strings().size(); ++s)
+    {
+        std::printf ("  %-14s", ModalEngineParts::strings()[(size_t) s].name.c_str());
+        for (auto d : { 0.25f, 0.5f, 0.75f, 1.0f }) std::printf (" %6.1f", rmsOf (4, s, 0, d, 220.0f, 0.8f, false, 48000));
+        std::printf ("  | sr %5.1f", rmsOf (4, s, 0, 0.75f, 220.0f, 0.8f, false, 96000) - rmsOf (4, s, 0, 0.75f, 220.0f, 0.8f, false, 48000));
+        std::printf ("  | bow %6.1f\n", rmsOf (0, s, 0, 0.75f, 220.0f, 0.8f, false, 48000));
+    }
+    std::printf ("Hammer (Grand) on Grand String + Grand Board (Fitted): note vel peak rms\n");
+    for (int note = 21; note <= 108; note += 6)
+        for (auto v : { 0.5f, 1.0f })
+        {
+            double pk = 0;
+            const auto r = rmsOf (5, 6, 12, 0.75f, (float) (440.0 * std::pow (2.0, (note - 69) / 12.0)), v, false, 48000, &pk);
+            std::printf ("  %3d %.1f %5.2f %6.1f\n", note, v, pk, r);
+        }
+    return 0;
+}
+
 int main (int argc, char** argv)
 {
+    if (const char* mode = std::getenv ("ILANA_PROBE_MODE"); mode != nullptr && juce::String (mode) == "levels")
+        return levels();
+    // ILANA_PROBE_MODE=eco OUT.wav: a hammered C6 on Stiff Steel through the Cello body, full then Eco.
+    if (const char* mode = std::getenv ("ILANA_PROBE_MODE"); mode != nullptr && juce::String (mode) == "eco" && argc > 1)
+    {
+        std::vector<float> all;
+        for (const auto eco : { false, true })
+        {
+            ModalEngine e;
+            e.prepare (48000.0);
+            e.setParts (2, 1, 2);
+            e.setParams (0.75f, 0.35f, 0.0f, 0.0f, 0.5f, 0.5f, 0.35f, 0.5f, 0.0f, eco);
+            e.setShape (1.0f, 1.0f);
+            e.setNote (1046.5);
+            e.trigger (0.8f, 0.37f);
+            for (int i = 0; i < 96000; ++i) all.push_back (e.process (0.0f, i < 72000));
+            all.insert (all.end(), 24000, 0.0f);
+        }
+        juce::File f (juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]));
+        f.deleteFile();
+        juce::WavAudioFormat fmt;
+        std::unique_ptr<juce::AudioFormatWriter> w (fmt.createWriterFor (new juce::FileOutputStream (f), 48000.0, 1, 24, {}, 0));
+        juce::AudioBuffer<float> b (1, (int) all.size());
+        for (size_t i = 0; i < all.size(); ++i) b.setSample (0, (int) i, all[i]);
+        w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
+        return 0;
+    }
 
     std::vector<float> howls;
     for (int i = 1; i < argc; ++i) howls.push_back ((float) std::atof (argv[i]));

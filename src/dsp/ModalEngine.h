@@ -79,6 +79,10 @@ public:
     {
         sampleRate = newSampleRate;
         morphGlide = (float) (1.0 - std::exp (-(double) blockSize / (morphGlideSeconds * sampleRate)));
+        howlRise = (float) (1.0 - std::exp (-(double) blockSize / (0.005 * sampleRate)));
+        howlFall = (float) (1.0 - std::exp (-(double) blockSize / (0.05 * sampleRate)));
+        howlListen = (long long) (0.1 * sampleRate);
+        updateHowlRelease();
         // (The built-in lists are made here, off the audio thread.)
         ModalEngineParts::exciters();
         ModalEngineParts::strings();
@@ -128,10 +132,13 @@ public:
     {
         if (&exciter != excA.part || exciter.revision != excA.revision)
         {
+            const auto swapped = ! silent && (exciter.type != excA.type || exciter.values != excA.values);
             excA.part = &exciter;
             excA.revision = exciter.revision;
             excA.type = exciter.type;
             excA.values = exciter.values;
+            if (swapped)
+                restartIdle (excA);
         }
         if (&string != stringPart || string.revision != stringRevision)
         {
@@ -190,10 +197,13 @@ public:
     {
         if (&exciterB != excB.part || exciterB.revision != excB.revision)
         {
+            const auto swapped = ! silent && (exciterB.type != excB.type || exciterB.values != excB.values);
             excB.part = &exciterB;
             excB.revision = exciterB.revision;
             excB.type = exciterB.type;
             excB.values = exciterB.values;
+            if (swapped)
+                restartIdle (excB);
         }
         if (&bodyB != bodyBPart || bodyB.revision != bodyBRevision)
         {
@@ -223,7 +233,10 @@ public:
         const auto ringScale = std::exp2 ((juce::jlimit (0.0f, 1.0f, decay) - 0.75f) * 5.0f);
         const auto dampScale = std::exp2 ((juce::jlimit (0.0f, 1.0f, damping) - 0.35f) * 5.0f);
         const auto stretch = 1.0e-3f * juce::jlimit (0.0f, 1.0f, stiffness) * juce::jlimit (0.0f, 1.0f, stiffness);
-        const auto at = position > 0.0f ? juce::jlimit (0.04f, 0.5f, position) : 0.11f;
+        // (POSITION: 0.11 of the string at 0, the middle at 1, with nothing
+        // between. It was 0.11 at 0 but 0.04 just over it, with the knob's
+        // first fifth dead at 0.04: its first touch jumped.)
+        const auto at = 0.11f + 0.78f * juce::jlimit (0.0f, 0.5f, position);
         const auto damperNow = juce::jlimit (0.0f, 1.0f, damper);
         if (ringScale != ringFactor || dampScale != dampFactor || stretch != stretchB || at != exciteAt || eco != ecoOn
             || damperNow != damperAmount)
@@ -233,6 +246,7 @@ public:
             stretchB = stretch;
             exciteAt = at;
             damperAmount = damperNow;
+            updateHowlRelease();
             if (eco != ecoOn)
                 bodyDirty = pairsDirty = true;
             ecoOn = eco;
@@ -271,6 +285,11 @@ public:
         velocityLevel = juce::jlimit (0.0f, 1.0f, velocity);
         excA.seed = (std::uint32_t) (randomUnit * 4294967040.0f) | 1u;
         excB.seed = (excA.seed * 2654435761u) | 1u;   // (B's own noise)
+        // (A note struck again while it rings keeps its string and body moving,
+        // as a real one does: the new strike adds to them. It used to zero them,
+        // and the room's tail, a click on every fast repeat. Another pitch on a
+        // ringing voice still starts the string still; the room always rings on.)
+        const auto restrike = ! silent && frequency == noteHz;
         noteHz = frequency;
         releasedAt = -1;
         elapsed = 0;
@@ -278,7 +297,12 @@ public:
         excMorphNow = excMorphTarget;
         bodyMorphNow = bodyMorphTarget;
         updateMorphState();
-        clearMotion();
+        if (silent)
+            clearMotion();
+        else if (! restrike)
+            clearString();
+        howlRef = 0.0f;
+        howlFade = 1.0f;
         stringDirty = bodyDirty = true;
         updateString();
         updateBody();
@@ -398,7 +422,7 @@ private:
         const auto contact = (double) d.values[ModalEngineParts::contactMs] * 1.0e-3
                              * (1.3 - 0.6 * velocityLevel) * (1.6 - 1.2 * hard)
                              * juce::jlimit (0.3, 2.0, std::pow (referenceHz / juce::jmax (20.0, frequency), 0.75));
-        d.contactLength = juce::jmax (2, (int) (contact * sampleRate));
+        d.contactLength = juce::jmax (4, (int) (contact * sampleRate));   // (2 samples was one of force: sin (0) is 0)
         d.contactSharp = (mallet ? 2.0f : 1.0f) + 2.0f * hard + 1.5f * velocityLevel;
         // (Its push, the pulse's sum, is set by velocity, not by how long it
         // lasts: a shorter contact is brighter, not louder. The mean of
@@ -409,6 +433,21 @@ private:
         d.bounceAt = mallet && d.values[ModalEngineParts::bounce] > 0.0f ? d.contactLength * 3 : -1;
         if (d.values[ModalEngineParts::dynamics] > 0.0f)   // (K6: the fitted hammers' wider velocity range)
             d.contactForce *= std::pow (velocityLevel, d.values[ModalEngineParts::dynamics]);
+    }
+
+    // An exciter swapped in mid-note (a new part under a held or ringing
+    // note): its pulse worked out again for the new part but already over,
+    // so a strike doesn't fire late (it used to: a 2-sample click with the
+    // last part's force); a bow or breath sets on from where it is.
+    void restartIdle (Drive& d)
+    {
+        const auto envelope = d.envelope, swell = d.swell, lift = d.liftSpeed;
+        startExciter (d);
+        d.envelope = envelope;
+        d.swell = swell;
+        d.liftSpeed = lift;
+        d.biteEnvelope = 0.0f;
+        d.contactAt = 1 << 30;
     }
 
     // Whether the morphs play their B side (at 0 they cost nothing) and the
@@ -441,8 +480,9 @@ private:
         if constexpr (buzz)
         {
             // (BUZZ: the body's motion moves the bridge; each mode feels it
-            // by its slope there. Saturated, so a howl stays a howl.)
-            const auto moved = buzzGain * buzzLimit * std::tanh (bodyMotion * (1.0f / buzzLimit));
+            // by its slope there. buzzNow is BUZZ's gain held to the howl's
+            // level (nextBlock); the tanh is only a last guard, far over it.)
+            const auto moved = buzzNow * buzzCap * std::tanh (bodyMotion * (1.0f / buzzCap));
             for (int n = 0; n < live; ++n)
                 next[n] += moved * out[n];
         }
@@ -477,7 +517,10 @@ private:
             body += bodyGain[j] * y;
         }
         if constexpr (buzz)
+        {
             bodyMotion = body;
+            bodySquares += body * body;
+        }
         if (stage == Stage::string)
             return bridge * outputGain;
         return bodyAndRoom (body, bridge);
@@ -733,9 +776,7 @@ private:
             updateString();
         if (bodyDirty)
             updateBody();
-        buzzOn = buzzGain > 0.0f && bodyActive > 0;
-        if (! buzzOn)
-            bodyMotion = 0.0f;
+        updateHowl (noteHeld);
         // (The breath's turbulence: low-passed noise at the block rate.)
         if (excA.type == ModalPart::Exciter::breath)
             breathTurbulence (excA);
@@ -786,6 +827,49 @@ private:
         }
     }
 
+    // HOWL (BUZZ): the body's motion fed back into the string. Past a point
+    // the loop gains more than the string loses and the note runs away. It
+    // used to run until the output's safety limit clipped it, a square-ish
+    // drone at +12 dB that went on after the key was let go (2026-12-10,
+    // ilana: "howl just turns the synth into a saw wave"). Now the loop's
+    // gain is held back once the body's level passes the howl's ceiling (a
+    // few dB over the note's own attack, kept between howlFloor and
+    // howlTop), so a runaway settles there as a ringing mode, not a clipped
+    // wave; and once let go the loop fades (faster with more DAMPER), so
+    // the note ends.
+    void updateHowl (bool noteHeld)
+    {
+        const auto rms = std::sqrt (bodySquares * (1.0f / (float) blockSize));
+        bodySquares = 0.0f;
+        if (noteHeld)
+            howlFade = 1.0f;
+        else
+            howlFade *= howlReleaseFall;
+        buzzOn = buzzGain > 0.0f && bodyActive > 0 && howlFade > 1.0e-3f;
+        if (! buzzOn)
+        {
+            bodyMotion = 0.0f;
+            bodyLevel = 0.0f;
+            buzzNow = 0.0f;
+            return;
+        }
+        if (elapsed <= howlListen)
+            howlRef = juce::jmax (howlRef, rms);
+        bodyLevel += (rms - bodyLevel) * (rms > bodyLevel ? howlRise : howlFall);
+        const auto ceiling = juce::jlimit (howlFloor, howlTop, howlRef * howlOver) / outputGain;
+        const auto r = bodyLevel / ceiling;
+        const auto r2 = r * r, r4 = r2 * r2;
+        buzzNow = buzzGain * howlFade / (1.0f + r4 * r4);
+        buzzCap = 4.0f * ceiling;
+    }
+
+    // Let go, the howl's loop fades in 1.5 s at DAMPER 0, 0.1 s at 1 (to -60 dB).
+    void updateHowlRelease() noexcept
+    {
+        const auto seconds = 1.5 - 1.4 * (double) damperAmount;
+        howlReleaseFall = (float) std::exp (-6.9077553 * (double) blockSize / (seconds * sampleRate));
+    }
+
     void updateString()
     {
         stringDirty = false;
@@ -810,7 +894,7 @@ private:
         {
             const auto anchor = registerAt (std::log (frequency));
             registerStretch = anchor.b / (scale * scale * scale);
-            registerTune = 1.0 / std::sqrt (1.0 + registerStretch);
+            registerTune = 1.0 / std::sqrt (1.0 + b + registerStretch);
             registerRing = std::exp (anchor.lnRing);
             registerDampLoss = dampLoss * anchor.damp;
             registerTiltDb = anchor.tilt;
@@ -825,7 +909,7 @@ private:
             if (registerCount > 0)
                 hz *= std::sqrt (1.0 + (b + registerStretch) * ratio * ratio) * registerTune;
             else
-                hz *= std::sqrt (1.0 + b * ratio * ratio);
+                hz *= std::sqrt ((1.0 + b * ratio * ratio) / (1.0 + b));
             if (hz >= top)
                 break;
             auto t60 = (double) stringRing[n] * (double) ringFactor * scale;
@@ -929,30 +1013,34 @@ private:
             loudest = juce::jmax (loudest, (double) bodyDbIn[j]);
         const auto level = std::pow (10.0, (double) bodyLevelDb / 20.0);
         bodyDirect = bodyModes == 0 ? 1.0f : (float) (level * std::pow (10.0, (loudest + (double) ModalEngineParts::directDb) / 20.0));
+        // (Each mode keeps its own resonator, j, in or out of range: they used
+        // to be packed, so a mode leaving the range mid-note (SIZE or the
+        // note moving) handed every later resonator its neighbour's motion
+        // under new coefficients, a click. One out of range rests silent.
+        // From the morph's slots: A's mode j was slot j, so it keeps its motion.)
+        juce::ignoreUnused (fromSlots);
         auto active = 0;
         for (int j = 0; j < count; ++j)
         {
             const auto hz = (bodyFixed ? (double) bodyHzIn[j] : (double) bodyHzIn[j] * frequency) / size;
+            if (j >= bodyActive)
+                bx1[j] = bx2[j] = by1[j] = by2[j] = 0.0f;
             if (hz >= sampleRate * 0.45 || hz < 10.0)
+            {
+                bodyB0[j] = bodyA1[j] = bodyA2[j] = bodyGain[j] = 0.0f;
+                bx1[j] = bx2[j] = by1[j] = by2[j] = 0.0f;
+                activeSource[j] = j;
                 continue;
+            }
             const auto width = 2.1988 / ((double) bodyRingIn[j] * size);   // (T60 to bandwidth: 6.9078 / pi)
             const auto r = std::exp (-juce::MathConstants<double>::pi * width / sampleRate);
-            // (A mode that comes in mid-note starts still; one that stays keeps its motion.)
-            if (fromSlots)
-            {
-                bx1[active] = bx1[j];
-                bx2[active] = bx2[j];
-                by1[active] = by1[j];
-                by2[active] = by2[j];
-            }
-            else if (active >= bodyActive)
-                bx1[active] = bx2[active] = by1[active] = by2[active] = 0.0f;
+            active = j;
             bodyB0[active] = (float) ((1.0 - r * r) * 0.5);
             bodyA1[active] = (float) (-2.0 * r * std::cos (juce::MathConstants<double>::twoPi * hz / sampleRate));
             bodyA2[active] = (float) (r * r);
             bodyGain[active] = (float) (level * std::pow (10.0, (double) bodyDbIn[j] / 20.0));
             activeSource[active] = j;
-            ++active;
+            ++active;   // (one past the last mode in range: the ones over it cost nothing)
         }
         bodyActive = active;
     }
@@ -1099,17 +1187,24 @@ private:
 
     void clearMotion()
     {
+        clearString();
+        std::fill (roomBuffer.begin(), roomBuffer.end(), 0.0f);
+        std::fill (std::begin (roomLow), std::end (roomLow), 0.0f);
+        std::fill (std::begin (roomAt), std::end (roomAt), 0);
+    }
+
+    // The string's, the body's and the high-pass's motion (not the room's).
+    void clearString()
+    {
         std::fill (std::begin (q), std::end (q), 0.0f);
         std::fill (std::begin (qp), std::end (qp), 0.0f);
         std::fill (std::begin (bx1), std::end (bx1), 0.0f);
         std::fill (std::begin (bx2), std::end (bx2), 0.0f);
         std::fill (std::begin (by1), std::end (by1), 0.0f);
         std::fill (std::begin (by2), std::end (by2), 0.0f);
-        std::fill (roomBuffer.begin(), roomBuffer.end(), 0.0f);
-        std::fill (std::begin (roomLow), std::end (roomLow), 0.0f);
-        std::fill (std::begin (roomAt), std::end (roomAt), 0);
         hx1 = hx2 = hy1 = hy2 = 0.0f;
-        bodyMotion = 0.0f;
+        bodyMotion = bodySquares = bodyLevel = howlRef = buzzNow = 0.0f;
+        howlFade = 1.0f;
         burstLevel = burstLow = 0.0f;
     }
 
@@ -1124,7 +1219,10 @@ private:
     static constexpr float dampLossHigh = 2.0e-6f;   // (DAMP at its default: a mode at 5 kHz loses 50 / s)
     static constexpr double damperDb = 80.0, liftDb = 20.0;
     static constexpr float pluckLevel = 1.0f, pluckCorner = 2000.0f, strikeNorm = 2800.0f, burstNorm = 1.0f;
-    static constexpr float buzzTop = 0.02f, buzzLimit = 1.0e-3f;
+    static constexpr float buzzTop = 0.02f;
+    // The howl's ceiling: howlOver times the body's loudest block in the
+    // note's first howlListen samples, in output units held to howlFloor..howlTop.
+    static constexpr float howlOver = 2.0f, howlFloor = 0.05f, howlTop = 0.35f;
     static constexpr double fullAdmittance = 32.0;   // (sum sin^2 over 64 modes, about 64 / 2)
     static constexpr int roomLines = 4;
     static constexpr double roomDb = -8.0, roomMs = 18.44, roomLowDecay = 38.88, roomHighDecay = 159.5;
@@ -1151,6 +1249,9 @@ private:
     float breathLowCoefficient = 0.3f, breathHighPole = 0.98f, turbulencePole = 0.01f;
     float pushedGain = 1.0f;
     float halfRate = 24000.0f, bodyDirect = 1.0f, bodyMotion = 0.0f, peakOut = 1.0e-6f;
+    float bodySquares = 0.0f, bodyLevel = 0.0f, howlRef = 0.0f, buzzNow = 0.0f, buzzCap = 1.0f, howlFade = 1.0f;
+    float howlRise = 0.5f, howlFall = 0.05f, howlReleaseFall = 0.99f;
+    long long howlListen = 4800;
     float hpB0 = 1.0f, hpA1 = 0.0f, hpA2 = 0.0f, hx1 = 0.0f, hx2 = 0.0f, hy1 = 0.0f, hy2 = 0.0f;
 
     // K2's morphs: targets (setMorph), the gliding values the engine plays,

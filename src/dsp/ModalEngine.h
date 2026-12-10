@@ -460,6 +460,8 @@ private:
             q[n] = value;
             bridge += out[n] * value;
         }
+        if (burstLevel > 0.0f)
+            bridge += burst();
 
         // The body: every resonator driven by the bridge, summed, and the
         // bridge straight through under them.
@@ -653,10 +655,25 @@ private:
     void pluck (const Drive& d, float share)
     {
         const auto x = juce::jmax (0.08f, exciteAt * 1.6f);
-        const auto corner = pluckCorner * std::exp2 ((hardness - 0.5f) * 6.0f);
+        auto corner = pluckCorner * std::exp2 ((hardness - 0.5f) * 6.0f);
+        if (d.values[ModalEngineParts::brightness] != 0.0f)   // (brighter plucked harder)
+            corner *= std::exp2 (d.values[ModalEngineParts::brightness] * 2.0f * (velocityLevel - 0.5f));
         auto scale = d.values[ModalEngineParts::force] * pluckLevel / (juce::MathConstants<float>::twoPi * (float) juce::jmax (20.0, frequency));
         if (d.values[ModalEngineParts::dynamics] > 0.0f)   // (K6: the fitted plucks' wider velocity range)
             scale *= std::pow (velocityLevel, d.values[ModalEngineParts::dynamics]);
+        if (d.values[ModalEngineParts::noise] > 0.0f)
+        {
+            // The pluck's burst: its level at the reference pitch's (so it doesn't
+            // follow the string's 1 / f), its decay and colour from the part.
+            const auto atReference = d.values[ModalEngineParts::force] * pluckLevel / (juce::MathConstants<float>::twoPi * (float) referenceHz)
+                                     * (d.values[ModalEngineParts::dynamics] > 0.0f ? std::pow (velocityLevel, d.values[ModalEngineParts::dynamics]) : 1.0f);
+            burstLevel += burstNorm * d.values[ModalEngineParts::noise] * (0.4f + 0.6f * velocityLevel) * atReference * share;
+            const auto ms = juce::jmax (0.2f, d.values[ModalEngineParts::contactMs]);
+            burstFall = (float) std::exp (-1.0 / (ms * 1.0e-3 * sampleRate));
+            const auto colourHz = juce::jmin (0.45 * sampleRate, 400.0 * std::exp2 (5.5 * juce::jlimit (0.0f, 1.0f, d.values[ModalEngineParts::bounce])));
+            burstPole = (float) std::exp (-juce::MathConstants<double>::twoPi * colourHz / sampleRate);
+            burstSeed = d.seed ^ 0x9e3779b9u;
+        }
         for (int n = 0; n < modes; ++n)
         {
             const auto k = (float) (n + 1);
@@ -665,6 +682,20 @@ private:
             const auto bright = 1.0f / std::sqrt (1.0f + modeHz[n] * modeHz[n] / (corner * corner));
             q[n] = qp[n] = q[n] + (0.4f + 0.6f * velocityLevel) * triangle * bright * scale * share;
         }
+    }
+
+    // The pluck's burst, one sample: white noise through a one-pole low-pass,
+    // falling away (ended once it is far under the string).
+    float burst() noexcept
+    {
+        burstSeed = burstSeed * 1664525u + 1013904223u;
+        const auto white = (float) (burstSeed >> 8) * (2.0f / 16777216.0f) - 1.0f;
+        burstLow = white + burstPole * (burstLow - white);
+        const auto sample = burstLevel * burstLow;
+        burstLevel *= burstFall;
+        if (burstLevel < 1.0e-9f)
+            burstLevel = 0.0f;
+        return sample;
     }
 
     void nextBlock (bool noteHeld)
@@ -1079,6 +1110,7 @@ private:
         std::fill (std::begin (roomAt), std::end (roomAt), 0);
         hx1 = hx2 = hy1 = hy2 = 0.0f;
         bodyMotion = 0.0f;
+        burstLevel = burstLow = 0.0f;
     }
 
     // (Level: a default Bow / Gut / Violin note within a dB or two of a
@@ -1091,7 +1123,7 @@ private:
     static constexpr double breathLowHz = 2500.0, breathHighHz = 120.0, turbulenceHz = 4.0;
     static constexpr float dampLossHigh = 2.0e-6f;   // (DAMP at its default: a mode at 5 kHz loses 50 / s)
     static constexpr double damperDb = 80.0, liftDb = 20.0;
-    static constexpr float pluckLevel = 1.0f, pluckCorner = 2000.0f, strikeNorm = 2800.0f;
+    static constexpr float pluckLevel = 1.0f, pluckCorner = 2000.0f, strikeNorm = 2800.0f, burstNorm = 1.0f;
     static constexpr float buzzTop = 0.02f, buzzLimit = 1.0e-3f;
     static constexpr double fullAdmittance = 32.0;   // (sum sin^2 over 64 modes, about 64 / 2)
     static constexpr int roomLines = 4;
@@ -1112,6 +1144,8 @@ private:
     float ringFactor = 1.0f, dampFactor = 1.0f, stretchB = 0.0f, exciteAt = 0.11f, damperAmount = 0.0f;
     float grip = 0.5f, bowSpeed = 0.2f, hardness = 0.5f, buzzAmount = 0.0f, buzzGain = 0.0f;
     float bodySize = 1.0f, stringScale = 1.0f, velocityLevel = 0.5f;
+    float burstLevel = 0.0f, burstLow = 0.0f, burstFall = 0.0f, burstPole = 0.0f;   // (the pluck's burst)
+    std::uint32_t burstSeed = 1u;
     float biteFall = 0.999f;
     float attackCoefficient = 0.001f, releaseCoefficient = 0.001f, swellCoefficient = 0.001f, breathAttack = 0.001f;
     float breathLowCoefficient = 0.3f, breathHighPole = 0.98f, turbulencePole = 0.01f;

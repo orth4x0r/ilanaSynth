@@ -502,6 +502,7 @@ ilana_engine_tool(ilanaPolishRepro ilanaEngineFp tools/PolishRepro.cpp)
 ilana_engine_tool(ilanaPresetRender ilanaEngineFp tools/PresetRender.cpp)
 ilana_engine_tool(ilanaVitalImport ilanaEngineFp tools/VitalImportTool.cpp)
 ilana_engine_tool(ilanaMidiRender  ilanaEngineFp tools/MidiRender.cpp)
+ilana_engine_tool(ilanaModalProbe  ilanaEngineTest tools/modal_probe/ModalProbe.cpp)
 ilana_engine_tool(ilanaKnobAudit   ilanaEngineFp tools/KnobAudit.cpp)
 # Concurrency torture (tools/TortureTest.cpp): audio thread against the message
 # thread's edits; build with -DILANA_SANITIZE=thread (or address).
@@ -609,4 +610,4 @@ endforeach()
 # `tools/verify.sh --all` runs after the default build.
 add_custom_target(ilanaTools DEPENDS
     ilanaStress ilanaPolishRepro ilanaKnobAudit ilanaMidiRender ilanaPresetRender ilanaTorture
-    ilanaRefHost ilanaFxCpuBench ilanaVitalImport)
+    ilanaRefHost ilanaFxCpuBench ilanaVitalImport ilanaModalProbe)

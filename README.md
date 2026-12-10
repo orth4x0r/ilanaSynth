@@ -5,8 +5,8 @@
 <p align="center"><b>El Sinte de Big Ilana Da GOAT</b></p>
 
 <p align="center">
-  <img alt="Version: 1.0 RC" src="https://img.shields.io/badge/version-1.0%20RC-ff6a3d">
-  <img alt="Next: 1.1" src="https://img.shields.io/badge/next-1.1%20in%20progress-8a8f98">
+  <img alt="Version: 1.1" src="https://img.shields.io/badge/version-1.1-ff6a3d">
+  <img alt="Next: 1.2" src="https://img.shields.io/badge/next-1.2-8a8f98">
   <img alt="Formats: VST3, CLAP, AU, standalone" src="https://img.shields.io/badge/VST3%20%C2%B7%20CLAP%20%C2%B7%20AU%20%C2%B7%20standalone-2b2f36">
   <img alt="Built with JUCE C++" src="https://img.shields.io/badge/JUCE-C%2B%2B20-2b2f36">
   <a href="https://github.com/orth4x0r/ilanaModule"><img alt="Sister plugin: ilanaModule" src="https://img.shields.io/badge/sister-ilanaModule-8a8f98"></a>
@@ -14,7 +14,7 @@
 
 A physical-hybrid synthesizer: a grand and an upright piano, a nylon and a steel guitar, and a violin, viola, cello and double bass rebuilt mode by mode from real recordings, with bodies you can stretch from a toy to a cistern; a **Modal Engine** that builds new instruments from an exciter, a string, a body and a room; plus plucked, bowed and hammered strings, electric pianos and resonant bodies you can break, all wired into wavetable, FM / DX7, granular and sample engines, through two routable filters and a 42-type effects rack. VST3, CLAP, AU and standalone, built with [JUCE](https://juce.com).
 
-**This is 1.0 RC, on the way to 1.1**, as of **10 December 2026**. Release candidate 1.0 was tagged on 4 December (`v1.0.0-rc1`, Windows and Linux). Since then the 1.1 roadmap has added the **Modal Engine**, Vital and Serum 2 preset import, a steel guitar, an upright piano and two more bowed strings, a fitted **Natural** reverb and 31 new presets. See [What's new in 1.1](#whats-new-in-11-4-to-10-december).
+**This is 1.1**, as of **10 December 2026**. Release candidate 1.0 was tagged on 4 December (`v1.0.0-rc1`, Windows and Linux). Since then the 1.1 roadmap has added the **Modal Engine**, Vital and Serum 2 preset import, a steel guitar, an upright piano and two more bowed strings, a fitted **Natural** reverb and 31 new presets. See [What's new in 1.1](#whats-new-in-11-4-to-10-december).
 
 **Sister plugin: [ilanaModule](https://github.com/orth4x0r/ilanaModule).** Every part of ilanaSynth as a box on a modular canvas you cable together, with split blocks, a built-in compiler and all of ilanaSynth's presets. [More below](#ilanamodule).
 
@@ -552,7 +552,7 @@ git pull origin main
 The script also installs **ilanaSynth FX** (`C:\Program Files\Common Files\VST3\ilanaSynth FX.vst3`). In Ableton Live it appears under Audio Effects: put it on an audio track (or after an instrument) and play into it. It needs no MIDI (use TRIGGER on the INPUT page); to play it from a MIDI track, set that track's MIDI To the FX track.
 
 ### Windows: installer
-1. Run `ilanaSynth-1.0-Windows-Setup.exe`, which installs both plugins (VST3 and CLAP) and the standalone. Or copy the `ilanaSynth.vst3` folder to `C:\Program Files\Common Files\VST3\`.
+1. Run `ilanaSynth-1.1-Windows-Setup.exe`, which installs both plugins (VST3 and CLAP) and the standalone. Or copy the `ilanaSynth.vst3` folder to `C:\Program Files\Common Files\VST3\`.
 2. Rescan your plugin folder in your DAW.
 3. The standalone `ilanaSynth.exe` needs no DAW at all.
 
@@ -672,4 +672,4 @@ Third-party parts keep their own licences:
 
 ---
 
-*ilanaSynth 1.0 RC, on the way to 1.1, page updated 10 December 2026: El Sinte de Big Ilana Da GOAT. Para un sonido más bruto.*
+*ilanaSynth 1.1, page updated 10 December 2026: El Sinte de Big Ilana Da GOAT. Para un sonido más bruto.*

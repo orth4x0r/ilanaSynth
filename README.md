@@ -9,13 +9,16 @@
   <img alt="Next: 1.2" src="https://img.shields.io/badge/next-1.2-8a8f98">
   <img alt="Formats: VST3, CLAP, AU, standalone" src="https://img.shields.io/badge/VST3%20%C2%B7%20CLAP%20%C2%B7%20AU%20%C2%B7%20standalone-2b2f36">
   <img alt="Built with JUCE C++" src="https://img.shields.io/badge/JUCE-C%2B%2B20-2b2f36">
+  <a href="https://github.com/orth4x0r/ilanaModule"><img alt="Sister plugin: ilanaModule" src="https://img.shields.io/badge/sister-ilanaModule-8a8f98"></a>
 </p>
 
-A physical-hybrid synthesizer: a grand piano, a nylon guitar and a violin, viola and cello rebuilt mode by mode from real recordings, with bodies you can stretch from a toy to a cistern, plus plucked, bowed and hammered strings, electric pianos and resonant bodies you can break, all wired into wavetable, FM / DX7, granular and sample engines, through two routable filters and a 42-type effects rack. VST3, CLAP, AU and standalone, built with [JUCE](https://juce.com).
+A physical-hybrid synthesizer: a grand and an upright piano, a nylon and a steel guitar, and a violin, viola, cello and double bass rebuilt mode by mode from real recordings, with bodies you can stretch from a toy to a cistern; a **Modal Engine** that builds new instruments from an exciter, a string, a body and a room; plus plucked, bowed and hammered strings, electric pianos and resonant bodies you can break, all wired into wavetable, FM / DX7, granular and sample engines, through two routable filters and a 42-type effects rack. VST3, CLAP, AU and standalone, built with [JUCE](https://juce.com).
 
-**This is beta 1.4**, the build that gets ilanaSynth ready for **RC 1.0**, as of **17 November 2026**. Since the last update of this page it gained the **modal instruments** (Modal Piano, Modal Guitar, Modal Bowed), a six-way exciter picker, per-voice modulation into every engine knob, a Vulkan-drawn interface, a trance gate that chops like the classics, and five rounds of polish, hardening and bug hunting. What is left before RC 1.0 is polish, listening rounds and the checklist in [docs/RC-1.0-CHECKLIST.md](docs/RC-1.0-CHECKLIST.md). See [What's new](#whats-new-late-october-to-17-november).
+**This is 1.1**, as of **10 December 2026**. Release candidate 1.0 was tagged on 4 December (`v1.0.0-rc1`, Windows and Linux). Since then the 1.1 roadmap has added the **Modal Engine**, Vital and Serum 2 preset import, a steel guitar, an upright piano and two more bowed strings, a fitted **Natural** reverb and 31 new presets. See [What's new in 1.1](#whats-new-in-11-4-to-10-december).
 
-<p align="center"><img src="docs/img/play.png" alt="The PLAY page in beta 1.4: oscillator cards, the FILTER, STRINGS and WEST COAST band, the ENVELOPE, LFO and BODY band, and the dock" width="920"></p>
+**Sister plugin: [ilanaModule](https://github.com/orth4x0r/ilanaModule).** Every part of ilanaSynth as a box on a modular canvas you cable together, with split blocks, a built-in compiler and all of ilanaSynth's presets. [More below](#ilanamodule).
+
+<p align="center"><img src="docs/img/play.png" alt="The PLAY page in 1.0 RC: Cathedral Guitar, a Physical card on the Modal Guitar with the body at x4.0 (BIG GUITARRON), a wavetable card, the FILTER, STRINGS and BODY bands, and the dock" width="920"></p>
 
 ilanaSynth is a personal project, built for one person's music. It is not packaged or licensed for redistribution (see [Licence and credits](#licence-and-credits)).
 
@@ -28,14 +31,15 @@ A complete sound design machine on one page, and the same engine as an effect pl
 - **Oscillators:** six full oscillators, each in wavetable, FM / DX7, physical-model, sample, granular or live-input mode, plus a dedicated sub and noise layer. New patches open with two; OSC 3–6 are one click away. Sample mode also plays SoundFont (SF2) and SFZ multisamples.
 - **Wavetables:** 447 built in (120 factory tables and 327 hand-made tables from Surge XT's third-party packs), a built-in wavetable editor (draw, harmonics, formulas, morphs, Serum / Vital-compatible import and export), a LIBRARY menu for your own folders and 256 patch tables saved inside the patch. **FRAME BLEND** moves between frames by crossfade, by spectral glide or in steps. Eleven spectral warps, classic warp modes (Sync, Bend, PWM, Mirror, Asym, Quantize, FM, Ring, FM from Noise) and the Casio CZ's phase distortion.
 - **Unison:** up to 16 voices per oscillator, detune up to 200 cents, with eleven stack modes (Classic, Hypersaw, Octaves, Fifths, Center Drop, 2x Octaves, Power Chord, Major, Minor, Harmonics, Odd Harmonics).
-- **Modal instruments:** a grand piano (from a Spitfire grand, every key at three dynamics), a nylon guitar and a bowed violin, viola and cello, each played back as its measured partials and body modes, not as samples. **SIZE** and **SCALE** reshape the body and neck physically, snapping to real instruments (ukulele to guitarrón, pochette to double bass, upright to concert grand) and going past them into giant ringing bodies.
-- **Physical models:** plucked, bowed and hammered strings, a nylon string fitted to real guitar recordings (with a second string direction for its beating and a CLICK knob for a clean or slappy pluck), a felt-hammer piano exciter on a dense soundboard, Rhodes- and Wurlitzer-style electric pianos (Tine, Reed), a feedback-guitar exciter, material and guitar bodies tuned to semitones, sympathetic strings, a west-coast wavefolder with a vactrol low-pass gate, and a live picture of the string, hammer or bow. Six exciter types (PIANO, GUITAR, BOWED, E-PIANO, DRIVEN, FEEDBACK) on an icon picker, each with a MODAL or classic engine switch.
+- **Modal instruments:** a grand piano (Spitfire), an upright piano (Ableton's Upright Piano, five characters), a nylon guitar, a steel guitar (Ample Guitar M) and a bowed violin, viola, cello and double bass (Spitfire's string quartet and Solo Strings, bowed and pizzicato), each played back as its measured partials and body modes, not as samples, and fitted in plain dB against the recordings. **SIZE** and **SCALE** reshape the body and neck physically, snapping to real instruments (ukulele to guitarrón, pochette to double bass, upright to concert grand) and going past them into giant ringing bodies. ADVANCED opens an editor that stretches, tilts and re-bodies the measured partials.
+- **Modal Engine:** build an instrument from parts: an exciter (bow, pluck, hammer, mallet, breath, and the fitted grand hammer and nylon pluck), a string (gut, steel, piano wire, bar, plate, bell and the fitted ones), one of 14 bodies (violin to glass, the fitted grand board and guitar box) and a room. MORPH glides between two bodies and EXC MORPH between two exciters, HOWL feeds the body back into the string, and ADVANCED edits every mode. Drop any sound file on it and it becomes a body made from that sound's modes.
+- **Physical models:** plucked, bowed and hammered strings, a nylon string fitted to real guitar recordings (with a second string direction for its beating and a CLICK knob for a clean or slappy pluck), a felt-hammer piano exciter on a dense soundboard, Rhodes- and Wurlitzer-style electric pianos (Tine, Reed), a feedback-guitar exciter, material and guitar bodies tuned to semitones, sympathetic strings, a west-coast wavefolder with a vactrol low-pass gate, and a live picture of the string, hammer or bow. Seven exciter types (PIANO, GUITAR, BOWED, E-PIANO, DRIVEN, FEEDBACK and the Modal Engine) on an icon picker, each with a MODAL or classic engine switch.
 - **FM and DX7:** a 6×6 operator matrix with 16 one-click algorithms and all 32 DX7 algorithms, three FM styles, the DX7's own Operator Envelope, key scaling, a pitch EG and LFO, a noise operator, 288 DX7 ROM and Dexed voices built in and `.syx` import for the rest.
 - **Filters:** two routable filters (serial or parallel) with 39 models: zero-delay ladders, diode, OTA, SEM, MS-20, Steiner-Parker, 303 Acid, combs, vowel filters, Airwindows' Y filters and nine Airwindows character filters, and a tuneable Disperser.
 - **Modulation:** 16 LFOs (including chaos and physics shapes), 16 tension envelopes, a step sequencer, an MSEG, 8 macros and a 64-slot matrix with per-route response curves. Drag any source onto any knob; at 100 % a route sweeps that knob's whole range. Per-note sources (velocity, key, RANDOM, envelopes) drive each voice's own engine knobs, so every note of a chord can have its own body size or bow.
-- **Effects:** a 10-slot rack with 42 module types in series or parallel, including a trance gate with classic chop patterns, a filter with all 39 models, a channel vocoder and 54 Airwindows algorithms (their delays tempo-synced). Any slot can work on one band (low, mid, high, mid or side). The PATCH page cables oscillators, filters, BODY, WEST and effects in any order.
+- **Effects:** a 10-slot rack with 42 module types in series or parallel, including a trance gate with classic chop patterns, a filter with all 39 models, a channel vocoder, a **Natural** reverb fitted to a real room, and 54 Airwindows algorithms (their delays tempo-synced). Any slot can work on one band (low, mid, high, mid or side). The PATCH page cables oscillators, filters, BODY, WEST and effects in any order.
 - **Generative tools:** an arpeggiator, a Euclidean sequencer, a probability sequencer, a clip sequencer with a piano roll and MIDI import / export, note spray, strum and scale snapping.
-- **Presets:** 730 factory presets (442 sound-design presets and 288 DX7 voices), near-duplicates left out, plus ilana's own, in a tagged and searchable browser with favourites and a dockable side panel.
+- **Presets:** 779 factory presets (491 sound-design presets and 288 DX7 voices), near-duplicates left out, plus ilana's own, in a tagged and searchable browser with favourites and a dockable side panel. **Vital** (`.vital`) and **Serum 2** (`.SerumPreset`) presets import or drop straight in, converted to ilanaSynth patches.
 - **ilanaSynth FX:** a second plugin built from the same sources. Audio coming in rings the bodies and strings, is granulated live, or plays as an oscillator through the filters and effects.
 - **Efficient:** SIMD in the hot paths, control-rate modulation and real-time multi-core voice rendering; the heaviest presets run in roughly half the CPU they once did, and a modal note costs about 1 % of a core.
 - **Drawn with Vulkan** on Windows and Linux (Direct2D or OpenGL as fallback), with scopes and live displays at the screen's refresh rate.
@@ -57,7 +61,43 @@ A complete sound design machine on one page, and the same engine as an effect pl
 
 ---
 
-## What's new (late October to 17 November)
+## ilanaModule
+
+<p align="center"><a href="https://github.com/orth4x0r/ilanaModule"><img src="docs/img/ilanamodule.png" alt="ilanaModule's canvas: a wavetable box into a split WEST block, with a split LFO and a five-stage split envelope" width="920"></a></p>
+
+[**ilanaModule**](https://github.com/orth4x0r/ilanaModule) is ilanaSynth taken apart: its oscillators, modal instruments, filters, modulators, sequencers and all 42 effects as boxes on a canvas, cabled together with audio, notes and modulation, in the spirit of Bitwig's Grid. Blocks split open into parts that compile into native code while it plays, a CODE box takes Faust, and Claude can build patches through its MCP server or a side-tab chat. It imports every ilanaSynth preset, and the two plugins share one DSP codebase: fixes land here first and are pulled into ilanaModule.
+
+---
+
+## What's new in 1.1 (4 to 10 December)
+
+The 1.1 roadmap, built after RC 1.0 (#312 to #337). Old patches and presets load and sound as before, apart from bug fixes that were allowed to change the sound.
+
+### Highlights
+- **Modal Engine.** A seventh exciter type that builds an instrument from parts: EXCITER, STRING, BODY and ROOM, each from a menu, on its own Physical card. MORPH TO glides between two bodies mode by mode, EXC MORPH crossfades two exciters, and HOWL feeds the body back into the string until it sings (it now settles at a ceiling instead of clipping into a drone). The fitted kit parts (grand hammer, nylon pluck, grand string, nylon string, grand board, guitar box) were fitted to the Modal Piano and Modal Guitar, and the kit guitar was refitted with a pluck burst and body knock.
+
+<p align="center"><img src="docs/img/modal-engine.png" alt="The Modal Piano with ADVANCED on: the EDIT row with the recorded grand's partials, the BODY Cello morph drawn dashed, and STRETCH, RING, TILT, ODD/EVEN, HARDNESS, ATTACK, MORPH and SIZE" width="920"></p>
+
+- **ADVANCED editor.** The Modal Engine, Modal Piano and Modal Guitar cards gain an ADVANCED switch: an EDIT row that draws every partial and mode, with STRETCH, RING, TILT, ODD/EVEN, HARDNESS and ATTACK, a BODY swap with MORPH, and SAVE BODY to keep your own parts.
+- **A body from any sound.** Drop a WAV, AIFF, FLAC, OGG or MP3 on the Modal Engine and it finds the modes ringing in it and opens them as a new body. Only the numbers are kept, never the audio.
+- **New modal instruments.** **Modal Steel** (fitted to Ample Guitar M), **Modal Upright** (Ableton's Upright Piano, with the key-off thump and five character presets), and the bowed strings refitted to Spitfire Solo Strings over four rounds: measured **viola** and **double bass** tables beside the violin and cello, pizzicato tables, the pluck's own hall and per-note layers.
+- **Fits measured in plain dB.** Every modal fit is now scored as the dB error at each instant against the recording (the upright went from 3.9 to 3.4 dB, the steel from 5.0 to 4.0).
+- **Vital and Serum 2 import.** Load, import or drop `.vital` and `.SerumPreset` files; each lands in its own folder with a note on what could not be carried over. Serum 2's wavetables are read from your own Serum install.
+- **Natural reverb.** A new reverb type modelled on a room fitted to the upright piano's recordings, with its own BASS and PRE-DELAY.
+- **31 new presets:** a 24-preset 1.1 pack in ilana's taste (Arca, Crystal Castles, jane remover / underscores, trance, dnb, Modal Engine showcases), Modal Steel, Modal Upright and the five Upright characters.
+- **Clean SIZE sweeps** on every modal engine while a note rings, and browser picks and SoundFonts load in the background.
+
+<details>
+<summary><b>RC 1.0 and beta 1.4</b> (to 4 December)</summary>
+
+### RC 1.0 (18 November to 4 December)
+- **Release candidate 1.0**, tagged `v1.0.0-rc1` on 4 December after the unit tests passed on Windows and Linux.
+- **Modal pack:** 18 presets for the Modal Guitar, Bowed and Piano; 23 factory preset levels trimmed.
+- **Bug round 3** (MPE master channel, All Sound Off, One Shot, delay taps, Freeze hold and more), a broad sweep in two rounds, and every finding from two outside code and UI reviews.
+- **Interface:** in-window dropdowns and submenus, every on/off switch lit in the accent colour, knobs and pictures no longer stepping back from Live's echo, the host told when a preset load changes the patch, and a code-health pass.
+
+### Beta 1.4: late October to 17 November
+
 
 Everything merged since this page was last updated (#170 to #284). Old patches and presets load and sound as before: parameter IDs and choice indices are only ever appended, and each sound change is checked against the fingerprints of all 769 presets the tests render.
 
@@ -181,6 +221,8 @@ Earlier beta 1.4 work, from before the one-tab PLAY. Some of it has since been r
 - **CPU:** SSE2 / AVX paths for the wavefolder, Y filters, unison strings, soundboard and reverb; Vital-style control-rate modulation; release-silence freeing; block-wise FM operators; and optional **multi-core voice rendering** (`multi_core`, on by default). Output is byte-identical to single-threaded rendering.
 - **GPU UI** (OpenGL) on macOS and Linux; Windows keeps Direct2D.
 - **Self-hosted CI runner** for the Windows PC (`docs/SELF-HOSTED-RUNNER.md`); `tools/verify.sh` and `tools/verify.ps1` run the whole gate locally.
+
+</details>
 
 </details>
 
@@ -611,6 +653,7 @@ cmake --build build --config Release
 - [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md): the roadmap and what is done
 - [docs/UI-CONVENTIONS.md](docs/UI-CONVENTIONS.md): the interface's shared rules
 - [docs/SELF-HOSTED-RUNNER.md](docs/SELF-HOSTED-RUNNER.md): running the gate on a Windows PC
+- [ilanaModule](https://github.com/orth4x0r/ilanaModule): the modular sister plugin built from these sources
 
 ---
 
@@ -629,4 +672,4 @@ Third-party parts keep their own licences:
 
 ---
 
-*ilanaSynth beta 1.4, page updated 17 November 2026: El Sinte de Big Ilana Da GOAT. Para un sonido más bruto.*
+*ilanaSynth 1.1, page updated 10 December 2026: El Sinte de Big Ilana Da GOAT. Para un sonido más bruto.*

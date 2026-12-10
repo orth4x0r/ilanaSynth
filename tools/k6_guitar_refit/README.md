@@ -57,5 +57,27 @@ Over 13 notes x 3 velocities against Modal Guitar:
 - Matching each partial's decay or level directly: the per-instant score didn't move.
 - Lower register DAMP, or darker tilt: worse.
 
-Still off: the upper partials of the sustain die faster than Modal Guitar's (2.6 kHz
-about -11 dB at 0.3-2.5 s), while soft notes are too bright in the first 50 ms.
+## Round 2 (2026-12-10): the two leftovers
+
+Round 1 left the 5 kHz octave of the sustain dead (-11 to -16 dB at 0.3-2.5 s) and soft notes
+(velocity 40 and 80) about +8 dB too bright above 1.3 kHz in the first 50 ms. Round 2 searches
+brightness, burst, each string register's DAMP, ring and tilt and dB, and the body groups, with
+the objective
+
+    whole + 0.3 attack + 0.3 level spread + 0.15 mean |octave bias| + 0.3 mean |soft early bias|
+
+where an octave bias is the mean signed dB (gain-matched, 60 dB floor) of one octave in one
+window (0-50 ms, 50-300 ms, 0.3-2.5 s) at one velocity. Each term was found missing the hard
+way: one mean bias above 2 kHz let a loud 2.6k hide a dead 5k, and without the level spread the
+low notes came out 15-20 dB louder than the high ones (the per-note error is gain-matched).
+
+| Measure | Round 1 | Round 2 |
+|---|---|---|
+| Soft early bias (>1.3 kHz, 0-50 ms, vel 40/80) | +8.5 dB | +0.8 dB |
+| 5 kHz octave, 0.3-2.5 s | -11 to -16 dB | -2 to +2 dB |
+| Overall error | 7.48 dB | 7.56 dB |
+| Attack error | 8.79 dB | 8.75 dB |
+| Level spread | 3.89 dB | 4.13 dB |
+
+Still off: the lowest octave in the attack (about -13 dB, round 1 about -9), and 2.6 kHz held
+at velocity 80 (about +8 dB).

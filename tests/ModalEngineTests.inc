@@ -517,6 +517,92 @@ void runModalEngineTests()
         check (finite && worst <= 4.0, "modal engine: BUZZ at its top into the Bell body stays finite and bounded (peak " + juce::String (worst, 3) + ")");
     }
 
+    // HOWL (BUZZ) at its top on every exciter, on strings and bodies that ran
+    // away before 2026-12-10: the howl settles under the safety limit (it used
+    // to sit in it, a clipped square-ish drone, ilana's "saw wave") and dies
+    // once the note is let go (it used to drone on).
+    {
+        ModalEngine engine;
+        engine.prepare (rate);
+        Knobs howl;
+        howl.buzz = 1.0f;
+        howl.damper = 0.35f;
+        auto worst = 0.0, worstTail = -200.0;
+        juce::String where;
+        for (int exciter = 0; exciter < (int) ModalEngineParts::exciters().size(); ++exciter)
+            for (const auto string : { 1, 2, 7 })
+                for (const auto body : { 0, 2 })
+                {
+                    engine.reset();
+                    std::vector<float> audio;
+                    const auto take = renderEngine (engine, exciter, string, body, 220.0, 0.8f, 2.0, 3.0, howl, &audio);
+                    auto tail = 0.0, held = 0.0;
+                    for (auto i = (size_t) (0.3 * rate); i < (size_t) (2.0 * rate); ++i)   // (after the strike's own peak)
+                        held = std::max (held, (double) std::abs (audio[i]));
+                    const auto from = (size_t) (4.0 * rate);
+                    for (auto i = from; i < audio.size(); ++i)
+                        tail += (double) audio[i] * audio[i];
+                    const auto tailDb = db (std::sqrt (tail / (double) (audio.size() - from)));
+                    juce::ignoreUnused (take);
+                    if (held > worst || tailDb > worstTail)
+                        where = juce::String (exciter) + "/" + juce::String (string) + "/" + juce::String (body);
+                    worst = std::max (worst, held);
+                    worstTail = std::max (worstTail, tailDb);
+                }
+        check (worst < 2.0 && worstTail < -50.0, "modal engine: HOWL at its top settles under the limit and dies once let go (peak "
+                                                    + juce::String (worst, 3) + ", tail " + juce::String (worstTail, 1) + " dB, at " + where + ")");
+    }
+
+    // STIFF keeps the note at pitch, even on a short string (SCALE x0.25 used to be about half a semitone sharp).
+    {
+        ModalEngine engine;
+        engine.prepare (rate);
+        Knobs stiff;
+        stiff.stiff = 1.0f;
+        stiff.scale = 0.25f;
+        renderEngine (engine, 0, 0, 0, 220.0, 0.8f, 0.05, 0.0, stiff);
+        const auto cents = 1200.0 * std::log2 ((double) engine.modeFrequency (0) / 220.0);
+        check (std::abs (cents) < 0.5, "modal engine: STIFF keeps the first mode at pitch (" + juce::String (cents, 2) + " cents)");
+    }
+
+    // POSITION moves smoothly off 0 (0 used to be 0.11 of the string and the next step 0.04).
+    {
+        ModalEngine engine;
+        engine.prepare (rate);
+        Knobs at0, atStep;
+        atStep.position = 0.02f;
+        engine.reset();
+        const auto a = renderEngine (engine, 2, 0, 0, 220.0, 0.8f, 0.5, 0.0, at0);
+        engine.reset();
+        const auto b = renderEngine (engine, 2, 0, 0, 220.0, 0.8f, 0.5, 0.0, atStep);
+        const auto step = std::abs (db (a.rms) - db (b.rms));
+        check (step < 0.5, "modal engine: POSITION's first step moves the level under 0.5 dB (" + juce::String (step, 2) + " dB)");
+    }
+
+    // A note struck again while it rings doesn't click: the string keeps its motion.
+    {
+        ModalEngine engine;
+        engine.prepare (rate);
+        engine.setParts (2, 0, 0);
+        engine.setParams (0.75f, 0.35f, 0.0f, 0.0f, 0.5f, 0.5f, 0.0f, 0.5f, 0.0f, false);
+        engine.setShape (1.0f, 1.0f);
+        engine.setNote (220.0);
+        engine.trigger (0.8f, 0.37f);
+        auto last = 0.0f, jumpBefore = 0.0f;
+        for (int i = 0; i < (int) (0.3 * rate); ++i)
+        {
+            const auto x = engine.process (0.0f, true);
+            if (i > (int) (0.2 * rate))
+                jumpBefore = std::max (jumpBefore, std::abs (x - last));
+            last = x;
+        }
+        engine.trigger (0.0f, 0.5f);   // (velocity 0: nothing added, so any jump is the restart's own)
+        const auto first = engine.process (0.0f, true);
+        const auto jump = std::abs (first - last);
+        check (jump <= 2.0f * jumpBefore + 1.0e-4f, "modal engine: striking a ringing note again doesn't click (jump " + juce::String (jump, 4)
+                                                        + " against " + juce::String (jumpBefore, 4) + ")");
+    }
+
     // Eco: half the string's modes, half the body's, and still a note.
     {
         ModalEngine full, eco;

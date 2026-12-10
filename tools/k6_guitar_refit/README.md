@@ -81,3 +81,17 @@ low notes came out 15-20 dB louder than the high ones (the per-note error is gai
 
 Still off: the lowest octave in the attack (about -13 dB, round 1 about -9), and 2.6 kHz held
 at velocity 80 (about +8 dB).
+
+## Round 3 (2026-12-10): the lowest octave
+
+Round 2 left the lowest octave (57-113 Hz) about -13 dB in the first 300 ms. Round 3 adds the
+fundamental's and second partial's dB, the dead modes of the two lowest body groups, a term for
+that octave's early bias and one for the largest |octave bias| anywhere. Lowest octave early
+-13 -> +2 dB (+7 at velocity 120), overall 7.47 dB, but attack 8.86 -> 9.34 and spread 4.7.
+The velocity-80 2.6 kHz "+8 dB" is mostly cells where the reference has faded to its floor
+(1-5% of cells per note); weighted by cells it is about +4 dB and did not move.
+
+The fit is gain-matched per note, so it cannot see the instrument's overall level: round 3 first
+came out 8-9 dB quieter in the plugin (ilana heard it). Fixed by +9 dB on every register and the
+burst level x2.82 together (string, burst and body keep their balance); the first second now
+averages +0.3 dB against round 2. Check the absolute level after any refit.

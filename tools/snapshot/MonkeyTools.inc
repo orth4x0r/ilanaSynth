@@ -19,8 +19,14 @@ juce::StringArray stateLines (IlanaSynthAudioProcessor& processor)
     return lines;
 }
 
-int compareStates (const juce::StringArray& a, const juce::StringArray& b, const juce::String& what, int step)
+int compareStates (juce::StringArray a, juce::StringArray b, const juce::String& what, int step)
 {
+    // (An effect box's label is written from its type by whoever stored it last, the PATCH page
+    // or the processor, and PATCH names the boxes itself when it draws them: not compared.)
+    for (auto* lines : { &a, &b })
+        for (auto& line : *lines)
+            if (line.contains (" label=\""))
+                line = line.upToFirstOccurrenceOf (" label=\"", false, false) + line.fromFirstOccurrenceOf (" label=\"", false, false).fromFirstOccurrenceOf ("\"", false, false);
     // (A value through its 0..1 form and back can round in the last digit.)
     const auto nearly = [] (const juce::String& x, const juce::String& y)
     {
@@ -47,6 +53,20 @@ int compareStates (const juce::StringArray& a, const juce::StringArray& b, const
 
 int runMonkey (int actions, juce::int64 seed)
 {
+   #if JUCE_LINUX
+    // Drawn without OpenGL: JUCE's X11 code for it can deadlock or crash on its own render
+    // thread when windows come and go this fast (seeds 22-24), which hides what this looks for.
+    setenv ("ILANA_NO_GPU", "1", 1);
+    setenv ("ILANA_NO_VULKAN", "1", 1);
+   #endif
+    // A crash says where, and what the hand did just before.
+    juce::SystemStats::setApplicationCrashHandler ([] (void*)
+    {
+        std::cout << "FAIL: crashed" << std::endl << juce::SystemStats::getStackBacktrace() << std::endl;
+        MonkeyHand::printLast();
+        std::cout.flush();
+        std::_Exit (3);
+    });
     IlanaSynthAudioProcessor processor;
     processor.prepareToPlay (48000.0, 512);
     juce::Random random (seed ^ 0x5eed);
@@ -110,7 +130,17 @@ int runMonkey (int actions, juce::int64 seed)
         {
             const auto preset = random.nextInt (presets);
             MonkeyHand::note ("preset " + std::to_string (preset));
-            processor.performEdit ("Load preset", [&] { processor.loadPresetByIndex (preset); }); // (one undo step, as the header does it)
+            // Every other time from a file, as ilana's own presets load.
+            juce::File file;
+            if (i % 300 == 299)
+            {
+                IlanaSynthAudioProcessor writer;
+                writer.loadPresetByIndex (preset);
+                file = juce::File::createTempFile ("ilanapreset");
+                writer.writePresetCopy (file);
+            }
+            processor.performEdit ("Load preset", [&] { file == juce::File() ? processor.loadPresetByIndex (preset) : processor.loadUserPreset (file); }); // (one undo step, as the header does it)
+            file.deleteFile();
         }
         if (i % 400 == 399)
         {
@@ -166,7 +196,8 @@ int runMonkey (int actions, juce::int64 seed)
         {
             // The window closed and opened again, in the middle of whatever it was doing.
             MonkeyHand::note ("editor reopened");
-            window.removeChildComponent (editor.get());
+            // (closed while still in its window: taken out first, JUCE's Linux OpenGL code
+            // keeps a pointer to the closed editor and the next redraw crashes)
             editor.reset();
             editor.reset (processor.createEditor());
             editor->setSize (1060, 720);

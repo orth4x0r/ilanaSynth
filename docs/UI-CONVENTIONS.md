@@ -40,6 +40,7 @@ The rules every page follows, so a control looks and reads the same wherever it 
 - Every tab is one page (PLAY, VECTOR, MATRIX, FM, SEQ, FX, PATCH, and INPUT on the effect build); the old PHYSICAL, OSC, FILTER, ENV / LFO and MOD tabs were folded into PLAY and the source pop-ups. The tabs stand in the one top bar, left of the preset (2026-12-23).
 
 ## PLAY, "Side by side" (ilana's pick, 2026-12-23)
+- An oscillator picture always shows its `2D | 3D` switch (ilana 2026-12-26: "2d view for oscillators is gone"); the choice is kept per oscillator in the settings. A view or a tool never hides until the mouse is over it.
 - One column per oscillator, three in view; a fourth brings the slider under them. Nothing folds and no column shrinks. The column shows what is played most; the rest is in its "..." menu and under "All controls" (one wide card over the page, `OscFullView`).
 - A stage that is off is a quiet "+ Warp" link; picking from its list turns it on and the link becomes the menu.
 - Cards are a plain panel with no outline; a picture runs edge to edge. Menus in a card are bare words with a chevron.

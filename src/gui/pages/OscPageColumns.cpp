@@ -467,7 +467,9 @@ void OscPage::layoutColumn (CardGeometry& card)
     }
     else
     {
-        big (osc.semi, 0, y + knobRow1 + lower);
+        // (A wavetable tuned as a ratio or in Hz has no SEMI: what tunes it stands there. An operator's is under its picture.)
+        const auto tuning = card.kind == Kind::wavetable ? OscRole::tuning (processorRef, index) : OscTuning::Semitones;
+        big (tuning == OscTuning::Ratio ? osc.ratio : tuning == OscTuning::Fixed ? osc.fixedHz : osc.semi, 0, y + knobRow1 + lower);
         big (osc.fine, 1, y + knobRow1 + lower);
         big (osc.pan, 2, y + knobRow1 + lower);
         big (level, 3, y + knobRow1 + lower);
@@ -626,7 +628,18 @@ void OscPage::addColumnItems (juce::PopupMenu& menu, int index)
     if (kind != Kind::live)
         choices ("Unison mode", prefix + "_uni_mode", namesOf (osc.uniMode), idsOf (osc.uniMode));
     if (kind == Kind::wavetable)
+    {
         choices ("Between frames", prefix + "_frame_blend", namesOf (osc.frameBlend), idsOf (osc.frameBlend));
+        choices ("Tuning", prefix + "_tune", namesOf (osc.tune), idsOf (osc.tune));
+        // (The picture's own views: 2D and 3D are on it too.)
+        const auto& wave = waveDisplay (index);
+        static const char* const names[] { "2D: one cycle", "3D: every frame", "Spectrum: the harmonics" };
+        juce::PopupMenu views;
+        for (int view = 0; view < 3; ++view)
+            views.addItem (names[view], view != 1 || wave.canShowFrames(), wave.getColumnView() == view,
+                           [safe, index, view] { if (safe != nullptr) safe->waveDisplay (index).setColumnView (view); });
+        menu.addSubMenu ("Picture", views);
+    }
     menu.addSeparator();
 
     if (kind == Kind::wavetable)

@@ -2906,13 +2906,13 @@ int main (int argc, char** argv)
         if (pageIds[i] == "MAIN")
             openForPicture (*editor, juce::SystemStats::getEnvironmentVariable ("ILANA_SNAPSHOT_FULL", ""));
         settle (450);
-        // ILANA_SNAPSHOT_3D: the wavetable pictures flipped to their 3D stack.
+        // ILANA_SNAPSHOT_3D: the wavetable pictures flipped to their 3D stack ("0": to the one cycle, 2D).
         if (juce::SystemStats::getEnvironmentVariable ("ILANA_SNAPSHOT_3D", "").isNotEmpty())
         {
             std::vector<WaveDisplay*> pictures;
             findAll<WaveDisplay> (*editor, pictures);
             for (auto* picture : pictures)
-                picture->setStack3d (true);
+                picture->setStack3d (juce::SystemStats::getEnvironmentVariable ("ILANA_SNAPSHOT_3D", "") != "0");
             settle (300);
         }
         const auto stem = juce::String (i + 1).paddedLeft ('0', 2) + "-" + pageIds[i].replaceCharacter ('/', '-');

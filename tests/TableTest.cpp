@@ -100,6 +100,7 @@ void timedRun (const char* name, Suite&& suite)
 #include "FxLfoTests.inc"
 #include "TensionEnvTests.inc"
 #include "PhysModTests.inc"
+#include "WarpShapeTests.inc"
 #include "VoiceKnobTests.inc"
 #include "SizeSweepTests.inc"
 #include "FilterPairTests.inc"
@@ -283,6 +284,7 @@ int main()
             { "sympathetic", [] { runSympatheticResonanceTest(); } },
             { "preset", [] { runPresetSanityTest(); runPresetTuningTest(); runOldStateTests(); } },
             { "arp", [] { runScaleRandomReleaseTest(); runArpHostStopTests(); runArpLaneTests(); } },
+            { "shapes", [] { WarpShapeTests::run(); } },
             { "fm", [] { runM5DeepFmTests(); runM6PhaseDistortionTests(); runM6bMatrixTests(); runWarpTests(); runFmMatrixTests(); } },
             { "ks", [] { runKarplusStrongTest(); runPhysicalStringTest(); runLoopDecayAcrossRatesTest(); } },
             { "keys", [] { runM4Tests(); runSympatheticTuningTest(); runSympatheticResonanceTest(); } },
@@ -532,6 +534,7 @@ int main()
     timedRun ("runFilterModelTests", [] { runFilterModelTests(); });
     timedRun ("runVoiceModeTests", [] { runVoiceModeTests(); });
     timedRun ("runWarpTests", [] { runWarpTests(); });
+    timedRun ("WarpShapeTests", [] { WarpShapeTests::run(); });
     timedRun ("runUnisonTests", [] { runUnisonTests(); });
     timedRun ("runPerVoiceSpectralTest", [] { runPerVoiceSpectralTest(); });
     timedRun ("runSpectralSweepTest", [] { runSpectralSweepTest(); });

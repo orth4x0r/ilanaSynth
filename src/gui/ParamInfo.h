@@ -974,7 +974,12 @@ inline const HelpRow helpRows[] {
       "dashed WARP arrows beside its own routes). "
       "PD modes are Casio CZ phase distortion (try the Sine table): Saw, Square and Pulse bend a sine into "
       "those shapes; Res I-III are the CZ's resonant waves, a sweepable formant. "
-      "Formant replays the cycle faster under a window (a vowel-like peak that sweeps), Squeeze speeds up the middle of the cycle." },
+      "Formant replays the cycle faster under a window (a vowel-like peak that sweeps), Squeeze speeds up the middle of the cycle. "
+      "These leave the phase alone. Fold turns the peaks back on themselves. Bit Flip scrambles the wave's 8-bit height. "
+      "Sticky holds still at every turn until the wave pulls it loose. Clash plays the higher of the wave and a shifted copy. "
+      "Orbit circles through the table's frames inside every cycle; Weave plays every second cycle from the far end of the table "
+      "(both need a table with several frames). Sub Octave turns every second cycle over for an octave below. "
+      "Dice gives each cycle a random level. Bounce drops a ball on the wave: more warp, less gravity, wilder jumps." },
     { ends ("_warp_amt"), "How hard the warp bends the wave. Modulate it for movement." },
     { ends ("_grain_size"), "Length of each grain. Short grains buzz and blur into texture; long ones keep the sample recognisable." },
     { ends ("_grain_density"), "How many grains overlap: from sparse, stuttering single grains to a thick, continuous cloud." },

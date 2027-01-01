@@ -75,15 +75,15 @@ inline void WaveDisplay::paintColumn (juce::Graphics& g) const
     {
         const auto flat = plot.withTrimmedTop ((float) Space::s16);
         if (view == 2)
-            drawSpectrum (g, shownCycle (table, frame), flat);
+            drawSpectrum (g, table, frame, flat);
         else
         {
             const auto halfHeight = flat.getHeight() * 0.44f;
             const auto* cycle = shownCycle (table, frame);
             if (hasWarp())
             {
-                drawFrame (g, cycle, flat, flat.getCentreY(), halfHeight, traceColour.withAlpha (0.25f), 1.0f);
-                drawWarpedFrame (g, cycle, flat, flat.getCentreY(), halfHeight);
+                drawFrameUnderWarp (g, cycle, flat, flat.getCentreY(), halfHeight);
+                drawWarpedFrame (g, table, frame, cycle, flat, flat.getCentreY(), halfHeight);
             }
             else
                 drawFrame (g, cycle, flat, flat.getCentreY(), halfHeight, traceColour, 2.0f);
@@ -175,10 +175,11 @@ inline void WaveDisplay::drawColumnStack (juce::Graphics& g, const Wavetable* ta
         const auto x0 = plot.getX() + depthX * q, y0 = plot.getY() + depthY * (1.0f - q) + height * 0.5f;
         juce::Path path;
         const auto points = juce::jmax (2, (int) (width / 1.5f));
+        const auto warpedPoints = warped ? warpedRow (stages, table, data, q, points + 1, (double) points) : std::vector<float>();
         for (int i = 0; i <= points; ++i)
         {
             const auto t = (double) i / (double) points;
-            const auto sample = warped ? warpedSampleAt (stages, data, t) : data[juce::jlimit (1, Wavetable::frameSize, (int) (t * (Wavetable::frameSize - 1)) + 1)];
+            const auto sample = warped ? warpedPoints[(size_t) i] : data[juce::jlimit (1, Wavetable::frameSize, (int) (t * (Wavetable::frameSize - 1)) + 1)];
             const auto x = x0 + width * (float) t, y = y0 - juce::jlimit (-1.15f, 1.15f, sample) * height * 0.43f;
             i == 0 ? path.startNewSubPath (x, y) : path.lineTo (x, y);
         }

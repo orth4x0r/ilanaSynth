@@ -428,7 +428,10 @@ void Voice::startNote (int midiNoteNumber, float velocity, juce::SynthesiserSoun
     }
 
     for (auto& bank : oscBank)
+    {
         bank.switchTableHard();
+        bank.resetShapes();
+    }
 
     resonatorL.reset();
     resonatorR.reset();

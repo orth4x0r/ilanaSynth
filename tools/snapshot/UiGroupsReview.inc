@@ -115,6 +115,23 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
 
     if (auto* wave = findWave (0))
     {
+        // The wave shapes (WarpShapes.h): each one is drawn, and its picture follows WARP AMT.
+        {
+            const auto flat = picture (*wave, "shape-off.png");
+            const auto names = Warp::getNames();
+            for (int mode = Warp::Fold; mode <= Warp::Bounce; ++mode)
+            {
+                setParam ("osc1_warp", (float) mode);
+                setParam ("osc1_warp_amt", 0.3f);
+                const auto some = picture (*wave, "shape-" + names[mode] + "-30.png");
+                setParam ("osc1_warp_amt", 0.8f);
+                const auto more = picture (*wave, "shape-" + names[mode] + "-80.png");
+                expect (differs (flat, some) > 100 && differs (some, more) > 100, "the wave display draws the warp " + names[mode] + " and follows its amount");
+            }
+            setParam ("osc1_warp", 0.0f);
+            setParam ("osc1_warp_amt", 0.0f);
+        }
+
         // Spectral warp: the picture follows the amount without the audio thread building anything.
         setParam ("osc1_spectral", 0.0f);
         const auto plain = picture (*wave, "spectral-off.png");

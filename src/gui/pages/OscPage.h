@@ -438,6 +438,15 @@ inline void groupWarpMenu (ComboControl& control, int osc, std::function<bool (i
         menu.addSectionHeader ("SHAPERS");
         add (Warp::Formant, name (Warp::Formant));
         add (Warp::Squeeze, name (Warp::Squeeze));
+        menu.addSectionHeader ("SHAPE THE HEIGHT");
+        for (int mode = Warp::Fold; mode <= Warp::Clash; ++mode)
+            add (mode, name (mode));
+        menu.addSectionHeader ("TRAVEL THE TABLE");
+        for (int mode = Warp::Orbit; mode <= Warp::Weave; ++mode)
+            add (mode, name (mode));
+        menu.addSectionHeader ("CHANGE EACH CYCLE");
+        for (int mode = Warp::SubOctave; mode <= Warp::Bounce; ++mode)
+            add (mode, name (mode));
         menu.addSectionHeader ("USES ANOTHER OSCILLATOR");
         const auto arrow = juce::String::fromUTF8 (" \xe2\x86\x92 ");
         const auto note = "OSC " + juce::String (source + 1) + arrow + "OSC " + juce::String (osc + 1);

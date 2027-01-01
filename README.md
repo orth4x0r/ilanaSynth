@@ -372,6 +372,7 @@ Oscillators work like Phase Plant modules, one full-size card each on PLAY. A ne
   - **Live** (ilanaSynth FX): the incoming audio, with LEVEL and PAN, into the filters, FM and effects.
 - **Spectral warp** (wavetable mode): Stretch, Shift, Odd/Even, Formant, Smear, Harmonic Cut, Low Pass, High Pass, Phase Disperse, Random Amps or Skew, with an amount. The display shows the warped wave.
 - **Warp modes**: Sync, Bend +, Bend −, PWM, Mirror, Asym, Quantize, Formant, Squeeze, FM, Ring and **FM from Noise** (the NOISE card's generator as the modulator), and the Casio CZ's phase distortion: PD Saw, PD Square, PD Pulse and the resonant PD Res I–III (try them on the Sine table).
+- **Wave shapes** (also in the WARP menus, but they leave the phase alone): Fold, Bit Flip, Sticky and Clash bend the wave's height; Orbit and Weave travel through the table inside each cycle or from one cycle to the next; Sub Octave, Dice and Bounce (a ball on the wave) make every cycle different.
   - The **WARP 2** row is a second warp stage after the first (it also has FM, Ring and FM Noise); route an envelope to both for the CZ's DCW.
   - The wave display, frame trace, waterfall and spectrum draw every warp of both stages.
 - **Unison** up to 16 voices (8 in physical, sample and granular modes), with detune up to 200 cents, stereo spread, stack mode (Classic, Hypersaw, Octaves, Fifths, Center Drop, 2x Octaves, Power, Major and Minor Chord, Harmonics, Odd Harmonics) and blend.

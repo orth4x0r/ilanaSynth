@@ -224,7 +224,8 @@ void Voice::renderNextBlock (juce::AudioBuffer<float>& outputBuffer, int startSa
             const auto* table = settings.table;
 
             // A per-note route into SPEC AMT: this voice's own amount picks the table.
-            if (params.spectralCache != nullptr && spectralBlock[(size_t) osc] != 0.0f && settings.spectralMode > 0)
+            // (Not on Recall: those tables have no memories.)
+            if (settings.frameBlend != FrameBlend::recall && params.spectralCache != nullptr && spectralBlock[(size_t) osc] != 0.0f && settings.spectralMode > 0)
                 table = params.spectralCache->getForVoice (settings.spectralTable, settings.spectralMode,
                                                            juce::jlimit (0.0f, 1.0f, settings.spectralAmount + spectralBlock[(size_t) osc]),
                                                            settings.baseTable, table);

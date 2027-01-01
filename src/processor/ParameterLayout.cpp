@@ -1538,5 +1538,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
     addFloat ("fx_reverb_bass", "Reverb Bass Decay", 0.0f, 1.0f, 0.5f);
     addFloat ("fx_reverb_predelay", "Reverb Pre-Delay", 0.0f, 1.0f, 0.0f);
 
+    // FRAME BLEND Recall's knobs (dsp/Recall.h; append only, 2027-01-01).
+    // Only an oscillator on Recall reads them.
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+    {
+        const auto prefix = juce::String (OscillatorIds::prefixes[(size_t) osc]);
+        const auto name = "Osc" + juce::String (osc + 1);
+        const Recall::Settings defaults;
+        addFloat (prefix + "_recall_grip", name + " Recall Grip", 0.0f, 1.0f, defaults.grip);
+        addFloat (prefix + "_recall_drift", name + " Recall Drift", 0.0f, 1.0f, defaults.drift);
+        addFloat (prefix + "_recall_memory", name + " Recall Memory", 0.0f, 1.0f, defaults.memory);
+    }
+
     return layout;
 }

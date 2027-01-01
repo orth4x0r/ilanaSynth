@@ -130,6 +130,28 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
             }
             setParam ("osc1_warp", 0.0f);
             setParam ("osc1_warp_amt", 0.0f);
+
+            // The WARP menu names them and fits the window without scrolling.
+            std::vector<ComboControl*> combos;
+            findAll<ComboControl> (*editor, combos);
+            ComboControl* warpMenu = nullptr;
+            for (auto* combo : combos)
+                if (warpMenu == nullptr && visibleInTree (combo) && combo->getComboBox().getNumItems() == Warp::Count
+                    && combo->getComboBox().getItemText (Warp::Bounce) == "Bounce")
+                    warpMenu = combo;
+            expect (warpMenu != nullptr, "a WARP menu lists the new warps");
+            if (warpMenu != nullptr)
+            {
+                warpMenu->getComboBox().showPopup(); // (looked at before the message loop runs: a test window without focus closes its menus)
+                auto* open = juce::Component::getCurrentlyModalComponent();
+                const auto rows = IlanaLookAndFeel::menuRowHeight * 14;
+                expect (open != nullptr && open->getHeight() > rows && open->getHeight() < editor->getHeight() && open->getWidth() > 2 * 120,
+                        "the WARP menu opens in two columns inside the window (" + (open != nullptr ? open->getBounds().toString() : juce::String ("none")) + ")");
+                if (open != nullptr && shotsDir.isNotEmpty())
+                    save (*open, juce::File (shotsDir).getChildFile ("warp-menu.png"));
+                juce::PopupMenu::dismissAllActiveMenus();
+                settle (200);
+            }
         }
 
         // Spectral warp: the picture follows the amount without the audio thread building anything.

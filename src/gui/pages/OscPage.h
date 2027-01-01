@@ -438,6 +438,8 @@ inline void groupWarpMenu (ComboControl& control, int osc, std::function<bool (i
         menu.addSectionHeader ("SHAPERS");
         add (Warp::Formant, name (Warp::Formant));
         add (Warp::Squeeze, name (Warp::Squeeze));
+        // (Two columns: the older list on the left, so the menu fits the window without scrolling.)
+        menu.addColumnBreak();
         menu.addSectionHeader ("SHAPE THE HEIGHT");
         for (int mode = Warp::Fold; mode <= Warp::Clash; ++mode)
             add (mode, name (mode));

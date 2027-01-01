@@ -227,7 +227,7 @@ private:
 
             case Warp::Dice:
             {
-                const auto thrower = seed * 2u + (std::uint32_t) index;
+                const auto thrower = seed * 2u + (index == 1 && stages[0].mode == Warp::Dice ? 1u : 0u); // (two in a row throw apart)
                 const auto gain = acrossCycles (phase, cycle, [a, thrower] (std::int64_t c) { return 1.0f - a * (1.0f - diceThrow (c, thrower)); });
                 return gain * next (phase, cycle, position, copy);
             }

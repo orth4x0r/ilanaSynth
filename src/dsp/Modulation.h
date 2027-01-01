@@ -707,6 +707,16 @@ inline const std::vector<ParamDestination>& getParamDestinations()
             add (prefix + "_mp_odd_even", name + "Modal Kit Odd Even");
             add (prefix + "_mp_attack", name + "Modal Kit Attack");
         }
+
+        // FRAME BLEND Recall's knobs (append only, 2027-01-01).
+        for (int osc = 0; osc < 6; ++osc)
+        {
+            const juce::String prefix (prefixes[osc]);
+            const auto name = "Osc" + juce::String (osc + 1) + " ";
+            add (prefix + "_recall_grip", name + "Recall Grip");
+            add (prefix + "_recall_drift", name + "Recall Drift");
+            add (prefix + "_recall_memory", name + "Recall Memory");
+        }
         return true;
     }();
     juce::ignoreUnused (extended);

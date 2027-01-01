@@ -197,7 +197,8 @@ IlanaSynthAudioProcessor::IlanaSynthAudioProcessor()
                                        prefix + "_pan", prefix + "_semi", prefix + "_fine", prefix + "_unison",
                                        prefix + "_detune", prefix + "_spread", prefix + "_spectral",
                                        prefix + "_spectral_amt", prefix + "_chord", prefix + "_out",
-                                       prefix + "_frame_blend" };
+                                       prefix + "_frame_blend", prefix + "_recall_grip",
+                                       prefix + "_recall_drift", prefix + "_recall_memory" };
 
             stringParamIds[(size_t) i] = { prefix + "_mode", prefix + "_excite", prefix + "_string_decay",
                                            prefix + "_string_damp", prefix + "_string_sustain",
@@ -1861,9 +1862,12 @@ void IlanaSynthAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, j
                              ? spectralCache->get (osc, choice, getTableForChoice (choice),
                                                    (int) getParam (ids.spectral),
                                                    getParam (ids.spectralAmount),
-                                                   settings.frameBlend == FrameBlend::spectral,
+                                                   settings.frameBlend,
                                                    (double) buffer.getNumSamples() / currentSampleRate)
                              : getTableForChoice (choice);
+        settings.recallGrip = getParam (ids.recallGrip);
+        settings.recallDrift = getParam (ids.recallDrift);
+        settings.recallMemory = getParam (ids.recallMemory);
         settings.spectralMode = (int) getParam (ids.spectral);
         settings.spectralTable = choice;
         settings.spectralAmount = getParam (ids.spectralAmount);
@@ -2544,6 +2548,18 @@ void IlanaSynthAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, j
         }
         westGateDisplay.store (westLevel);
 
+        for (int osc = 0; osc < OscillatorIds::count; ++osc)
+        {
+            auto& display = recallDisplays[(size_t) osc];
+            const auto* wave = newestVoice != nullptr ? newestVoice->getRecallWave (osc) : nullptr;
+            display.playing.store (wave != nullptr, std::memory_order_relaxed);
+            if (wave == nullptr)
+                continue;
+            display.position.store (wave->getPosition(), std::memory_order_relaxed);
+            const auto* row = wave->newestRow() + 1;
+            for (int i = 0; i < RecallDisplay::points; ++i)
+                display.wave[(size_t) i].store (row[i * (Wavetable::frameSize / RecallDisplay::points)], std::memory_order_relaxed);
+        }
 
         activeVoiceCount.store (activeVoices);
         if (activeVoices == 0)

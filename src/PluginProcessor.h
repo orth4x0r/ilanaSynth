@@ -243,6 +243,22 @@ public:
         return displaySamplePositions[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)].load();
     }
 
+    // FRAME BLEND Recall, for the wave display: what the newest note's wave is
+    // right now (one cycle) and which place on the table it remembers
+    // (0..1). playing is false while no note recalls. Values may come from two neighbouring
+    // blocks; a picture doesn't mind.
+    struct RecallDisplay
+    {
+        static constexpr int points = 256;
+        std::atomic<bool> playing { false };
+        std::atomic<float> position { 0.0f };
+        std::array<std::atomic<float>, points> wave {};
+    };
+    const RecallDisplay& getRecallDisplay (int oscIndex) const
+    {
+        return recallDisplays[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)];
+    }
+
     double getCurrentBpm() const { return currentBpm.load(); }
     float getSourceDisplayValue (int sourceIndex) const;
     // 1 (off), 2 or 4. Switching reprepares the voices, so it happens on
@@ -1664,6 +1680,7 @@ private:
     std::atomic<float> displayPhase { 0.0f };
     std::atomic<float> displayFrequency { 0.0f };
     std::array<std::atomic<float>, OscillatorIds::count> displaySamplePositions {};
+    std::array<RecallDisplay, OscillatorIds::count> recallDisplays;
     std::array<std::atomic<float>, OscillatorIds::count> oscDisplayPhases {};
 
     std::vector<float> scopeLeft, scopeRight;

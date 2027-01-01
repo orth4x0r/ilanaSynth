@@ -2710,6 +2710,20 @@ private:
         return oldest->row.data();
     }
 
+    // FRAME BLEND Recall with a note playing: the picture is the note's own wave.
+    bool recallLive() const
+    {
+        return ! subTableMapping && readChoice (oscPrefix() + "_frame_blend") == FrameBlend::recall
+               && processorRef.getRecallDisplay (oscIndex).playing.load (std::memory_order_relaxed);
+    }
+
+    // The place on the table that sounds: FRAME, or on Recall the frame the wave has fallen into.
+    float shownFrame() const
+    {
+        return recallLive() ? juce::jlimit (0.0f, 1.0f, processorRef.getRecallDisplay (oscIndex).position.load (std::memory_order_relaxed))
+                            : displayedFrame;
+    }
+
     // The cycle at a FRAME position as the oscillator reads it: FRAME BLEND
     // between the two frames around it (Crossfade mixes them, Spectral glides
     // their harmonics, Stepped holds the nearest), each through the spectral warp.
@@ -2717,10 +2731,30 @@ private:
     {
         const auto numFrames = table->getNumFrames();
         const auto scaled = juce::jlimit (0.0f, 1.0f, position) * (float) (numFrames - 1);
+
+        if (recallLive())
+        {
+            // (The wave as the newest note has it, warped and drifted already.)
+            const auto& live = processorRef.getRecallDisplay (oscIndex);
+            constexpr auto points = IlanaSynthAudioProcessor::RecallDisplay::points;
+            constexpr auto stride = Wavetable::frameSize / points;
+            std::vector<float> cycle ((size_t) Wavetable::frameSize);
+            for (int point = 0; point < points; ++point)
+            {
+                const auto from = live.wave[(size_t) point].load (std::memory_order_relaxed);
+                const auto to = live.wave[(size_t) ((point + 1) % points)].load (std::memory_order_relaxed);
+                for (int i = 0; i < stride; ++i)
+                    cycle[(size_t) (point * stride + i)] = from + (to - from) * (float) i / (float) stride;
+            }
+            toRow (cycle.data(), recallRow);
+            return recallRow.data();
+        }
+
         const auto blend = subTableMapping ? FrameBlend::stepped
                                            : juce::jlimit (0, FrameBlend::count - 1, readChoice (oscPrefix() + "_frame_blend"));
 
-        if (blend == FrameBlend::stepped || numFrames < 2)
+        // (Recall with no note: the frame FRAME points at, where the next one starts.)
+        if (blend == FrameBlend::stepped || blend == FrameBlend::recall || numFrames < 2)
             return frameRow (table, juce::jmin ((int) (scaled + 0.5f), numFrames - 1));
 
         const auto frame0 = juce::jmin ((int) scaled, numFrames - 1);
@@ -2916,7 +2950,11 @@ private:
         if (! IlanaAnim::showing (*this))
             return;
 
-        if (gliding || loadFlash > 0.01f || waterfallBehind() || stackBehind
+        const auto recalling = recallLive();
+        const auto recallEnded = wasRecalling && ! recalling;
+        wasRecalling = recalling;
+
+        if (recalling || recallEnded || gliding || loadFlash > 0.01f || waterfallBehind() || stackBehind
             || changeGate.check (processorRef.getUiEpoch() ^ IlanaAnim::mouseSignature (*this) ^ warpSignature()))
             repaint();
     }
@@ -3717,6 +3755,8 @@ private:
         std::vector<float> row;
     };
     mutable BlendedRow blendedRow;
+    mutable std::vector<float> recallRow; // Recall's live wave as a frame row
+    bool wasRecalling = false;
 
     struct WaterfallRows
     {

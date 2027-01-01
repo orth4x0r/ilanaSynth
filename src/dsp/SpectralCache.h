@@ -11,6 +11,7 @@
 
 #include "SpectralWarp.h"
 #include "OscillatorIds.h"
+#include "Recall.h"
 #include "Wavetable.h"
 
 // Builds spectrally warped copies of the wavetables (factory and patch
@@ -79,12 +80,13 @@ public:
 
     // Audio thread. Returns the table the oscillator should play; base is the
     // table behind the choice right now (a replaced patch table rebuilds).
-    // blend (FRAME BLEND Spectral) asks for the copy with spectrally blended
-    // in-between frames (Wavetable::makeSpectralBlend), of the warped table
-    // when a warp is on; until it is built the oscillator crossfades.
+    // blend (a FrameBlend) asks for the copy that blend plays, of the warped
+    // table when a warp is on: Spectral has spectrally blended in-between
+    // frames (Wavetable::makeSpectralBlend), Recall the frames as memories
+    // (Recall::makeTable). Until it is built the oscillator crossfades.
     // blockSeconds is how long the block is: an amount that has not moved
     // for settleSeconds goes back to the 64 steps.
-    const Wavetable* get (int osc, int tableChoice, const Wavetable* base, int mode, float amount, bool blend = false,
+    const Wavetable* get (int osc, int tableChoice, const Wavetable* base, int mode, float amount, int blend = FrameBlend::crossfade,
                           double blockSeconds = 0.0)
     {
         auto& slot = slots[(size_t) osc];
@@ -95,10 +97,13 @@ public:
         if (mode < SpectralWarp::Off || mode >= SpectralWarp::Count)
             mode = SpectralWarp::Off;
 
-        if ((mode == SpectralWarp::Off && ! blend) || tableChoice < 0 || tableChoice >= numChoices)
+        if (! needsCopy (blend))
+            blend = FrameBlend::crossfade;
+
+        if ((mode == SpectralWarp::Off && ! needsCopy (blend)) || tableChoice < 0 || tableChoice >= numChoices)
         {
             slot.wantedMode = SpectralWarp::Off;
-            slot.wantedBlend = false;
+            slot.wantedBlend = FrameBlend::crossfade;
             slot.heardAmount = -1.0f;
             slot.lastServed = nullptr;
             slot.lastServedTable = -1;
@@ -239,6 +244,9 @@ public:
     }
 
 private:
+    // The blends that play a copy of the table rather than the table itself.
+    static bool needsCopy (int blend) noexcept { return blend == FrameBlend::spectral || blend == FrameBlend::recall; }
+
     static constexpr int voiceSteps = 32;
     static constexpr int voicePoolSize = 16;
     static constexpr int numVoiceRequests = 32;
@@ -339,11 +347,11 @@ private:
     {
         std::atomic<int> wantedTable { -1 }, wantedMode { 0 }, wantedStep { 0 };
         std::atomic<int> builtTable { -1 }, builtMode { 0 }, builtStep { -1 };
-        std::atomic<bool> wantedBlend { false }, builtBlend { false };
+        std::atomic<int> wantedBlend { FrameBlend::crossfade }, builtBlend { FrameBlend::crossfade };
         std::atomic<const Wavetable*> wantedSource { nullptr }, builtSource { nullptr };
         mutable juce::SpinLock lock;  // guards built
         juce::CriticalSection buildLock; // one builder at a time
-        std::shared_ptr<Wavetable> built;  // what plays: the warped table, spectrally blended when asked
+        std::shared_ptr<Wavetable> built;  // what plays: the warped table, blended when asked
         const Wavetable* lastServed = nullptr; // audio thread only
         int lastServedTable = -1;              // audio thread only
         // Audio thread only: whether the amount is moving.
@@ -353,7 +361,7 @@ private:
     };
 
     // Returns whether it built a table.
-    bool build (Slot& slot, int table, int mode, int step, bool blend)
+    bool build (Slot& slot, int table, int mode, int step, int blend)
     {
         const auto source = sourceFor (table);
 
@@ -371,11 +379,21 @@ private:
 
         std::shared_ptr<Wavetable> played = warped;
 
-        if (blend)
-            if (auto blended = Wavetable::makeSpectralBlend (warped != nullptr ? *warped : *source))
-                played = std::move (blended);
+        const auto& heard = warped != nullptr ? *warped : *source;
 
-        // Nothing to build: a one-frame table with no warp plays as it is.
+        if (blend == FrameBlend::spectral)
+        {
+            if (auto blended = Wavetable::makeSpectralBlend (heard))
+                played = std::move (blended);
+        }
+        else if (blend == FrameBlend::recall)
+        {
+            if (auto remembered = Recall::makeTable (heard))
+                played = std::move (remembered);
+        }
+
+        // Nothing to build: a one-frame table with no warp plays as it is
+        // (so does a silent one on Recall).
         if (played == nullptr)
             played = std::shared_ptr<Wavetable> (source, const_cast<Wavetable*> (source.get()));
 
@@ -413,7 +431,7 @@ private:
                 const auto step = slot.wantedStep.load();
                 const auto blend = slot.wantedBlend.load();
 
-                if ((mode <= SpectralWarp::Off && ! blend) || table < 0 || table >= numChoices)
+                if ((mode <= SpectralWarp::Off && ! needsCopy (blend)) || table < 0 || table >= numChoices)
                     continue;
 
                 const juce::ScopedLock buildLock (slot.buildLock);

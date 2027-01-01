@@ -653,7 +653,7 @@ inline const ValueRow valueRows[] {
       Unit::percent },
     { is ("stretch|pedal_res|sym_amount|sym_decay"), Unit::percent },
     { starts ("sb_|mech_"), Unit::percent },
-    { ends ("_warp_amt|_spectral_amt|_grain_density|_grain_spray|_grain_pitch|_grain_spread|_grain_pos|_uni_blend|_uni_frame|_uni_warp|_phase|_morph"),
+    { ends ("_recall_grip|_recall_drift|_recall_memory|_warp_amt|_spectral_amt|_grain_density|_grain_spray|_grain_pitch|_grain_spread|_grain_pos|_uni_blend|_uni_frame|_uni_warp|_phase|_morph"),
       Unit::percent },
 };
 
@@ -987,7 +987,14 @@ inline const HelpRow helpRows[] {
     { ends ("_frame_blend"), "How the wave changes as FRAME moves between two frames. Crossfade mixes them; where their "
       "phases disagree the middle can sound thinner. Spectral glides each harmonic's level and phase from one frame "
       "to the next, so a sweep morphs smoothly at full strength. Stepped jumps from frame to frame with no blend, "
-      "for a choppy, stepped sweep." },
+      "for a choppy, stepped sweep. Recall makes the frames memories: the wave falls back into the one it most "
+      "resembles, and FRAME only hints (GRIP, DRIFT and MEMORY set how)." },
+    { ends ("_recall_grip"), "Recall: how hard the remembered frame pulls the wave into shape. At 0 it lets go and the "
+      "harmonics float free; high up they snap back at once. Turn it down and up again to dissolve a sound and have it return." },
+    { ends ("_recall_drift"), "Recall: how far each harmonic wanders off on its own. Against a strong GRIP it only shimmers; "
+      "past it the harmonics slip loose and beat against each other." },
+    { ends ("_recall_memory"), "Recall: how stubborn the wave is. At 0 it follows FRAME; higher up it stays on the frame it is "
+      "until FRAME is far enough away, so sweeping up and back down flips at different places." },
     { ends ("_spectral"), "Reshapes the harmonics, not the waveform. Stretch pulls them apart into bells and "
       "metal, Shift moves them all up for hollow ring-mod tones, Odd/Even keeps odd then even harmonics, "
       "Formant moves the vowel without changing pitch, Smear blurs them into a haze, Harmonic Cut keeps only "

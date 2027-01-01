@@ -221,6 +221,8 @@ void Voice::updateSubBlock (const float* mods, float filterEnvValue, float filte
         oscBank[osc].setWarp (settings.warpMode, warp);
         oscBank[osc].setWarp2 (settings.warpMode2, warp2);
         oscBank[osc].setSpreads (settings.frameSpread, settings.warpSpread);
+        if (settings.frameBlend == FrameBlend::recall)
+            oscBank[osc].setRecall ({ settings.recallGrip, settings.recallDrift, settings.recallMemory });
         {
             // Stereo FRAME / WARP routes (2026-10-30): the bank plays its voices apart, one voice as a left / right twin.
             const auto frameIndex = Mod::StereoIndex::frame + osc, warpIndex = Mod::StereoIndex::warp + osc;

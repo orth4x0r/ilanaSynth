@@ -943,6 +943,17 @@ Live freezes and exports with `setNonRealtime (true)`, a new `prepareToPlay` and
 
 The gate's full `--uitest` also failed one check on b06c11e (R6, "the browser's Bank menu narrows the list"): REVIEW1 imports a DX7 bank and left the browser on the DX7 voices. It goes back to every preset now. `--only R6` alone hides this; `--chain --only REVIEW1,R6` shows it.
 
+- **Bug hunt 5 (2026-12-25, branch `claude/project-thread-lokt71`; ilana: "what can we improve on both synths now, do debug passes too"; ilanaModule's half is in its own HANDOFF):** undo of a preset load restores the exciter trims, VECTOR only fits its shape when a hand flips the switch, the FX plugin's LIVE buttons are one undo step. New tool: `ilanaSnapshot --monkey [actions] [seed]`. The full `--uitest` failed 12 checks on main 17dc383 too: groups left PLAY's panels open for the next ones; the runner now closes them after each group (`--only` alone hides this, use `--chain`). Notes at the end of the history file.
+
+- **Automation, switches and menus under a held note (2027-01-01, branch `claude/project-thread-k98lyq`; ilana: "can u find otjer bugs, or in automation", "or like warp mode stuff"):** found with `tools/AutomationTest.cpp` (`ilanaAutomationTest`), which plays a lane on every automatable knob and compares the samples at the block edges with the ones inside. The host gives each knob one value a block, so a knob read once a block steps there.
+  - **Knobs.** WARP 1 / 2 (`UnisonBank`), filter balance, MORPH, keytrack and envelope amounts, body offset / material / size / decay, amp velocity and sustain, soundboard, soft clip and the effects' knobs glide. Effects run in 32-sample pieces only while a knob moves (`FxEngine::runWithKnobs`).
+  - **Switches.** BYPASS (it cut in Freeze and Export), SOLO, WEST, drive, taps, soundboard, body, OUT and the effects' ON fade. Chorus-like effects fade their input in, or their empty delays repeat the sudden start.
+  - **Menus.** `StepFade`: 128 samples from where the old sound was heading; nothing is rendered twice. A sample's START moved past the playhead uses it too.
+  - **Freeze.** `ParameterEchoGuard` takes a value the host sends within 250 ms of an edit for its echo. An offline render plays seconds in that time and lost automation; it is now off while rendering offline.
+  - **Strings.** A plucked string's loop length glides (`glidedPeriod`): bends, GLIDE and vibrato ticked at every step.
+  - **Sound.** Factory presets render as before (fingerprints 0 of 818). One old state, `g07-import-2026-11-01.xml`, has a new expected render: an LFO moves its soundboard MIX, which glides now (-35 dB apart). The FEEDBACK exciter keeps its old stepping pitch: gliding, its howl settled elsewhere (Screaming Feedback Lead +2.2 dB).
+  - **Left as they are.** Delay times bend the pitch when they move; the piano, bowed and hammered strings were not changed. Static warps are bit-identical at 64, 441 and 512 samples and live against offline.
+
 ## Recall (2027-01-01, branch `claude/project-thread-enumy7`)
 
 ilana asked for "a unique wavetable feature ... something no other synth has", "invent a new synthesis method". The offline prototype and the survey are in the project files (`ilanasynth/recall-2027-01-01/`); she tapped "Build Recall".
@@ -952,3 +963,5 @@ ilana asked for "a unique wavetable feature ... something no other synth has", "
 - **Limits.** One wave per oscillator, so FRAME spread across unison voices and a stereo FRAME route do nothing on Recall; a per-note route into SPEC AMT plays the knob's own amount. Frames with flat levels and different phases are hard to tell apart once scrambled. Sizes: about 24 KB per oscillator per voice, touched only when used.
 - **Cost** (one 55 Hz note, test `recall`): about 0.2 % of a core against 0.05 % on Crossfade.
 - **UI.** PLAY's columns offer a quiet "+ Recall"; on, its three knobs and the blend menu stand under the picture, which gives up what height the lines below need. The picture draws the newest note's own wave at the place on the table it remembers (`getRecallDisplay`); the white dot on the FRAME line is that place.
+
+- **Improvements 1 and 8, a delay fix, CI (2026-12-25, branch `claude/project-thread-lokt71`; ilana on the list of 8: "do al that"; the rest is in ilanaModule):** loading a preset file is one undo step (name, file and FX bank included); effects sleep after 9 s of silence, not 2, so long echoes are heard; "+ n more" in the oscillator columns counts. CI's Linux runs on ubuntu-24.04; it stays manual (no Actions minutes on this private repo). Notes at the end of the history file.

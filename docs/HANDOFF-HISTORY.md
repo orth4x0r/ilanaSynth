@@ -945,19 +945,26 @@ The gate's full `--uitest` also failed one check on b06c11e (R6, "the browser's 
 - **Bug hunt 5 (2026-12-25, branch `claude/project-thread-lokt71`; ilana: "what can we improve on both synths now, do debug passes too"; ilanaModule's half is in its own HANDOFF):** undo of a preset load restores the exciter trims, VECTOR only fits its shape when a hand flips the switch, the FX plugin's LIVE buttons are one undo step. New tool: `ilanaSnapshot --monkey [actions] [seed]`. The full `--uitest` failed 12 checks on main 17dc383 too: groups left PLAY's panels open for the next ones; the runner now closes them after each group (`--only` alone hides this, use `--chain`). Notes at the end of the history file.
 - **Improvements 1 and 8, a delay fix, CI (2026-12-25, branch `claude/project-thread-lokt71`; ilana on the list of 8: "do al that"; the rest is in ilanaModule):** loading a preset file is one undo step (name, file and FX bank included); effects sleep after 9 s of silence, not 2, so long echoes are heard; "+ n more" in the oscillator columns counts. CI's Linux runs on ubuntu-24.04; it stays manual (no Actions minutes on this private repo). Notes at the end of the history file.
 
-## New warp modes: Weave, Dice, Bounce (2027-01-01)
+## New warp modes: Weave, Dice, Bounce, Rumor, Pinball, Turf, Boil, Split (2027-01-01)
 
 ilana asked for warp modes that are "not spectral, not phase, not fm, not formants". She heard nine and kept three: "bounce dice weave are good the rest sucks". **Rejected, don't bring back:** Fold (triangle fold), Bit Flip (the 8-bit height XOR a mask), Sticky (hysteresis), Clash (the higher of the wave and a shifted copy), Orbit (a circle through the frames inside each cycle), Sub Octave (every second cycle upside down). What she liked makes cycles differ from each other; what she didn't mostly reshapes one cycle. They were removed before the merge, so no saved patch has them.
 
-The three need more than a read position (the frame, which cycle this is, a memory), so they run in their own per-lane path, `UnisonBank::renderShaped`, taken only when WARP or WARP 2 is one of them. Every older path is untouched.
+Then "and find new and novel warps": six sketches outside the synth, one dropped as barely audible (Crack, a wave that breaks where it is strained), and on the other five "these are good". A short search found none of them as a warp in another synth; coupled map lattices have been used to make whole sounds (Gravner and Johnson, Computer Music Journal 2018), which is close to Boil.
+
+They need more than a read position (the frame, which cycle this is, a memory), so they run in their own per-lane path, `UnisonBank::renderShaped`, taken only when WARP or WARP 2 is one of them. Every older path is untouched.
 
 - **Order with other warps:** as before, stage 1 then stage 2 on the way to the table. `WarpShape::Chain` takes the phase warps too, so any pair works.
 - **Weave:** every second cycle plays from the far end of the table, crossfaded at the joins. It does nothing on a table of one frame, nor on FRAME BLEND Recall, which plays one live wave.
 - **Dice:** a random level per cycle, fixed per cycle number and voice so renders repeat; a note's first cycle is at full level.
 - **Bounce:** a ball on the wave; WARP AMT lowers gravity, and a sine lets go at about a fifth of the knob. It scales to the wave's recent peak, so quiet frames work the same, its DC is taken out by a slow follower, and it runs at 4x (2x above four unison voices).
-- **Cost:** a voice about 0.2 % of a core (Bounce 0.55), 16 unison voices 2 (Bounce 4) %. Quantize: 0.5 and 1.7.
+- **Cells (Rumor, Turf, Boil, Split):** a ring of 64 cells along the cycle, each rewritten once as the playhead comes up to it, with the cell's running number as its random seed. The count only goes up, so a second read of the same stretch (a table crossfade) changes nothing and the cells are not saved and put back. High notes skip cells, so a switch never takes less than two samples.
+- **Rumor:** a cell holds how far from its place it reads; a misheard stretch adds to it, and cells find their way back less often as WARP AMT rises.
+- **Turf:** rock, paper, scissors between the wave, the wave upside down and the far end of the table backwards, with a few cells changing sides so it never ends.
+- **Boil:** a logistic map per cell that leans on its neighbours, hotter where the wave is loud. **Split:** one map for the whole cycle's level.
+- **Pinball:** a ball between two copies of the wave, kept closer together than the wave is tall so it never rests. Like Bounce it has to be read once a sample, so Rumor and Turf don't crossfade their two reads when a ball is in WARP 2.
+- **Cost:** a voice about 0.2 % of a core (Bounce 0.55), 16 unison voices 2 (Bounce 4) %. Rumor, Pinball, Turf and Boil 0.5 to 0.8 and 3 to 7. Quantize: 0.5 and 1.7.
 - **Hard sync** restarts the cycle and counts it, so Weave alternates by OSC 1's cycle.
-- **Picture:** Weave shows two cycles, Dice and Bounce four; the harmonics view counts what lies between two harmonics with the nearest one.
+- **Picture:** Weave and Pinball show two cycles, the others four; the harmonics view counts what lies between two harmonics with the nearest one.
 
 ## Recall (2027-01-01, branch `claude/project-thread-enumy7`)
 

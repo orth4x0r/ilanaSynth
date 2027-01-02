@@ -45,6 +45,11 @@ enum
     Weave,
     Dice,
     Bounce,
+    Rumor,
+    Pinball,
+    Turf,
+    Boil,
+    Split,
     Count
 };
 
@@ -52,7 +57,7 @@ inline juce::StringArray getNames()
 {
     return { "Off", "Sync", "Bend +", "Bend -", "PWM", "Mirror", "Asym", "Quantize", "FM", "Ring",
              "PD Saw", "PD Square", "PD Pulse", "PD Res I", "PD Res II", "PD Res III", "Formant", "Squeeze", "FM Noise",
-             "Weave", "Dice", "Bounce" };
+             "Weave", "Dice", "Bounce", "Rumor", "Pinball", "Turf", "Boil", "Split" };
 }
 
 inline bool isPhaseWarp (int mode) { return mode >= Sync && mode <= Quantize; }
@@ -65,7 +70,7 @@ inline bool isOscillatorWarp (int mode) { return isPhaseWarp (mode) || isPhaseDi
 
 // Not a phase remap: these make whole cycles differ. Only the
 // unison bank plays these (WarpShapes.h), after or before any warp above.
-inline bool isWaveShape (int mode) { return mode >= Weave && mode <= Bounce; }
+inline bool isWaveShape (int mode) { return mode >= Weave && mode <= Split; }
 inline bool runsInBank (int mode) { return isOscillatorWarp (mode) || isWaveShape (mode); }
 
 // The second stage lists the warps an oscillator applies on its own first,
@@ -128,7 +133,8 @@ inline double harmonicStretch (int mode, float amount)
         case PdRes3:    return pdResonance ((double) amount);
         case Formant:   return 1.0 + (double) amount * 15.0;
         case Squeeze:   return 1.0 + (double) amount * 7.0;
-        case Bounce:    return 1.0 + (double) amount;
+        case Bounce:
+        case Pinball:   return 1.0 + (double) amount;
         default:        return 1.0;
     }
 }

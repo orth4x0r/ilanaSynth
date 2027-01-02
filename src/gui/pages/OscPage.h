@@ -441,7 +441,7 @@ inline void groupWarpMenu (ComboControl& control, int osc, std::function<bool (i
         add (Warp::Formant, name (Warp::Formant));
         add (Warp::Squeeze, name (Warp::Squeeze));
         menu.addSectionHeader ("CHANGE EACH CYCLE");
-        for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
+        for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
             add (mode, name (mode));
         menu.addSectionHeader ("USES ANOTHER OSCILLATOR");
         const auto arrow = juce::String::fromUTF8 (" \xe2\x86\x92 ");

@@ -119,7 +119,7 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
         {
             const auto flat = picture (*wave, "shape-off.png");
             const auto names = Warp::getNames();
-            for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
+            for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
             {
                 setParam ("osc1_warp", (float) mode);
                 setParam ("osc1_warp_amt", 0.3f);
@@ -137,14 +137,14 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
             ComboControl* warpMenu = nullptr;
             for (auto* combo : combos)
                 if (warpMenu == nullptr && visibleInTree (combo) && combo->getComboBox().getNumItems() == Warp::Count
-                    && combo->getComboBox().getItemText (Warp::Bounce) == "Bounce")
+                    && combo->getComboBox().getItemText (Warp::Split) == "Split")
                     warpMenu = combo;
             expect (warpMenu != nullptr, "a WARP menu lists the new warps");
             if (warpMenu != nullptr)
             {
                 warpMenu->getComboBox().showPopup(); // (looked at before the message loop runs: a test window without focus closes its menus)
                 auto* open = juce::Component::getCurrentlyModalComponent();
-                const auto rows = IlanaLookAndFeel::menuRowHeight * 12;
+                const auto rows = IlanaLookAndFeel::menuRowHeight * 15;
                 expect (open != nullptr && open->getHeight() > rows && open->getHeight() < editor->getHeight() && open->getWidth() > 2 * 120,
                         "the WARP menu opens in two columns inside the window (" + (open != nullptr ? open->getBounds().toString() : juce::String ("none")) + ")");
                 if (open != nullptr && shotsDir.isNotEmpty())

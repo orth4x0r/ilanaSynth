@@ -135,6 +135,7 @@ std::vector<float> warpedTrace (const WarpStages& stages, const float* data, flo
     chainStages[0].set (stages.mode1, stages.amount1);
     chainStages[1].set (stages.mode2, stages.amount2);
     WarpShape::Lane lane;
+    WarpShape::LaneCells cells;
     std::vector<const float*> rows;
 
     auto read = [&] (double phase, float position)
@@ -160,11 +161,12 @@ std::vector<float> warpedTrace (const WarpStages& stages, const float* data, flo
         return from + (value (rows[(size_t) juce::jmin (first + 1, last)]) - from) * (scaled - (float) first);
     };
 
-    constexpr int settle = 4, fewestSteps = 256;
+    constexpr int fewestSteps = 256;
+    const auto settle = juce::jmax (WarpShape::cyclesToSettle (stages.mode1), WarpShape::cyclesToSettle (stages.mode2));
     const auto cycles = (double) stages.cycles();
     const auto substeps = juce::jmax (1, (int) std::ceil (fewestSteps * cycles / length));
     const auto step = cycles / (length * substeps);
-    WarpShape::Chain<decltype (read)> chain { chainStages, lane.memory, read, (float) step, 0 };
+    WarpShape::Chain<decltype (read)> chain { chainStages, lane.memory, cells.stage, read, (float) step, 0 };
     const auto lead = (int) std::ceil (settle / step);
 
     for (int i = -lead; i <= (numPoints - 1) * substeps; ++i)

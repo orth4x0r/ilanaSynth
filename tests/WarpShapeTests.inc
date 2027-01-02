@@ -1,6 +1,5 @@
 // The warp modes that leave the phase alone (src/dsp/WarpShapes.h): Weave,
-// Dice and Bounce. Included by
-// TableTest.cpp; ILANA_TEST_ONLY=shapes runs only these.
+// Dice, Bounce, Rumor, Pinball, Turf, Boil and Split. Included by TableTest.cpp; ILANA_TEST_ONLY=shapes runs only these.
 // ILANA_SHAPE_REPORT=1 also prints each mode's level, DC, off-pitch energy
 // and cost beside some older warps.
 namespace WarpShapeTests
@@ -129,7 +128,7 @@ inline double costPercent (const Wavetable& table, Setup setup)
 inline void report (const Wavetable& table)
 {
     const auto names = Warp::getNames();
-    for (const auto mode : { (int) Warp::Off, (int) Warp::Sync, (int) Warp::Quantize, (int) Warp::PdSaw, (int) Warp::Weave, (int) Warp::Dice, (int) Warp::Bounce })
+    for (const auto mode : { (int) Warp::Off, (int) Warp::Sync, (int) Warp::Quantize, (int) Warp::PdSaw, (int) Warp::Weave, (int) Warp::Dice, (int) Warp::Bounce, (int) Warp::Rumor, (int) Warp::Pinball, (int) Warp::Turf, (int) Warp::Boil, (int) Warp::Split })
         for (const auto frame : { 0.0f, 0.6f })
         {
             std::cout << names[mode].paddedRight (' ', 11) << " frame " << frame;
@@ -155,7 +154,7 @@ inline void renderDemos (const juce::File& folder)
 {
     folder.createDirectory();
     const auto names = Warp::getNames();
-    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
     {
         IlanaSynthAudioProcessor processor;
         auto* tables = dynamic_cast<juce::AudioParameterChoice*> (processor.apvts.getParameter ("osc1_table"));
@@ -221,7 +220,7 @@ inline void runInSynth()
     };
 
     const auto plain = render ("warp", 0, 0.0f, false);
-    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
     {
         const auto one = render ("warp", mode, 0.7f, false), two = render ("warp2", mode, 0.7f, false), wide = render ("warp", mode, 0.7f, true);
         const auto level = rms (one, 4800) / rms (plain, 4800);
@@ -254,14 +253,14 @@ inline void run()
     auto sameNames = second.size() == names.size();
     for (int choice = 0; choice < second.size(); ++choice)
         sameNames = sameNames && second[choice] == names[Warp::modeForStageTwoChoice (choice)];
-    check (sameNames && names.size() == Warp::Count && Warp::Weave == 19 && Warp::Bounce == 21,
+    check (sameNames && names.size() == Warp::Count && Warp::Weave == 19 && Warp::Bounce == 21 && Warp::Split == 26,
            "the wave shapes are appended in both warp lists, and WARP 2's choices map onto the right modes");
 
     if (juce::SystemStats::getEnvironmentVariable ("ILANA_SHAPE_REPORT", "").isNotEmpty())
         report (*table);
 
     constexpr int length = 24000;
-    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
     {
         const auto name = names[mode];
         for (const auto frame : { 0.0f, 0.6f })
@@ -318,6 +317,30 @@ inline void run()
         quietest = juce::jmin (quietest, peak);
     }
     check (loudest > 0.8f * full && quietest < 0.3f * full, "Dice throws a new level every cycle");
+
+    // Split low on the knob: loud and soft in turn, so the second cycle differs and the third is the first again.
+    setup = { Warp::Split, Warp::Off, 0.15f, 0.0f, 0.0f };
+    setup.frequency = 100.0;
+    const auto halves = play (*table, setup, length);
+    auto nextCycle = 0.0f, cycleAfter = 0.0f;
+    for (size_t i = 12000; i < 12480; ++i)
+    {
+        nextCycle = juce::jmax (nextCycle, std::abs (halves[i] - halves[i + 480]));
+        cycleAfter = juce::jmax (cycleAfter, std::abs (halves[i] - halves[i + 960]));
+    }
+    check (nextCycle > 0.1f && cycleAfter < 0.02f, "Split starts with loud and soft cycles in turn (" + juce::String (nextCycle, 3) + " to the next, " + juce::String (cycleAfter, 3) + " to the one after)");
+
+    // High notes, where a cycle has fewer samples than cells, stay in range from either stage.
+    for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
+        for (const auto frequency : { 2000.0, 9000.0 })
+        {
+            Setup high { mode, Warp::Bounce, 0.8f, 0.5f, 0.6f };
+            high.frequency = frequency;
+            const auto x = play (*table, high, 9600);
+            std::swap (high.mode, high.mode2);
+            const auto y = play (*table, high, 9600);
+            check (std::isfinite (rms (x)) && std::isfinite (rms (y)) && rms (x) < 1.5 && rms (y) < 1.5, names[mode] + " stays in range at " + juce::String (frequency, 0) + " Hz beside Bounce");
+        }
 
     runInSynth();
 }

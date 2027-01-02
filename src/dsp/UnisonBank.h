@@ -293,6 +293,7 @@ public:
         {
             twin = shouldTwin;
             shapeLanes[1] = shapeLanes[0];
+            shapeCells[1] = shapeCells[0];
             if (lastCount > 0)
                 setWeights (lastGains, lastPanL, lastPanR, lastCount);
         }
@@ -789,6 +790,7 @@ private:
         if (shapesStale)
         {
             std::fill (shapeLanes, shapeLanes + maxLanes, WarpShape::Lane());
+            std::fill (shapeCells, shapeCells + maxLanes, WarpShape::LaneCells());
             shapesStale = false;
         }
 
@@ -843,7 +845,7 @@ private:
 
             const auto step = incrementCycles[lane] * stepScale;
             const auto fixedStep = toFixedStep (step - fastFloor (step));
-            WarpShape::Chain<decltype (read)> chain { shapeStages, state.memory, read, (float) std::abs (step), twin && lastCount == 1 ? 0u : (std::uint32_t) lane };
+            WarpShape::Chain<decltype (read)> chain { shapeStages, state.memory, shapeCells[lane].stage, read, (float) std::abs (step), twin && lastCount == 1 ? 0u : (std::uint32_t) lane };
             auto value = 0.0f;
 
             for (int sub = 0; sub < substeps; ++sub)
@@ -1114,6 +1116,7 @@ private:
     bool twin = false;
     WarpShape::Stage shapeStages[2];
     WarpShape::Lane shapeLanes[maxLanes];
+    WarpShape::LaneCells shapeCells[maxLanes];
     bool shaped = false;     // either stage is a wave shape
     bool shapesStale = true; // their lanes start over at the next sample
     float lastGains[maxLanes] {}, lastPanL[maxLanes] {}, lastPanR[maxLanes] {};

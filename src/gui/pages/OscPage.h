@@ -435,9 +435,14 @@ inline void groupWarpMenu (ComboControl& control, int osc, std::function<bool (i
         menu.addSectionHeader ("PHASE DISTORTION");
         for (int mode = Warp::PdSaw; mode <= Warp::PdRes3; ++mode)
             add (mode, name (mode));
+        // (Two columns, so the menu fits the window without scrolling.)
+        menu.addColumnBreak();
         menu.addSectionHeader ("SHAPERS");
         add (Warp::Formant, name (Warp::Formant));
         add (Warp::Squeeze, name (Warp::Squeeze));
+        menu.addSectionHeader ("CHANGE EACH CYCLE");
+        for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
+            add (mode, name (mode));
         menu.addSectionHeader ("USES ANOTHER OSCILLATOR");
         const auto arrow = juce::String::fromUTF8 (" \xe2\x86\x92 ");
         const auto note = "OSC " + juce::String (source + 1) + arrow + "OSC " + juce::String (osc + 1);

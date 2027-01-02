@@ -23,6 +23,7 @@
 #include "AnimationUtils.h"
 #include "DisplayStyle.h"
 #include "TableBrowser.h"
+#include "WarpedWave.h"
 #include "PhysicalView.h"
 #include "SamplePortability.h"
 
@@ -318,7 +319,7 @@ public:
         }
         else if (shownViewMode() == 2)
         {
-            drawSpectrum (g, shownCycle (table, frame), plot);
+            drawSpectrum (g, table, frame, plot);
         }
         else
         {
@@ -334,8 +335,8 @@ public:
             // at the knob settings, over a faint copy of the plain frame.
             if (hasWarp())
             {
-                drawFrame (g, cycle, plot, centreY, halfHeight, traceColour.withAlpha (0.25f), 1.0f);
-                drawWarpedFrame (g, cycle, plot, centreY, halfHeight);
+                drawFrameUnderWarp (g, cycle, plot, centreY, halfHeight);
+                drawWarpedFrame (g, table, frame, cycle, plot, centreY, halfHeight);
             }
             else
             {
@@ -2592,7 +2593,7 @@ private:
     juce::uint64 warpSignature() const
     {
         const auto stages = readWarp();
-        auto signature = IlanaAnim::phaseSignature (stages.amount1, 11) ^ IlanaAnim::phaseSignature (stages.amount2, 12)
+        auto signature = (juce::uint64) (stages.mode1 * 64 + stages.mode2) * 0x9e3779b97f4a7c15ull ^ IlanaAnim::phaseSignature (stages.amount1, 11) ^ IlanaAnim::phaseSignature (stages.amount2, 12)
                          ^ IlanaAnim::phaseSignature (stages.fmAmount, 14) ^ IlanaAnim::phaseSignature (stages.noiseAmount, 15)
                          ^ IlanaAnim::phaseSignature (stages.ringAmount1, 16) ^ IlanaAnim::phaseSignature (stages.ringAmount2, 17);
 
@@ -3006,12 +3007,14 @@ private:
 
             const auto width = juce::jmax (2, (int) (plot.getWidth() - inset * 2.0f));
             const auto step = juce::jmax (1, Wavetable::frameSize / width);
+            const auto trace = warped ? warpedRow (stages, table, data, numFrames > 1 ? depth : 0.0f, (width + 1) / 2, 0.5 * (double) juce::jmax (1, width - 1))
+                                      : std::vector<float>();
             juce::Path path;
 
             for (int x = 0; x < width; x += 2)
             {
                 const auto sampleIndex = juce::jlimit (1, Wavetable::frameSize, x * step + 1);
-                const auto sample = warped ? warpedSampleAt (stages, data, (double) x / (double) juce::jmax (1, width - 1))
+                const auto sample = warped ? trace[(size_t) (x / 2)]
                                            : data[sampleIndex];
                 const auto px = plot.getX() + inset + (float) x;
                 const auto py = baseline - sample * amplitude;
@@ -3096,27 +3099,6 @@ private:
         g.fillPath (filled);
     }
 
-    // The warps on the card, for the preview: the phase warps the oscillator
-    // applies itself, plus FM, Ring and FM Noise from either stage (those read
-    // another oscillator, so the picture uses that oscillator's shown frame in
-    // place of its live sound, one cycle per cycle).
-    struct WarpStages
-    {
-        int mode1 = 0, mode2 = 0;
-        float amount1 = 0.0f, amount2 = 0.0f;
-        float fmAmount = 0.0f, noiseAmount = 0.0f, ringAmount1 = 0.0f, ringAmount2 = 0.0f;
-        const float* source = nullptr; // the source oscillator's frame (null: a sine)
-        // SYNC 2 TO 1 on OSC 2's picture: OSC 2 cycles per OSC 1 cycle (0: no sync). The x axis is then
-        // one OSC 1 cycle, and OSC 2 restarts at its end.
-        float syncRatio = 0.0f;
-
-        bool any() const
-        {
-            return amount1 > 0.0f || amount2 > 0.0f || fmAmount > 0.0f || noiseAmount > 0.0f
-                   || ringAmount1 > 0.0f || ringAmount2 > 0.0f || syncRatio > 0.0f;
-        }
-    };
-
     WarpStages readWarp() const
     {
         const juce::String prefix (OscillatorIds::prefixes[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)]);
@@ -3146,8 +3128,8 @@ private:
         sourceWarp (stages.mode1, stages.amount1, stages.ringAmount1);
         sourceWarp (stages.mode2, stages.amount2, stages.ringAmount2);
 
-        if (! Warp::isOscillatorWarp (stages.mode1)) stages.amount1 = 0.0f;
-        if (! Warp::isOscillatorWarp (stages.mode2)) stages.amount2 = 0.0f;
+        if (! Warp::runsInBank (stages.mode1)) stages.amount1 = 0.0f;
+        if (! Warp::runsInBank (stages.mode2)) stages.amount2 = 0.0f;
 
         if (stages.fmAmount > 0.0f || stages.ringAmount1 > 0.0f || stages.ringAmount2 > 0.0f)
         {
@@ -3233,67 +3215,25 @@ private:
         return readWarp().any();
     }
 
-    // A frame's value at a cycle position with the card's warp stages on it (the picture of what the oscillator reads).
-    static float warpedSampleAt (const WarpStages& stages, const float* data, double position)
+    // The warped wave of one frame (data, at framePosition in the table), see warpedTrace.
+    std::vector<float> warpedRow (const WarpStages& stages, const Wavetable* table, const float* data, float framePosition,
+                                  int numPoints, double length) const
     {
-        const auto applyStage = [] (int mode, float amount, double phase, bool& silent, float& gain)
-        {
-            if (amount <= 0.0f)
-                return phase;
-
-            if (Warp::isPhaseDistortion (mode))
-                return Warp::applyPhaseDistortion (mode, amount, phase, gain);
-
-            return Warp::apply (mode, amount, phase, silent);
-        };
-
-        const auto sourceAt = [&stages] (double at)
-        {
-            if (stages.source == nullptr)
-                return (float) std::sin (juce::MathConstants<double>::twoPi * at);
-
-            const auto wrapped = at - std::floor (at);
-            return stages.source[juce::jlimit (1, Wavetable::frameSize, (int) (wrapped * (double) Wavetable::frameSize) + 1)];
-        };
-
-        auto silent = false;
-        auto gain = 1.0f, gain2 = 1.0f;
-
-        // Hard sync: OSC 2 runs syncRatio cycles from the start of OSC 1's cycle, then restarts.
-        if (stages.syncRatio > 0.0f)
-        {
-            position = juce::jlimit (0.0, 0.999999, position) * (double) stages.syncRatio;
-            position -= std::floor (position);
-        }
-
-        auto phase = juce::jlimit (0.0, 0.999999, position);
-
-        // FM and FM Noise move the phase before the warps, as in the voice.
-        if (stages.fmAmount > 0.0f)
-            phase += (double) stages.fmAmount * (double) sourceAt (position);
-
-        if (stages.noiseAmount > 0.0f)
-        {
-            // A fixed scatter, so the picture holds still.
-            const auto bucket = (juce::uint32) (position * 256.0) * 2654435761u;
-            phase += (double) stages.noiseAmount * ((double) ((bucket >> 8) & 0xffff) / 32768.0 - 1.0);
-        }
-
-        phase -= std::floor (phase);
-        phase = juce::jlimit (0.0, 0.999999, phase);
-        phase = applyStage (stages.mode1, stages.amount1, phase, silent, gain);
-        if (! silent)
-            phase = applyStage (stages.mode2, stages.amount2, phase, silent, gain2);
-
-        const auto index = (int) (phase * (double) Wavetable::frameSize);
-        auto value = silent ? 0.0f : data[juce::jlimit (1, Wavetable::frameSize, index + 1)] * gain * gain2;
-
-        if (stages.ringAmount1 > 0.0f) value *= 1.0f + (sourceAt (position) - 1.0f) * stages.ringAmount1;
-        if (stages.ringAmount2 > 0.0f) value *= 1.0f + (sourceAt (position) - 1.0f) * stages.ringAmount2;
-        return value;
+        const auto blend = subTableMapping ? FrameBlend::crossfade : readChoice (oscPrefix() + "_frame_blend");
+        return warpedTrace (stages, data, framePosition, blend, numPoints, length, [this, table] { return waterfallRows (table); });
     }
 
-    void drawWarpedFrame (juce::Graphics& g, const float* data, juce::Rectangle<float> plot,
+    // The plain frame as often as the warped picture over it repeats.
+    void drawFrameUnderWarp (juce::Graphics& g, const float* data, juce::Rectangle<float> plot, float centreY, float halfHeight) const
+    {
+        const auto cycles = readWarp().cycles();
+        const auto width = plot.getWidth() / (float) cycles;
+
+        for (int cycle = 0; cycle < cycles; ++cycle)
+            drawFrame (g, data, plot.withWidth (width).translated ((float) cycle * width, 0.0f), centreY, halfHeight, traceColour.withAlpha (0.25f), 1.0f);
+    }
+
+    void drawWarpedFrame (juce::Graphics& g, const Wavetable* table, float framePosition, const float* data, juce::Rectangle<float> plot,
                           float centreY, float halfHeight) const
     {
         const auto width = (int) plot.getWidth();
@@ -3301,13 +3241,12 @@ private:
         if (width < 2)
             return;
 
-        const auto stages = readWarp();
+        const auto trace = warpedRow (readWarp(), table, data, framePosition, width, (double) (width - 1));
         juce::Path path;
 
         for (int x = 0; x < width; ++x)
         {
-            const auto sample = warpedSampleAt (stages, data, (double) x / (double) (width - 1));
-            const auto y = centreY - sample * halfHeight;
+            const auto y = centreY - trace[(size_t) x] * halfHeight;
 
             if (x == 0)
                 path.startNewSubPath (plot.getX(), y);
@@ -3584,7 +3523,7 @@ private:
             return false;
 
         const juce::String prefix (OscillatorIds::prefixes[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)]);
-        return Warp::isOscillatorWarp (readChoice (prefix + "_warp")) && processorRef.apvts.getParameter (warpAmountId()) != nullptr;
+        return Warp::runsInBank (readChoice (prefix + "_warp")) && processorRef.apvts.getParameter (warpAmountId()) != nullptr;
     }
 
     void beginGesture (const juce::String& id)
@@ -3610,37 +3549,51 @@ private:
             HandEdit::set (*parameter, parameter->convertTo0to1 (plainValue));
     }
 
-    // One cycle as the oscillator plays it: the frame through the warps.
-    void fillCycle (const float* data, std::vector<float>& out) const
+    // The wave as the oscillator plays it, the frame through the warps: one
+    // cycle, or as many as a wave shape needs to show itself (returned).
+    int fillCycle (const Wavetable* table, float framePosition, std::vector<float>& out) const
     {
+        const auto* data = shownCycle (table, framePosition);
         const auto size = (int) out.size();
-        const auto warped = hasWarp();
-        const auto stages = readWarp();
+
+        if (hasWarp())
+        {
+            const auto stages = readWarp();
+            out = warpedRow (stages, table, data, framePosition, size, (double) size);
+            return stages.cycles();
+        }
 
         for (int i = 0; i < size; ++i)
-        {
-            const auto position = (double) i / (double) size;
-            out[(size_t) i] = warped ? warpedSampleAt (stages, data, position)
-                                     : data[juce::jlimit (1, Wavetable::frameSize, (int) (position * (double) Wavetable::frameSize) + 1)];
-        }
+            out[(size_t) i] = data[juce::jlimit (1, Wavetable::frameSize, (int) ((double) i / (double) size * (double) Wavetable::frameSize) + 1)];
+
+        return 1;
     }
 
     // The cycle's harmonics as bars (level in dB against the loudest, 60 dB
     // shown), the fundamental at the left, the way Vital's spectrum view
     // reads. Warps are included, so a warp sweep shows its new partials.
-    void drawSpectrum (juce::Graphics& g, const float* cycle, juce::Rectangle<float> plot) const
+    void drawSpectrum (juce::Graphics& g, const Wavetable* table, float framePosition, juce::Rectangle<float> plot) const
     {
         constexpr int order = 11;
         constexpr int size = 1 << order;
         static_assert (size == Wavetable::frameSize, "one cycle per FFT");
         cycleBuffer.assign ((size_t) size, 0.0f);
-        fillCycle (cycle, cycleBuffer);
+        const auto cycles = fillCycle (table, framePosition, cycleBuffer);
 
         spectrumBuffer.assign ((size_t) size * 2, 0.0f);
         std::copy (cycleBuffer.begin(), cycleBuffer.end(), spectrumBuffer.begin());
         if (fft == nullptr)
             fft = std::make_unique<juce::dsp::FFT> (order);
         fft->performFrequencyOnlyForwardTransform (spectrumBuffer.data(), true);
+
+        // Several cycles: the bins between two harmonics (an octave below, a growl) count with the nearest.
+        for (int h = 1; cycles > 1 && h <= size / 2 / cycles - 1; ++h)
+        {
+            auto sum = 0.0f;
+            for (int k = h * cycles - cycles / 2; k < h * cycles + (cycles + 1) / 2; ++k)
+                sum += spectrumBuffer[(size_t) k] * spectrumBuffer[(size_t) k];
+            spectrumBuffer[(size_t) h] = std::sqrt (sum);
+        }
 
         const auto area = plot.withTrimmedTop (4.0f).withTrimmedBottom (4.0f);
         const auto bars = juce::jlimit (8, 128, (int) (area.getWidth() / 4.0f));

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Recall.h"
+#include "WarpShapes.h"
 #include "WavetableOscillator.h"
 
 #include <cstdint>
@@ -201,14 +202,14 @@ public:
     void setWarp (int newMode, float newAmount, int rampSamples = 0)
     {
         if (updateWarp (warpMode, warpAmount, warpRamp, newMode, newAmount, rampSamples))
-            updateStretch();
+            warpChanged();
     }
 
     // The PD chain's second stage, applied after the first.
     void setWarp2 (int newMode, float newAmount, int rampSamples = 0)
     {
         if (updateWarp (warpMode2, warpAmount2, warpRamp2, newMode, newAmount, rampSamples))
-            updateStretch();
+            warpChanged();
     }
 
     // Per-voice spreads: each lane's frame position and warp amount drift
@@ -229,9 +230,13 @@ public:
     void resetPhase (int lane, double newPhase)
     {
         phase[lane] = toFixed (newPhase - fastFloor (newPhase));
+        ++shapeLanes[lane].cycle; // (hard sync: the restarted cycle is the next one)
         if (lane == 0 && twin && lastCount == 1)
             phase[1] = phase[0];
     }
+    // A new note: the wave shapes start from their first cycle, at rest.
+    void resetShapes() noexcept { shapesStale = true; }
+
     float getPhase (int lane) const { return (float) ((double) phase[lane] * phaseToDouble); }
     bool lane0Wrapped() const { return wrapped; }
 
@@ -294,6 +299,8 @@ public:
         if (shouldTwin != twin)
         {
             twin = shouldTwin;
+            shapeLanes[1] = shapeLanes[0];
+            shapeCells[1] = shapeCells[0];
             if (lastCount > 0)
                 setWeights (lastGains, lastPanL, lastPanR, lastCount);
         }
@@ -321,7 +328,7 @@ public:
 
     bool canRenderSingle (bool oversample) const
     {
-        return fadeTable == nullptr && warpRamp.left == 0 && warpRamp2.left == 0 && table != nullptr && table->getMemories() == nullptr && table->getNumFrames() > 0 && sampleRate > 0.0 && numGroups > 0 && numLanesInUse == 1
+        return ! shaped && fadeTable == nullptr && warpRamp.left == 0 && warpRamp2.left == 0 && table != nullptr && table->getMemories() == nullptr && table->getNumFrames() > 0 && sampleRate > 0.0 && numGroups > 0 && numLanesInUse == 1
                && ! oversample && ! ((warpMode != Warp::Off && warpAmount > 0.0f) || (warpMode2 != Warp::Off && warpAmount2 > 0.0f));
     }
 
@@ -393,6 +400,9 @@ public:
         // after), then the new one, which moves the phases on.
         alignas (16) std::uint32_t savedPhase[maxLanes];
         std::copy (phase, phase + maxLanes, savedPhase);
+        WarpShape::Lane savedLanes[maxLanes];
+        if (shaped)
+            std::copy (shapeLanes, shapeLanes + maxLanes, savedLanes);
         const auto savedWrapped = wrapped;
         const auto* current = table;
         std::swap (rows, fadeRows);
@@ -401,6 +411,8 @@ public:
         std::swap (rows, fadeRows);
         table = current;
         std::copy (savedPhase, savedPhase + maxLanes, phase);
+        if (shaped)
+            std::copy (savedLanes, savedLanes + maxLanes, shapeLanes);
         wrapped = savedWrapped;
         auto out = renderTable (phaseModulation, frames, rate, oversample);
 
@@ -472,6 +484,9 @@ private:
 
         if (table == nullptr || table->getNumFrames() == 0 || sampleRate <= 0.0 || numGroups == 0)
             return out;
+
+        if (shaped)
+            return renderShaped (phaseModulation, frames, rate, oversample);
 
         if (numLanesInUse > 1 && (frameSpread > 0.0f || warpSpread > 0.0f || stereoFrame != 0.0f || stereoWarp != 0.0f))
             return renderSpread (phaseModulation, frames, rate, oversample);
@@ -776,6 +791,104 @@ private:
         return out;
     }
 
+    // A wave shape in either stage (Warp::isWaveShape): one lane at a time
+    // through the chain in WarpShapes.h, which takes the phase warps too, in
+    // the same order. Each lane counts its cycles; the count includes whole
+    // cycles of phase modulation, so FM doesn't split a cycle in two.
+    Sums renderShaped (double phaseModulation, const WavetableOscillator::FrameRead& frames, double rate, bool oversample)
+    {
+        if (shapesStale)
+        {
+            std::fill (shapeLanes, shapeLanes + maxLanes, WarpShape::Lane());
+            std::fill (shapeCells, shapeCells + maxLanes, WarpShape::LaneCells());
+            shapesStale = false;
+        }
+
+        Sums out;
+        const auto wholeModulation = fastFloor (phaseModulation);
+        const auto partModulation = phaseModulation - wholeModulation;
+        const auto substeps = juce::jmax (WarpShape::oversampling (warpMode, numLanesInUse), WarpShape::oversampling (warpMode2, numLanesInUse), oversample ? 2 : 1);
+        const auto stepScale = rate / (double) substeps;
+        const auto spreading = numLanesInUse > 1 && (warpSpread > 0.0f || stereoWarp != 0.0f);
+        // (Recall has one live wave and no frames beside it: nothing to spread over or travel through.)
+        const auto oneWave = recallTable != nullptr;
+        const auto frameSpreading = ! oneWave && numLanesInUse > 1 && (frameSpread > 0.0f || stereoFrame != 0.0f);
+        wrapped = false;
+        shapeStages[0].set (warpMode, warpAmount);
+        shapeStages[1].set (warpMode2, warpAmount2);
+
+        for (int lane = 0; lane < numLanesInUse; ++lane)
+        {
+            auto& state = shapeLanes[lane];
+
+            if (spreading)
+                shapeStages[0].set (warpMode, juce::jlimit (0.0f, 1.0f, warpAmount + 0.5f * warpSpread * lanePosition[lane] + stereoWarp * laneSide[lane]));
+
+            auto position = frames.position;
+            if (frameSpreading)
+                position = juce::jlimit (0.0f, 1.0f, position + 0.5f * frameSpread * lanePosition[lane] + stereoFrame * laneSide[lane]);
+
+            const auto laneFrames = frameSpreading ? WavetableOscillator::frameReadFor (table, position, frames.stepped) : frames;
+            const auto* const* laneRows = rows[lane];
+            const auto* playing = table;
+            auto read = [&laneFrames, laneRows, playing, position, oneWave] (double at, float framePosition) noexcept
+            {
+                const auto taps = oneWave || framePosition == position ? laneFrames : WavetableOscillator::frameReadFor (playing, framePosition, laneFrames.stepped);
+                const auto samplePosition = at * (double) Wavetable::frameSize;
+                const auto index = juce::jlimit (0, Wavetable::frameSize - 1, (int) samplePosition);
+                const auto f = (float) (samplePosition - (double) index);
+                const auto* row = laneRows[taps.frame0] + index;
+                float y[4] { row[0], row[1], row[2], row[3] };
+
+                if (taps.frac > 0.0f && taps.frame1 != taps.frame0)
+                {
+                    const auto* next = laneRows[taps.frame1] + index;
+                    for (int k = 0; k < 4; ++k)
+                        y[k] += (next[k] - y[k]) * taps.frac;
+                }
+
+                const auto c1 = 0.5f * (y[2] - y[0]);
+                const auto c2 = y[0] + 2.0f * y[2] - 0.5f * (5.0f * y[1] + y[3]);
+                const auto c3 = 0.5f * (3.0f * (y[1] - y[2]) + y[3] - y[0]);
+                return y[1] + f * (c1 + f * (c2 + f * c3));
+            };
+
+            const auto step = incrementCycles[lane] * stepScale;
+            const auto fixedStep = toFixedStep (step - fastFloor (step));
+            WarpShape::Chain<decltype (read)> chain { shapeStages, state.memory, shapeCells[lane].stage, read, (float) std::abs (step), twin && lastCount == 1 ? 0u : (std::uint32_t) lane };
+            auto value = 0.0f;
+
+            for (int sub = 0; sub < substeps; ++sub)
+            {
+                auto at = (double) phase[lane] * phaseToDouble + partModulation;
+                auto cycle = state.cycle + (std::int64_t) wholeModulation;
+                if (at >= 1.0)
+                {
+                    at -= 1.0;
+                    ++cycle;
+                }
+
+                value += chain.at (at, cycle, position);
+
+                const auto before = phase[lane];
+                phase[lane] += fixedStep;
+                const auto passed = phase[lane] < before;
+                state.cycle += (std::int64_t) fastFloor (step) + (passed ? 1 : 0);
+
+                // (As in the other paths, only the last part step counts.)
+                if (lane == 0)
+                    wrapped = step > 0.0 && (step >= 1.0 || passed);
+            }
+
+            value /= (float) substeps;
+            out.mono += value * weightMono[lane];
+            out.left += value * weightLeft[lane];
+            out.right += value * weightRight[lane];
+        }
+
+        return out;
+    }
+
     static constexpr int frameBits = 11; // 2^11 = Wavetable::frameSize
     static constexpr int fractionBits = 32 - frameBits;
     static constexpr double phaseToDouble = 1.0 / 4294967296.0;
@@ -804,7 +917,7 @@ private:
 
     static bool updateWarp (int& mode, float& amount, WarpRamp& ramp, int newMode, float newAmount, int rampSamples)
     {
-        const auto m = Warp::isOscillatorWarp (newMode) ? newMode : Warp::Off;
+        const auto m = Warp::runsInBank (newMode) ? newMode : Warp::Off;
         const auto a = juce::jlimit (0.0f, 1.0f, newAmount);
         const auto jump = std::exchange (ramp.fresh, false) || rampSamples <= 1 || m != mode || m == Warp::Off;
 
@@ -930,6 +1043,14 @@ private:
     }
    #endif
 
+    void warpChanged()
+    {
+        const auto shapes = Warp::isWaveShape (warpMode) || Warp::isWaveShape (warpMode2);
+        shapesStale = shapesStale || (shapes && ! shaped);
+        shaped = shapes;
+        updateStretch();
+    }
+
     void updateStretch()
     {
         // A warp spread raises some voices' amounts: size the table level for the top one.
@@ -1032,6 +1153,11 @@ private:
     float stereoFrame = 0.0f;
     float stereoWarp = 0.0f;
     bool twin = false;
+    WarpShape::Stage shapeStages[2];
+    WarpShape::Lane shapeLanes[maxLanes];
+    WarpShape::LaneCells shapeCells[maxLanes];
+    bool shaped = false;     // either stage is a wave shape
+    bool shapesStale = true; // their lanes start over at the next sample
     float lastGains[maxLanes] {}, lastPanL[maxLanes] {}, lastPanR[maxLanes] {};
     int lastCount = 0;
     bool wrapped = false;

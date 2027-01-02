@@ -297,7 +297,8 @@ void runWarpTests()
         renderPeakAndCentroid (processor, 45, 40, plainCentroid);
     }
 
-    for (int mode = 1; mode < Warp::Count; ++mode)
+    // (The wave shapes after FM Noise have their own tests: WarpShapeTests.inc.)
+    for (int mode = 1; mode < Warp::Weave; ++mode)
     {
         IlanaSynthAudioProcessor processor;
         setParam (processor, "sub_on", 0.0f);

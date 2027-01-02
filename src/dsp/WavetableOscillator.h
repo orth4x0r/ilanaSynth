@@ -41,13 +41,23 @@ enum
     Squeeze,
     // Appended: FM from the Sub / Noise card's noise generator.
     NoiseFm,
+    // Appended 2027-01-01: shapes that leave the phase alone (WarpShapes.h).
+    Weave,
+    Dice,
+    Bounce,
+    Rumor,
+    Pinball,
+    Turf,
+    Boil,
+    Split,
     Count
 };
 
 inline juce::StringArray getNames()
 {
     return { "Off", "Sync", "Bend +", "Bend -", "PWM", "Mirror", "Asym", "Quantize", "FM", "Ring",
-             "PD Saw", "PD Square", "PD Pulse", "PD Res I", "PD Res II", "PD Res III", "Formant", "Squeeze", "FM Noise" };
+             "PD Saw", "PD Square", "PD Pulse", "PD Res I", "PD Res II", "PD Res III", "Formant", "Squeeze", "FM Noise",
+             "Weave", "Dice", "Bounce", "Rumor", "Pinball", "Turf", "Boil", "Split" };
 }
 
 inline bool isPhaseWarp (int mode) { return mode >= Sync && mode <= Quantize; }
@@ -58,23 +68,31 @@ inline bool isResonance (int mode) { return mode >= PdRes1 && mode <= PdRes3; }
 inline bool isShaper (int mode) { return mode == Formant || mode == Squeeze; }
 inline bool isOscillatorWarp (int mode) { return isPhaseWarp (mode) || isPhaseDistortion (mode) || isShaper (mode); }
 
+// Not a phase remap: these make whole cycles differ. Only the
+// unison bank plays these (WarpShapes.h), after or before any warp above.
+inline bool isWaveShape (int mode) { return mode >= Weave && mode <= Split; }
+inline bool runsInBank (int mode) { return isOscillatorWarp (mode) || isWaveShape (mode); }
+
 // The second stage lists the warps an oscillator applies on its own first,
 // then (appended, so saved choices keep their meaning) FM, Ring and FM Noise,
-// which the voice applies from another source.
+// which the voice applies from another source, then the wave shapes.
 inline juce::StringArray getStageTwoNames()
 {
     auto names = getNames();
     names.removeString ("FM");
     names.removeString ("Ring");
     names.removeString ("FM Noise");
-    names.add ("FM");
-    names.add ("Ring");
-    names.add ("FM Noise");
+    const juce::StringArray sources { "FM", "Ring", "FM Noise" };
+    for (int i = 0; i < sources.size(); ++i)
+        names.insert (Weave - sources.size() + i, sources[i]);
     return names;
 }
 
 inline int modeForStageTwoChoice (int choice)
 {
+    if (choice >= Weave)
+        return choice;
+
     if (choice >= 16)
         return choice == 16 ? Fm : choice == 17 ? Ring : NoiseFm;
 
@@ -115,6 +133,8 @@ inline double harmonicStretch (int mode, float amount)
         case PdRes3:    return pdResonance ((double) amount);
         case Formant:   return 1.0 + (double) amount * 15.0;
         case Squeeze:   return 1.0 + (double) amount * 7.0;
+        case Bounce:
+        case Pinball:   return 1.0 + (double) amount;
         default:        return 1.0;
     }
 }

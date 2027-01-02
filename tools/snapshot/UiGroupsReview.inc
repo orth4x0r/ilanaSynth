@@ -115,6 +115,45 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
 
     if (auto* wave = findWave (0))
     {
+        // The wave shapes (WarpShapes.h): each one is drawn, and its picture follows WARP AMT.
+        {
+            const auto flat = picture (*wave, "shape-off.png");
+            const auto names = Warp::getNames();
+            for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
+            {
+                setParam ("osc1_warp", (float) mode);
+                setParam ("osc1_warp_amt", 0.3f);
+                const auto some = picture (*wave, "shape-" + names[mode] + "-30.png");
+                setParam ("osc1_warp_amt", 0.8f);
+                const auto more = picture (*wave, "shape-" + names[mode] + "-80.png");
+                expect (differs (flat, some) > 100 && differs (some, more) > 100, "the wave display draws the warp " + names[mode] + " and follows its amount");
+            }
+            setParam ("osc1_warp", 0.0f);
+            setParam ("osc1_warp_amt", 0.0f);
+
+            // The WARP menu names them and fits the window without scrolling.
+            std::vector<ComboControl*> combos;
+            findAll<ComboControl> (*editor, combos);
+            ComboControl* warpMenu = nullptr;
+            for (auto* combo : combos)
+                if (warpMenu == nullptr && visibleInTree (combo) && combo->getComboBox().getNumItems() == Warp::Count
+                    && combo->getComboBox().getItemText (Warp::Split) == "Split")
+                    warpMenu = combo;
+            expect (warpMenu != nullptr, "a WARP menu lists the new warps");
+            if (warpMenu != nullptr)
+            {
+                warpMenu->getComboBox().showPopup(); // (looked at before the message loop runs: a test window without focus closes its menus)
+                auto* open = juce::Component::getCurrentlyModalComponent();
+                const auto rows = IlanaLookAndFeel::menuRowHeight * 15;
+                expect (open != nullptr && open->getHeight() > rows && open->getHeight() < editor->getHeight() && open->getWidth() > 2 * 120,
+                        "the WARP menu opens in two columns inside the window (" + (open != nullptr ? open->getBounds().toString() : juce::String ("none")) + ")");
+                if (open != nullptr && shotsDir.isNotEmpty())
+                    save (*open, juce::File (shotsDir).getChildFile ("warp-menu.png"));
+                juce::PopupMenu::dismissAllActiveMenus();
+                settle (200);
+            }
+        }
+
         // Spectral warp: the picture follows the amount without the audio thread building anything.
         setParam ("osc1_spectral", 0.0f);
         const auto plain = picture (*wave, "spectral-off.png");

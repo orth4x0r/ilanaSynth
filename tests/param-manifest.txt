@@ -11,7 +11,7 @@ osc1_fine;float;-100.000000;100.000000;0.000000;
 osc1_unison;int;1.000000;16.000000;1.000000;
 osc1_detune;float;0.000000;200.000000;14.999999;
 osc1_spread;float;0.000000;1.000000;0.500000;
-osc1_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+osc1_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc1_warp_amt;float;0.000000;1.000000;0.000000;
 osc1_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 osc1_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -32,7 +32,7 @@ osc2_fine;float;-100.000000;100.000000;0.000000;
 osc2_unison;int;1.000000;16.000000;1.000000;
 osc2_detune;float;0.000000;200.000000;14.999999;
 osc2_spread;float;0.000000;1.000000;0.500000;
-osc2_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+osc2_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc2_warp_amt;float;0.000000;1.000000;0.000000;
 osc2_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 osc2_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -62,7 +62,7 @@ sub_fine;float;-100.000000;100.000000;0.000000;
 sub_unison;int;1.000000;16.000000;1.000000;
 sub_detune;float;0.000000;200.000000;12.000000;
 sub_spread;float;0.000000;1.000000;0.000000;
-sub_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+sub_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 sub_warp_amt;float;0.000000;1.000000;0.000000;
 sub_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 sub_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -1134,7 +1134,7 @@ osc4_fine;float;-100.000000;100.000000;0.000000;
 osc4_unison;int;1.000000;16.000000;1.000000;
 osc4_detune;float;0.000000;200.000000;14.999999;
 osc4_spread;float;0.000000;1.000000;0.500000;
-osc4_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+osc4_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc4_warp_amt;float;0.000000;1.000000;0.000000;
 osc4_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 osc4_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -1186,7 +1186,7 @@ osc5_fine;float;-100.000000;100.000000;0.000000;
 osc5_unison;int;1.000000;16.000000;1.000000;
 osc5_detune;float;0.000000;200.000000;14.999999;
 osc5_spread;float;0.000000;1.000000;0.500000;
-osc5_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+osc5_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc5_warp_amt;float;0.000000;1.000000;0.000000;
 osc5_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 osc5_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -1238,7 +1238,7 @@ osc6_fine;float;-100.000000;100.000000;0.000000;
 osc6_unison;int;1.000000;16.000000;1.000000;
 osc6_detune;float;0.000000;200.000000;14.999999;
 osc6_spread;float;0.000000;1.000000;0.500000;
-osc6_warp;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise
+osc6_warp;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|FM|Ring|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc6_warp_amt;float;0.000000;1.000000;0.000000;
 osc6_spectral;choice;0.000000;11.000000;0.000000;Off|Stretch|Shift|Odd/Even|Formant|Smear|Harmonic Cut|Low Pass|High Pass|Phase Disperse|Random Amps|Skew
 osc6_spectral_amt;float;0.000000;1.000000;0.500000;
@@ -1418,7 +1418,7 @@ osc1_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 osc1_fixed_hz;float;1.000000;20000.000000;440.000000;
 osc1_key_level;float;-1.000000;1.000000;0.000000;
 osc1_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-osc1_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+osc1_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc1_warp2_amt;float;0.000000;1.000000;0.000000;
 osc1_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 osc1_pd_env_amt;float;-1.000000;1.000000;1.000000;
@@ -1428,7 +1428,7 @@ osc2_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 osc2_fixed_hz;float;1.000000;20000.000000;440.000000;
 osc2_key_level;float;-1.000000;1.000000;0.000000;
 osc2_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-osc2_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+osc2_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc2_warp2_amt;float;0.000000;1.000000;0.000000;
 osc2_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 osc2_pd_env_amt;float;-1.000000;1.000000;1.000000;
@@ -1438,7 +1438,7 @@ sub_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 sub_fixed_hz;float;1.000000;20000.000000;440.000000;
 sub_key_level;float;-1.000000;1.000000;0.000000;
 sub_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-sub_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+sub_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 sub_warp2_amt;float;0.000000;1.000000;0.000000;
 sub_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 sub_pd_env_amt;float;-1.000000;1.000000;1.000000;
@@ -1448,7 +1448,7 @@ osc4_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 osc4_fixed_hz;float;1.000000;20000.000000;440.000000;
 osc4_key_level;float;-1.000000;1.000000;0.000000;
 osc4_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-osc4_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+osc4_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc4_warp2_amt;float;0.000000;1.000000;0.000000;
 osc4_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 osc4_pd_env_amt;float;-1.000000;1.000000;1.000000;
@@ -1458,7 +1458,7 @@ osc5_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 osc5_fixed_hz;float;1.000000;20000.000000;440.000000;
 osc5_key_level;float;-1.000000;1.000000;0.000000;
 osc5_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-osc5_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+osc5_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc5_warp2_amt;float;0.000000;1.000000;0.000000;
 osc5_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 osc5_pd_env_amt;float;-1.000000;1.000000;1.000000;
@@ -1468,7 +1468,7 @@ osc6_ratio_snap;choice;0.000000;3.000000;1.000000;Free|Harmonic|Inharmonic|Bell
 osc6_fixed_hz;float;1.000000;20000.000000;440.000000;
 osc6_key_level;float;-1.000000;1.000000;0.000000;
 osc6_fb_type;choice;0.000000;3.000000;0.000000;Plain|Smooth|Cross Pair|DX7
-osc6_warp2;choice;0.000000;18.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise
+osc6_warp2;choice;0.000000;26.000000;0.000000;Off|Sync|Bend +|Bend -|PWM|Mirror|Asym|Quantize|PD Saw|PD Square|PD Pulse|PD Res I|PD Res II|PD Res III|Formant|Squeeze|FM|Ring|FM Noise|Weave|Dice|Bounce|Rumor|Pinball|Turf|Boil|Split
 osc6_warp2_amt;float;0.000000;1.000000;0.000000;
 osc6_pd_env;choice;0.000000;17.000000;0.000000;Off|ENV 1|ENV 2|ENV 3|ENV 4|ENV 5|ENV 6|ENV 7|ENV 8|ENV 9|ENV 10|ENV 11|ENV 12|ENV 13|ENV 14|ENV 15|ENV 16|MSEG
 osc6_pd_env_amt;float;-1.000000;1.000000;1.000000;

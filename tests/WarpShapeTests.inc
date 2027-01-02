@@ -330,6 +330,27 @@ inline void run()
     }
     check (nextCycle > 0.1f && cycleAfter < 0.02f, "Split starts with loud and soft cycles in turn (" + juce::String (nextCycle, 3) + " to the next, " + juce::String (cycleAfter, 3) + " to the one after)");
 
+    // Picked in the middle of a note (the cycle count is far on), Split still gets going.
+    {
+        auto flat = [] (double, float) noexcept { return 1.0f; };
+        WarpShape::Stage stages[2];
+        stages[0].set (Warp::Split, 0.5f);
+        WarpShape::Lane lane;
+        WarpShape::LaneCells cells;
+        WarpShape::Chain<decltype (flat)> chain { stages, lane.memory, cells.stage, flat, 0.25f, 0 };
+        auto lowest = 2.0f, highest = 0.0f;
+        for (std::int64_t i = 400; i < 560; ++i)
+        {
+            const auto size = chain.at ((double) (i & 3) * 0.25, i >> 2, 0.0f);
+            if (i >= 480)
+            {
+                lowest = juce::jmin (lowest, size);
+                highest = juce::jmax (highest, size);
+            }
+        }
+        check (highest - lowest > 0.3f, "Split gets going when it is picked mid-note (" + juce::String (lowest, 2) + " to " + juce::String (highest, 2) + ")");
+    }
+
     // High notes, where a cycle has fewer samples than cells, stay in range from either stage.
     for (int mode = Warp::Weave; mode <= Warp::Split; ++mode)
         for (const auto frequency : { 2000.0, 9000.0 })

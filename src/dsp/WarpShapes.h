@@ -458,9 +458,10 @@ private:
         {
             c = {};
             c.mode = Warp::Split;
-            c.written = cycle;
+            c.written = cycle + 1;
             for (auto& size : c.value)
                 size = rest;
+            c.value[(cycle + 1) & 3] += 0.02f; // (at rest exactly it would stay there)
         }
 
         // (Worked out one cycle ahead, for the crossing at the join.)
@@ -469,7 +470,7 @@ private:
             const auto now = cycle + 1 - behind;
             auto& size = c.value[(now + 1) & 3];
             size = c.value[now & 3];
-            size = juce::jlimit (0.02f, 0.9999f, r * size * (1.0f - size) + (now == 0 ? 0.02f : 0.0f));
+            size = juce::jlimit (0.02f, 0.9999f, r * size * (1.0f - size));
             c.written = now + 1;
         }
 

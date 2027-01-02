@@ -506,6 +506,7 @@ inline juce::String scanSpeed (const juce::String&, float value)
 // Every parameter's value text. A parameter no row covers is a plain number.
 inline const ValueRow valueRows[] {
     { ends ("_mp_stretch"), Unit::signedPercent },
+    { ends ("_nomad_climb"), Unit::signedPercent },
     { ends ("_mp_tilt"), Unit::signedPercent },
     { ends ("_mp_odd_even"), Unit::signedPercent },
     { ends ("_mp_attack"), Unit::percent },
@@ -653,7 +654,7 @@ inline const ValueRow valueRows[] {
       Unit::percent },
     { is ("stretch|pedal_res|sym_amount|sym_decay"), Unit::percent },
     { starts ("sb_|mech_"), Unit::percent },
-    { ends ("_recall_grip|_recall_drift|_recall_memory|_warp_amt|_spectral_amt|_grain_density|_grain_spray|_grain_pitch|_grain_spread|_grain_pos|_uni_blend|_uni_frame|_uni_warp|_phase|_morph"),
+    { ends ("_recall_grip|_recall_drift|_recall_memory|_nomad_wander|_nomad_grip|_nomad_carry|_nomad_trade|_nomad_slide|_nomad_memory|_nomad_scatter|_nomad_width|_warp_amt|_spectral_amt|_grain_density|_grain_spray|_grain_pitch|_grain_spread|_grain_pos|_uni_blend|_uni_frame|_uni_warp|_phase|_morph"),
       Unit::percent },
 };
 
@@ -994,7 +995,23 @@ inline const HelpRow helpRows[] {
       "phases disagree the middle can sound thinner. Spectral glides each harmonic's level and phase from one frame "
       "to the next, so a sweep morphs smoothly at full strength. Stepped jumps from frame to frame with no blend, "
       "for a choppy, stepped sweep. Recall makes the frames memories: the wave falls back into the one it most "
-      "resembles, and FRAME only hints (GRIP, DRIFT and MEMORY set how)." },
+      "resembles, and FRAME only hints (GRIP, DRIFT and MEMORY set how). Nomad sets the harmonics loose: they step from "
+      "place to place, and in a chord from note to note (WANDER, GRIP and TRADE set how)." },
+    { ends ("_nomad_wander"), "Nomad: how hard the harmonics push to leave their places. At 0 the table plays as it is; higher up "
+      "they step to the next place and on, and the sound keeps rearranging itself." },
+    { ends ("_nomad_grip"), "Nomad: the friction that holds a harmonic where it is. More grip means fewer steps and longer rests "
+      "between them. They always land in tune." },
+    { ends ("_nomad_climb"), "Nomad: which way the harmonics travel. Above 0 they climb towards the bright end, below 0 they sink; "
+      "an LFO here makes overtone melodies." },
+    { ends ("_nomad_trade"), "Nomad: how easily a harmonic changes note. Notes that share harmonics (octaves and fifths most, a tritone "
+      "never) swap them while held, and a new chord's harmonics glide in from the last one's." },
+    { ends ("_nomad_memory"), "Nomad: how well the frames are remembered. It calls strays back to the places left empty, and lets the "
+      "wandering itself tip the wave over into another frame. At 0 FRAME alone decides." },
+    { ends ("_nomad_carry"), "Nomad: whether a harmonic keeps its own loudness when it moves. At 0 it takes on the loudness of its new "
+      "place; at 1 a loud one stays loud wherever it goes." },
+    { ends ("_nomad_slide"), "Nomad: how much of a step is heard. At 0 a harmonic ducks out and comes back in its new place; at 1 you hear it glide there." },
+    { ends ("_nomad_scatter"), "Nomad: throws the harmonics out of place when a note starts. They ring out of tune for a moment and find their way home." },
+    { ends ("_nomad_width"), "Nomad: spreads the harmonics between left and right, each in its own spot. The fundamental stays in the middle." },
     { ends ("_recall_grip"), "Recall: how hard the remembered frame pulls the wave into shape. At 0 it lets go and the "
       "harmonics float free; high up they snap back at once. Turn it down and up again to dissolve a sound and have it return." },
     { ends ("_recall_drift"), "Recall: how far each harmonic wanders off on its own. Against a strong GRIP it only shimmers; "

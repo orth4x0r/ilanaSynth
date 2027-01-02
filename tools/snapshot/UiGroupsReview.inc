@@ -265,6 +265,76 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
             setParam ("osc1_frame_blend", 0.0f);
             settle (150);
             expect (knobsShown() == 0, "the knobs go when Recall does");
+
+            // Nomad: the same, its five main knobs in the column, and the held notes' harmonics over the picture.
+            const auto linkNamed = [&] (const juce::String& text) -> QuietLink*
+            {
+                std::vector<QuietLink*> all;
+                findAll<QuietLink> (*editor, all);
+                for (auto* link : all)
+                    if (link->getText() == text && visibleInTree (link))
+                        return link;
+                return nullptr;
+            };
+            const auto nomadKnobsShown = [&]
+            {
+                std::vector<KnobControl*> knobs;
+                findAll<KnobControl> (*editor, knobs);
+                auto shown = 0;
+                for (auto* knob : knobs)
+                    shown += knob->getParameterId().startsWith ("osc1_nomad_") && visibleInTree (knob) && ! knob->getBounds().isEmpty() ? 1 : 0;
+                return shown;
+            };
+            auto* nomad = linkNamed ("Nomad");
+            expect (nomad != nullptr, "a wavetable column offers Nomad");
+            if (nomad != nullptr)
+                nomad->onClick();
+            settle (250);
+            expect (readParam ("osc1_frame_blend") == (float) FrameBlend::nomad && nomadKnobsShown() == 5 && linkNamed ("4 more") != nullptr,
+                    "the Nomad link turns it on and shows its five main knobs (" + juce::String (nomadKnobsShown()) + ")");
+            const auto quiet = picture (*wave, "nomad-silent.png");
+            for (int block = 0; block < 60; ++block)
+            {
+                juce::MidiBuffer midi;
+                if (block == 0)
+                    for (const auto key : { 48, 55, 60 })
+                        midi.addEvent (juce::MidiMessage::noteOn (1, key, 0.8f), 0);
+                buffer.clear();
+                processor.processBlock (buffer, midi);
+                if (block % 20 == 0)
+                    settle (40);
+            }
+            expect (differs (quiet, picture (*wave, "nomad-playing.png")) > 100, "the picture shows the wandering harmonics");
+            if (shotsDir.isNotEmpty())
+                save (*editor, juce::File (shotsDir).getChildFile ("nomad-page.png"));
+            // All nine on the card with everything.
+            showAllControls (*editor, 0);
+            settle (250);
+            expect (nomadKnobsShown() == 9, "the full card has all nine of Nomad's knobs (" + juce::String (nomadKnobsShown()) + ")");
+            if (shotsDir.isNotEmpty())
+                save (*editor, juce::File (shotsDir).getChildFile ("nomad-card.png"));
+            showAllControls (*editor, 0, false);
+            settle (250);
+            // With every warp on as well, the column still holds together.
+            for (const auto& [id, value] : { std::pair<const char*, float> { "osc1_warp", 1.0f }, { "osc1_spectral", 1.0f }, { "osc1_warp2", 2.0f }, { "osc1_chord", 1.0f } })
+                setParam (id, value);
+            settle (250);
+            if (shotsDir.isNotEmpty())
+                save (*editor, juce::File (shotsDir).getChildFile ("nomad-warps.png"));
+            for (const auto* id : { "osc1_warp", "osc1_spectral", "osc1_warp2", "osc1_chord" })
+                setParam (id, 0.0f);
+            settle (150);
+            for (int block = 0; block < 400; ++block)
+            {
+                juce::MidiBuffer midi;
+                if (block == 0)
+                    midi.addEvent (juce::MidiMessage::allSoundOff (1), 0);
+                buffer.clear();
+                processor.processBlock (buffer, midi);
+            }
+            setParam ("osc1_frame_blend", 0.0f);
+            settle (150);
+            expect (nomadKnobsShown() == 0, "the knobs go when Nomad does");
         }
 
         setParam ("osc1_frame", 0.0f);

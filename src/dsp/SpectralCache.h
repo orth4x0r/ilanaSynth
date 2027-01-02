@@ -82,7 +82,7 @@ public:
     // table behind the choice right now (a replaced patch table rebuilds).
     // blend (a FrameBlend) asks for the copy that blend plays, of the warped
     // table when a warp is on: Spectral has spectrally blended in-between
-    // frames (Wavetable::makeSpectralBlend), Recall the frames as memories
+    // frames (Wavetable::makeSpectralBlend), Recall and Nomad the frames as memories
     // (Recall::makeTable). Until it is built the oscillator crossfades.
     // blockSeconds is how long the block is: an amount that has not moved
     // for settleSeconds goes back to the 64 steps.
@@ -245,7 +245,7 @@ public:
 
 private:
     // The blends that play a copy of the table rather than the table itself.
-    static bool needsCopy (int blend) noexcept { return blend == FrameBlend::spectral || blend == FrameBlend::recall; }
+    static bool needsCopy (int blend) noexcept { return blend == FrameBlend::spectral || blend == FrameBlend::recall || blend == FrameBlend::nomad; }
 
     static constexpr int voiceSteps = 32;
     static constexpr int voicePoolSize = 16;
@@ -386,14 +386,14 @@ private:
             if (auto blended = Wavetable::makeSpectralBlend (heard))
                 played = std::move (blended);
         }
-        else if (blend == FrameBlend::recall)
+        else if (blend == FrameBlend::recall || blend == FrameBlend::nomad)
         {
             if (auto remembered = Recall::makeTable (heard))
                 played = std::move (remembered);
         }
 
         // Nothing to build: a one-frame table with no warp plays as it is
-        // (so does a silent one on Recall).
+        // (so does a silent one on Recall or Nomad).
         if (played == nullptr)
             played = std::shared_ptr<Wavetable> (source, const_cast<Wavetable*> (source.get()));
 

@@ -37,6 +37,7 @@ namespace Recall
 {
 inline constexpr int maxMemories = 12;
 inline constexpr int maxHarmonics = 512;
+inline constexpr int memoryLevels = 64; // the lower harmonics Nomad's travel between
 inline constexpr int rowSize = Wavetable::frameSize + 3; // as Wavetable's rows: one guard sample before, two after
 
 // The real FFT every wave is drawn with. Made the first time it is asked for
@@ -94,6 +95,20 @@ struct Memories
     std::array<float, maxMemories> position {}; // 0..1, where FRAME finds it
     alignas (16) float re[maxMemories][maxHarmonics] {};
     alignas (16) float im[maxMemories][maxHarmonics] {};
+
+    // The lower harmonics' levels alone, for FRAME BLEND Nomad.
+    alignas (16) float level[maxMemories][memoryLevels] {};
+
+    std::uint32_t id = 0; // another number for every table's (an address can come round again)
+
+    void measureLevels()
+    {
+        static std::atomic<std::uint32_t> ids { 0 };
+        id = ++ids;
+        for (int m = 0; m < count; ++m)
+            for (int h = 0; h < memoryLevels; ++h)
+                level[m][h] = std::sqrt (re[m][h] * re[m][h] + im[m][h] * im[m][h]);
+    }
 
     // FRAME 0..1 on the memories' own scale (0..count - 1).
     float stepFor (float frame) const noexcept
@@ -219,6 +234,7 @@ inline std::unique_ptr<Wavetable> makeTable (const Wavetable& source)
         frames.emplace_back (data, data + size);
     }
 
+    memories->measureLevels();
     auto table = std::make_unique<Wavetable>();
     table->buildFromFrames (frames, false);
     table->setName (source.getName());

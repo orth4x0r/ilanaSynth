@@ -198,7 +198,10 @@ IlanaSynthAudioProcessor::IlanaSynthAudioProcessor()
                                        prefix + "_detune", prefix + "_spread", prefix + "_spectral",
                                        prefix + "_spectral_amt", prefix + "_chord", prefix + "_out",
                                        prefix + "_frame_blend", prefix + "_recall_grip",
-                                       prefix + "_recall_drift", prefix + "_recall_memory" };
+                                       prefix + "_recall_drift", prefix + "_recall_memory",
+                                       prefix + "_nomad_wander", prefix + "_nomad_grip", prefix + "_nomad_carry",
+                                       prefix + "_nomad_trade", prefix + "_nomad_slide", prefix + "_nomad_memory",
+                                       prefix + "_nomad_climb", prefix + "_nomad_scatter", prefix + "_nomad_width" };
 
             stringParamIds[(size_t) i] = { prefix + "_mode", prefix + "_excite", prefix + "_string_decay",
                                            prefix + "_string_damp", prefix + "_string_sustain",
@@ -1869,6 +1872,15 @@ void IlanaSynthAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, j
         settings.recallGrip = getParam (ids.recallGrip);
         settings.recallDrift = getParam (ids.recallDrift);
         settings.recallMemory = getParam (ids.recallMemory);
+        settings.nomadWander = getParam (ids.nomadWander);
+        settings.nomadGrip = getParam (ids.nomadGrip);
+        settings.nomadCarry = getParam (ids.nomadCarry);
+        settings.nomadTrade = getParam (ids.nomadTrade);
+        settings.nomadSlide = getParam (ids.nomadSlide);
+        settings.nomadMemory = getParam (ids.nomadMemory);
+        settings.nomadClimb = getParam (ids.nomadClimb);
+        settings.nomadScatter = getParam (ids.nomadScatter);
+        settings.nomadWidth = getParam (ids.nomadWidth);
         settings.spectralMode = (int) getParam (ids.spectral);
         settings.spectralTable = choice;
         settings.spectralAmount = getParam (ids.spectralAmount);
@@ -2553,11 +2565,13 @@ void IlanaSynthAudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, j
         {
             auto& display = recallDisplays[(size_t) osc];
             const auto* wave = newestVoice != nullptr ? newestVoice->getRecallWave (osc) : nullptr;
-            display.playing.store (wave != nullptr, std::memory_order_relaxed);
-            if (wave == nullptr)
+            const auto* nomad = newestVoice != nullptr ? newestVoice->getNomadWave (osc) : nullptr;
+            display.playing.store (wave != nullptr || nomad != nullptr, std::memory_order_relaxed);
+            nomadDisplays[(size_t) osc].show (synth.getNomadSwarm (osc));
+            if (wave == nullptr && nomad == nullptr)
                 continue;
-            display.position.store (wave->getPosition(), std::memory_order_relaxed);
-            const auto* row = wave->newestRow() + 1;
+            display.position.store (nomad != nullptr ? newestVoice->getNomadInput (osc).frame : wave->getPosition(), std::memory_order_relaxed);
+            const auto* row = (nomad != nullptr ? nomad->newestRow() : wave->newestRow()) + 1;
             for (int i = 0; i < RecallDisplay::points; ++i)
                 display.wave[(size_t) i].store (row[i * (Wavetable::frameSize / RecallDisplay::points)], std::memory_order_relaxed);
         }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Nomad.h"
 #include "Recall.h"
 #include "WarpShapes.h"
 #include "WavetableOscillator.h"
@@ -61,6 +62,11 @@ public:
         recallTable = nullptr;
         if (recall == nullptr)
             recall = Recall::Wave::create();
+        nomadOn = false;
+        nomadFrame = nullptr;
+        nomadSerial = 0;
+        if (nomad == nullptr)
+            nomad = Nomad::Wave::create();
         refreshAllLanes();
     }
 
@@ -73,6 +79,21 @@ public:
 
     // The wave being recalled, for the display; nullptr when not recalling.
     const Recall::Wave* getRecallWave() const noexcept { return recallTable != nullptr ? recall.get() : nullptr; }
+
+    // FRAME BLEND Nomad: this note's share of the oscillator's harmonics
+    // (Nomad::Swarm) for the samples up to the next one; nullptr: not on
+    // playing. Read until the next call.
+    void setNomad (bool onNomad, const Nomad::Frame* frame) noexcept
+    {
+        nomadOn = onNomad;
+        nomadFrame = onNomad ? frame : nullptr;
+        if (onNomad)
+            recallTable = nullptr;
+        if (nomadFrame == nullptr)
+            nomadSerial = 0;
+    }
+    // The wave it plays, for the display; nullptr when not on Nomad.
+    const Nomad::Wave* getNomadWave() const noexcept { return nomadFrame != nullptr && nomadSerial != 0 ? nomad.get() : nullptr; }
 
     // Called every block: tables are swapped by pointer, never rebuilt in
     // place, but the cached level rows are refreshed here anyway.
@@ -127,6 +148,7 @@ public:
         warpRamp.fresh = warpRamp2.fresh = true;
         fadeTable = pendingTable = nullptr;
         recallTable = nullptr; // a new note starts from the memory FRAME points at
+        nomadSerial = 0;
         // (The last note's own copy may be gone too.)
         if (tableFromCache)
             table = nullptr;
@@ -390,7 +412,10 @@ public:
         if (warpRamp.left > 0 || warpRamp2.left > 0)
             stepWarps();
 
-        if (table != nullptr && table->getMemories() != nullptr && recall != nullptr && sampleRate > 0.0 && numGroups > 0)
+        if (nomadFrame != nullptr && table != nullptr && table->getMemories() != nullptr && sampleRate > 0.0 && numGroups > 0)
+            return renderNomad (phaseModulation, frames, rate, oversample);
+
+        if (! nomadOn && table != nullptr && table->getMemories() != nullptr && recall != nullptr && sampleRate > 0.0 && numGroups > 0)
             return renderRecall (phaseModulation, frames, rate, oversample);
 
         if (fadeTable == nullptr)
@@ -477,6 +502,84 @@ private:
         live.position = frames.position;
         return renderTable (phaseModulation, live, rate, oversample);
     }
+
+    // FRAME BLEND Nomad: what is at rest is one cycle a lane reads (left and
+    // right apart when WIDTH is up), fading from the last frame's to this
+    // one's as Recall's does; what travels is added as sines that follow the
+    // same phase, warps and phase modulation included.
+    Sums renderNomad (double phaseModulation, const WavetableOscillator::FrameRead& frames, double rate, bool oversample)
+    {
+        if (nomadSerial != nomadFrame->serial)
+        {
+            auto level = 0;
+            auto needsMiddle = false;
+            for (int lane = 0; lane < numLanesInUse; ++lane)
+            {
+                level = juce::jmax (level, rowLevel[lane]);
+                needsMiddle = needsMiddle || std::abs (laneSide[lane]) < 0.001f;
+            }
+            nomad->take (*nomadFrame, *table->getMemories(), Wavetable::numHarmonics >> level, needsMiddle, nomadSerial == 0);
+            nomadSerial = nomadFrame->serial;
+            nomadPosition = 0;
+        }
+
+        const auto sideOf = [this] (int lane) noexcept
+        {
+            const auto side = lane < numLanesInUse ? laneSide[lane] : 1.0f;
+            return std::abs (side) < 0.001f ? Nomad::Wave::middle : side > 0.0f ? Nomad::Wave::left : Nomad::Wave::right;
+        };
+        for (int lane = 0; lane < numGroups * laneWidth; ++lane)
+            rows[lane] = nomad->rowsFor (sideOf (lane));
+
+        // (Where each lane reads, before it moves on.)
+        const auto travelling = nomad->getNumTravellers() > 0;
+        float at[maxLanes], gain[maxLanes];
+        if (travelling)
+        {
+            const auto modulation = toFixed (phaseModulation - fastFloor (phaseModulation));
+            const auto warping = ! shaped && ((warpMode != Warp::Off && (warpAmount > 0.0f || warpSpread > 0.0f || stereoWarp != 0.0f))
+                                              || (warpMode2 != Warp::Off && warpAmount2 > 0.0f));
+            for (int lane = 0; lane < numLanesInUse; ++lane)
+            {
+                gain[lane] = 1.0f;
+                if (warping)
+                {
+                    std::int32_t index;
+                    float fraction;
+                    const auto amount = numLanesInUse > 1 ? juce::jlimit (0.0f, 1.0f, warpAmount + 0.5f * warpSpread * lanePosition[lane] + stereoWarp * laneSide[lane])
+                                                          : warpAmount;
+                    warpedRead (phase[lane] + modulation, amount, index, fraction, gain[lane]);
+                    at[lane] = ((float) index + fraction) * (1.0f / (float) Wavetable::frameSize);
+                }
+                else
+                    at[lane] = (float) ((double) (phase[lane] + modulation) * phaseToDouble);
+            }
+        }
+
+        WavetableOscillator::FrameRead live;
+        live.frame1 = 1;
+        live.frac = juce::jmin (1.0f, (float) ++nomadPosition / (float) juce::jmax (1, nomadFrame->length));
+        live.position = frames.position;
+        auto out = renderTable (phaseModulation, live, rate, oversample);
+
+        if (travelling && nomadPosition <= nomadFrame->length)
+        {
+            for (int lane = 0; lane < numLanesInUse; ++lane)
+            {
+                const auto [l, r] = nomad->travel (lane, at[lane], (float) (incrementCycles[lane] * rate));
+                const auto side = sideOf (lane);
+                const auto value = gain[lane] * (side == Nomad::Wave::left ? l : side == Nomad::Wave::right ? r : 0.5f * (l + r));
+                out.mono += value * weightMono[lane];
+                out.left += value * weightLeft[lane];
+                out.right += value * weightRight[lane];
+            }
+            nomad->step();
+        }
+        return out;
+    }
+
+    // Recall and Nomad play one live wave: there are no frames beside it.
+    bool playsLiveWave() const noexcept { return recallTable != nullptr || nomadFrame != nullptr; }
 
     Sums renderTable (double phaseModulation, const WavetableOscillator::FrameRead& frames, double rate, bool oversample)
     {
@@ -735,7 +838,7 @@ private:
             {
                 auto laneFrames = frames;
 
-                if (recallTable == nullptr && (frameSpread > 0.0f || stereoFrame != 0.0f))
+                if (! playsLiveWave() && (frameSpread > 0.0f || stereoFrame != 0.0f))
                     laneFrames = WavetableOscillator::frameReadFor (table, juce::jlimit (0.0f, 1.0f, frames.position + 0.5f * frameSpread * lanePosition[lane]
                                                                                                          + stereoFrame * laneSide[lane]),
                                                                     frames.stepped);
@@ -811,7 +914,7 @@ private:
         const auto stepScale = rate / (double) substeps;
         const auto spreading = numLanesInUse > 1 && (warpSpread > 0.0f || stereoWarp != 0.0f);
         // (Recall has one live wave and no frames beside it: nothing to spread over or travel through.)
-        const auto oneWave = recallTable != nullptr;
+        const auto oneWave = playsLiveWave();
         const auto frameSpreading = ! oneWave && numLanesInUse > 1 && (frameSpread > 0.0f || stereoFrame != 0.0f);
         wrapped = false;
         shapeStages[0].set (warpMode, warpAmount);
@@ -1169,4 +1272,12 @@ private:
     const Wavetable* recallTable = nullptr;
     const float* recallRows[2] {};
     int recallPosition = 0, recallLength = 128;
+
+    // FRAME BLEND Nomad: the frame being played (the swarm's), and the one
+    // the wave was last drawn from.
+    std::unique_ptr<Nomad::Wave> nomad;
+    bool nomadOn = false;
+    const Nomad::Frame* nomadFrame = nullptr;
+    std::uint32_t nomadSerial = 0;
+    int nomadPosition = 0;
 };

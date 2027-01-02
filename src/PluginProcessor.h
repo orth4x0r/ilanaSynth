@@ -12,6 +12,7 @@
 #include "ParameterEchoGuard.h"
 #include "SectionColours.h"
 #include "RetireQueue.h"
+#include "processor/NomadDisplay.h"
 #include "processor/BounceRequest.h"
 #include "processor/ModalParts.h"
 #include "processor/ParamRefs.h"
@@ -254,6 +255,13 @@ public:
         std::atomic<float> position { 0.0f };
         std::array<std::atomic<float>, points> wave {};
     };
+    // FRAME BLEND Nomad's harmonics (processor/NomadDisplay.h).
+    const NomadDisplay& getNomadDisplay (int oscIndex) const
+    {
+        return nomadDisplays[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)];
+    }
+    // (Tests: with the audio stopped.)
+    const Nomad::Swarm& getNomadSwarmForTest (int oscIndex) const { return synth.getNomadSwarm (oscIndex); }
     const RecallDisplay& getRecallDisplay (int oscIndex) const
     {
         return recallDisplays[(size_t) juce::jlimit (0, OscillatorIds::count - 1, oscIndex)];
@@ -1681,6 +1689,7 @@ private:
     std::atomic<float> displayFrequency { 0.0f };
     std::array<std::atomic<float>, OscillatorIds::count> displaySamplePositions {};
     std::array<RecallDisplay, OscillatorIds::count> recallDisplays;
+    std::array<NomadDisplay, OscillatorIds::count> nomadDisplays;
     std::array<std::atomic<float>, OscillatorIds::count> oscDisplayPhases {};
 
     std::vector<float> scopeLeft, scopeRight;

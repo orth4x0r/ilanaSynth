@@ -313,6 +313,11 @@ public:
             plot.removeFromBottom (8.0f); // (the frame's number)
         }
 
+        // (Nomad playing: its harmonics over the picture, which steps back.)
+        const auto nomads = nomadLive();
+        if (nomads)
+            g.beginTransparencyLayer (0.3f);
+
         if (shownViewMode() == 1)
         {
             drawWaterfall (g, table, frame, plot);
@@ -349,6 +354,12 @@ public:
             // from. (Unison shows on the UNISON knob, not as marks here.)
             if (! isStaticTable (processorRef.getWavetable (tableIndex)))
                 drawFramePosition (g, frameCount, frame, plot);
+        }
+
+        if (nomads)
+        {
+            g.endTransparencyLayer();
+            drawNomads (g, plot);
         }
 
         if (slim)
@@ -2711,11 +2722,47 @@ private:
         return oldest->row.data();
     }
 
-    // FRAME BLEND Recall with a note playing: the picture is the note's own wave.
+    // FRAME BLEND Recall or Nomad with a note playing: the picture is the note's own wave.
     bool recallLive() const
     {
-        return ! subTableMapping && readChoice (oscPrefix() + "_frame_blend") == FrameBlend::recall
+        const auto blend = readChoice (oscPrefix() + "_frame_blend");
+        return ! subTableMapping && (blend == FrameBlend::recall || blend == FrameBlend::nomad)
                && processorRef.getRecallDisplay (oscIndex).playing.load (std::memory_order_relaxed);
+    }
+
+    bool nomadLive() const
+    {
+        return recallLive() && processorRef.getNomadDisplay (oscIndex).count.load (std::memory_order_relaxed) > 0;
+    }
+
+    // FRAME BLEND Nomad: every harmonic of the notes held, low to high across the picture, louder higher up. One at
+    // rest is a small dot on its stem; one on the move is bright, and every note's have their own shade, so those
+    // that changed note show.
+    void drawNomads (juce::Graphics& g, juce::Rectangle<float> plot) const
+    {
+        const auto& display = processorRef.getNomadDisplay (oscIndex);
+        const auto count = juce::jlimit (0, NomadDisplay::maxDots, display.count.load (std::memory_order_acquire));
+        const auto area = plot.reduced ((float) IlanaTheme::Space::s4);
+        constexpr float firstOctave = 1.5f, octaves = 8.5f; // 45 Hz to 16 kHz
+        const float shades[] { 0.0f, 0.07f, -0.06f, 0.14f, -0.12f, 0.2f };
+
+        for (const auto moving : { false, true })
+            for (int i = 0; i < count; ++i)
+            {
+                const auto dot = display.get (i);
+                if (dot.moving != moving)
+                    continue;
+                const auto x = area.getX() + area.getWidth() * (dot.octave - firstOctave) / octaves;
+                if (x < area.getX() || x > area.getRight())
+                    continue;
+                const auto y = area.getBottom() - area.getHeight() * dot.level;
+                const auto colour = traceColour.withRotatedHue (shades[dot.origin % 6]).brighter (moving ? 0.45f : 0.0f);
+                g.setColour (colour.withAlpha (moving ? 0.35f : 0.28f));
+                g.fillRect (juce::Rectangle<float> (x - 0.5f, y, 1.0f, area.getBottom() - y));
+                const auto size = moving ? 5.5f : 3.5f;
+                g.setColour (colour.withAlpha (moving ? 1.0f : 0.8f));
+                g.fillEllipse (juce::Rectangle<float> (size, size).withCentre ({ x, y }));
+            }
     }
 
     // The place on the table that sounds: FRAME, or on Recall the frame the wave has fallen into.
@@ -2754,8 +2801,8 @@ private:
         const auto blend = subTableMapping ? FrameBlend::stepped
                                            : juce::jlimit (0, FrameBlend::count - 1, readChoice (oscPrefix() + "_frame_blend"));
 
-        // (Recall with no note: the frame FRAME points at, where the next one starts.)
-        if (blend == FrameBlend::stepped || blend == FrameBlend::recall || numFrames < 2)
+        // (Recall or Nomad with no note: the frame FRAME points at, where the next one starts.)
+        if (blend == FrameBlend::stepped || blend == FrameBlend::recall || blend == FrameBlend::nomad || numFrames < 2)
             return frameRow (table, juce::jmin ((int) (scaled + 0.5f), numFrames - 1));
 
         const auto frame0 = juce::jmin ((int) scaled, numFrames - 1);

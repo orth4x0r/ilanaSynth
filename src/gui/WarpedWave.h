@@ -145,8 +145,8 @@ std::vector<float> warpedTrace (const WarpStages& stages, const float* data, flo
         const auto along = (float) (at - (double) index);
         const auto value = [index, along] (const float* row) { return row[index + 1] + (row[index + 2] - row[index + 1]) * along; };
 
-        // (Recall plays one live wave: there are no frames to travel through.)
-        if (position == framePosition || frameBlend == FrameBlend::recall)
+        // (Recall and Nomad play one live wave: there are no frames to travel through.)
+        if (position == framePosition || frameBlend == FrameBlend::recall || frameBlend == FrameBlend::nomad)
             return value (data);
 
         if (rows.empty())

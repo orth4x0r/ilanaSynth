@@ -1,4 +1,5 @@
 #pragma once
+#include "dsp/Wavetable.h"
 #include "dsp/OscillatorIds.h"
 
 // The v1.0 factory library. Each preset is written as a short recipe with
@@ -611,6 +612,7 @@ namespace Library
 #include "PresetPackModal.h"
 #include "PresetPack11.h"
 #include "PresetPackFit.h"
+#include "PresetPackNomad.h"
 
 // The owner's blind A/B marked these presets bad in both their old and new
 // form (2026-09-30): rebuilt from scratch (content/analysis/rebuild-8.md).
@@ -2926,6 +2928,9 @@ inline std::vector<FactoryPreset> buildLaterPacks()
 
     // The fitted pair: the steel-string guitar and the upright piano (PresetPackFit.h).
     addFitPresets (add);
+
+    // FRAME BLEND Nomad's four (PresetPackNomad.h).
+    addNomadPresets (add);
 
     return list;
 }

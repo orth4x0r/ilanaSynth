@@ -12,6 +12,8 @@ namespace
 {
     // Every column's measures, in design pixels from its top (the picture's own numbers).
     constexpr int pictureY = 32, pictureH = 118, stripH = 24, zoneY = 160, zoneH = 82, rowH = 24, zoneRows = 3, linkRowY = 214;
+    // (Recall's knobs over the lines of links: their height, a line's, the gap to the dials below, and the most the picture gives up for them.)
+    constexpr int recallKnobsH = 52, recallRowH = 20, recallFoot = 8, recallPictureGive = 46;
     constexpr int knobRow1 = 260, knobRow2 = 324, smallKnobY = 177;
     constexpr float firstCentre = 36.0f, centreStep = 67.3f, smallFirst = 32.0f, smallStep = 52.6f;
     constexpr int bigDial = 39, smallDial = 33, bigCell = 66, smallCell = 52, noteW = 110;
@@ -63,7 +65,8 @@ void OscPage::applyColumnStyle (int index)
     for (auto* knob : { &osc.ratio, &osc.fixedHz, &osc.feedback })
         styleKnob (*knob, false);
     for (auto* knob : { &osc.sampleStart, &osc.sampleEnd, &osc.sampleFadeIn, &osc.sampleFadeOut, &osc.sampleRoot,
-                        &osc.grainPosition, &osc.grainScan, &osc.grainSize, &osc.grainDensity, &osc.grainSpray })
+                        &osc.grainPosition, &osc.grainScan, &osc.grainSize, &osc.grainDensity, &osc.grainSpray,
+                        &osc.recallGrip, &osc.recallDrift, &osc.recallMemory })
         styleKnob (*knob, true);
     for (const auto& [suffix, component] : physicalLookup[(size_t) index])
         if (auto* knob = dynamic_cast<KnobControl*> (component))
@@ -86,6 +89,7 @@ void OscPage::applyColumnStyle (int index)
     styleMenu (osc.chord, "CHORD", menuText, true);
     styleMenu (osc.tune, "TUNING", menuText, true);
     styleMenu (osc.feedbackType, "TYPE", menuText, true);
+    styleMenu (osc.frameBlend, {}, menuText, true);
     styleMenu (osc.excite, {}, titleMenuText, true);
     styleMenu (osc.table, {}, titleMenuText, true);
 
@@ -115,6 +119,22 @@ void OscPage::applyColumnStyle (int index)
         picture->getProperties().set ("well", "flat");
 }
 
+bool OscPage::recallOn (int index) const
+{
+    return readChoice (juce::String (OscillatorIds::prefixes[(size_t) index]) + "_frame_blend") == FrameBlend::recall;
+}
+
+// How many lines stand under Recall's knobs: one for each warp in use, one for SCALE or CHORD, and the links of what is off.
+int OscPage::recallLineCount (int index) const
+{
+    const juce::String prefix (OscillatorIds::prefixes[(size_t) index]);
+    auto warps = 0;
+    for (const auto* suffix : { "_warp", "_spectral", "_warp2" })
+        warps += readChoice (prefix + suffix) != 0 ? 1 : 0;
+    const auto notes = readChoice (prefix + "_scale") != 0 || readChoice (prefix + "_chord") != 0;
+    return warps + (notes ? 1 : 0) + (warps < 3 ? 1 : 0) + (! notes && warps == 0 ? 1 : 0) + (warps == 3 && ! notes ? 1 : 0);
+}
+
 // The columns, and what adds one: the free places while there are fewer than three, a "+" in the last header after.
 void OscPage::layoutColumns()
 {
@@ -125,7 +145,7 @@ void OscPage::layoutColumns()
     {
         const juce::String prefix (OscillatorIds::prefixes[(size_t) osc]);
         const auto off = [&] (const char* suffix) { return readChoice (prefix + suffix) == 0; };
-        return kindOf (osc) == Kind::wavetable && off ("_warp") && off ("_spectral") && off ("_warp2") && off ("_scale") && off ("_chord");
+        return kindOf (osc) == Kind::wavetable && off ("_warp") && off ("_spectral") && off ("_warp2") && off ("_scale") && off ("_chord") && ! recallOn (osc);
     }) ? rowH : 0;
     for (size_t i = 0; i < shown.size(); ++i)
     {
@@ -209,7 +229,11 @@ void OscPage::layoutColumn (CardGeometry& card)
     // (An operator on its Operator Env has no unison: its picture takes that row's height and the rest stands lower.)
     const auto opEnv = card.kind == Kind::fm && OscRole::usesOperatorEg (processorRef, index);
     const auto lower = opEnv && ! unisonShown (index) ? knobRow2 - knobRow1 : 0;
-    const auto taller = pictureGrow; // (what no column in the row needs under its picture is the pictures')
+    // (Recall puts three knobs over the lines of links: what those need past the usual zone comes off the picture.)
+    const auto recall = card.kind == Kind::wavetable && recallOn (index);
+    const auto recallLines = recall ? recallLineCount (index) : 0;
+    const auto recallGives = recall ? juce::jlimit (0, recallPictureGive, recallKnobsH + recallLines * recallRowH + recallFoot - zoneH) : 0;
+    const auto taller = recall ? -recallGives : pictureGrow; // (what no column in the row needs under its picture is the pictures')
     card.well = { x, y + pictureY, w, pictureH + lower + taller };
     const auto strip = card.well.withHeight (stripH);
     const auto under = card.well.withTrimmedTop (stripH);
@@ -244,7 +268,7 @@ void OscPage::layoutColumn (CardGeometry& card)
         link (5, juce::String (count) + " more", "The rest of this oscillator's controls, all on one card", [this, index] { openAllControls (index); });
     };
     // Lays links along a line; returns where the next thing goes. (A menu that is off waits under its link, so its list opens there.)
-    const std::array<ComboControl*, 5> linkMenus { &osc.warp, &osc.spectral, &osc.warp2, &osc.scale, &osc.chord };
+    const std::array<ComboControl*, 7> linkMenus { &osc.warp, &osc.spectral, &osc.warp2, &osc.scale, &osc.chord, nullptr, nullptr };
     const auto linkSlot = [&] (QuietLink* item) { return (int) (item - pieces.links.data()); };
     const auto lay = [&] (const std::vector<QuietLink*>& items, int fromX, int centreY)
     {
@@ -252,7 +276,7 @@ void OscPage::layoutColumn (CardGeometry& card)
         {
             const juce::Rectangle<int> area (fromX, centreY - QuietLink::height / 2, item->preferredWidth(), QuietLink::height);
             place (*item, area);
-            if (const auto slot = linkSlot (item); slot < (int) linkMenus.size())
+            if (const auto slot = linkSlot (item); slot < (int) linkMenus.size() && linkMenus[(size_t) slot] != nullptr)
                 linkMenus[(size_t) slot]->setBounds (area);
             fromX = area.getRight() + Space::s12;
         }
@@ -318,16 +342,41 @@ void OscPage::layoutColumn (CardGeometry& card)
             {
                 menuLink (3, osc.scale, "Scale", "SCALE: keep this oscillator's notes in a scale");
                 menuLink (4, osc.chord, "Chord", "CHORD: play a chord from every key");
-                lastLinks = links;
             }
+            // (No menu: one of the ways the table reads between frames, and the one worth its own word. Picking
+            // another is its menu's, beside the knobs, or the "..." menu's.)
+            if (! recall && ! (active.size() == 3 && (scaleOn || chordOn)))
+                link (6, "Recall", "RECALL: the frames become memories the wave falls back into", [this, prefix]
+                {
+                    if (auto* parameter = processorRef.apvts.getParameter (prefix + "_frame_blend"))
+                        processorRef.performEdit ("Recall", [parameter]
+                        {
+                            parameter->beginChangeGesture();
+                            HandEdit::set (*parameter, parameter->convertTo0to1 ((float) FrameBlend::recall));
+                            parameter->endChangeGesture();
+                        });
+                });
+            lastLinks = links;
             auto oneLine = stageLinks;
             oneLine.insert (oneLine.end(), lastLinks.begin(), lastLinks.end());
             // One line where it fits; two while there is room for them, so WARP stands level with the next column's.
-            const auto used = (int) active.size() + (scaleOn || chordOn ? 1 : 0), room = zoneRows - taller / rowH;
+            const auto used = (int) active.size() + (scaleOn || chordOn ? 1 : 0), room = recall ? recallLines : zoneRows - taller / rowH;
             const auto fits = widthOf (oneLine) <= right - left && (used + 2 > room || stageLinks.empty() || lastLinks.empty());
             const auto rows = used + (oneLine.empty() ? 0 : fits || stageLinks.empty() || lastLinks.empty() ? 1 : 2);
-            const auto pitch = juce::jmin (rowH, zoneH / juce::jmax (1, rows));
+            const auto linesH = recall ? zoneH + recallGives - recallKnobsH - recallFoot : zoneH;
+            const auto pitch = juce::jmin (rowH, linesH / juce::jmax (1, rows));
             auto centreY = zone + 7;
+
+            if (recall)
+            {
+                const auto dialY = y + smallKnobY - recallGives;
+                auto column = 0;
+                for (auto* knob : { &osc.recallGrip, &osc.recallDrift, &osc.recallMemory })
+                    place (*knob, dialCell ((float) x + smallFirst + smallStep * (float) column++, dialY, true));
+                const auto menuX = x + juce::roundToInt (smallFirst + smallStep * 3.0f) - smallDial / 2;
+                place (osc.frameBlend, { menuX, dialY - 11, juce::jmin (natural (osc.frameBlend), right - menuX), 22 });
+                centreY = zone + recallKnobsH + pitch / 2;
+            }
 
             // (The bars share one left edge: past the longest menu, and never before the picture's 150.)
             auto barX = 150;

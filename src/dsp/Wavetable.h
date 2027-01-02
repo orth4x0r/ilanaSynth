@@ -10,9 +10,14 @@
 // (oscN_frame_blend). Crossfade is what every older patch does.
 namespace FrameBlend
 {
-inline constexpr int crossfade = 0, spectral = 1, stepped = 2, count = 3;
-inline constexpr const char* names[count] { "Crossfade", "Spectral", "Stepped" };
+inline constexpr int crossfade = 0, spectral = 1, stepped = 2, recall = 3, count = 4;
+inline constexpr const char* names[count] { "Crossfade", "Spectral", "Stepped", "Recall" };
 } // namespace FrameBlend
+
+namespace Recall
+{
+struct Memories; // dsp/Recall.h
+}
 
 class Wavetable
 {
@@ -89,6 +94,12 @@ public:
     const juce::String& getName() const noexcept { return name; }
     void setName (juce::String newName) { name = std::move (newName); }
 
+    // FRAME BLEND Recall: a table made by Recall::makeTable carries its
+    // frames' harmonics, and an oscillator that plays it recalls them
+    // instead of reading the frames (UnisonBank). nullptr on every other table.
+    const Recall::Memories* getMemories() const noexcept { return memories.get(); }
+    void setMemories (std::shared_ptr<const Recall::Memories> newMemories) { memories = std::move (newMemories); }
+
 private:
     void buildLevels (const std::vector<std::vector<float>>& frames, bool normalise);
 
@@ -96,6 +107,7 @@ private:
     juce::String name;
     std::vector<std::vector<std::vector<float>>> levels;
     std::vector<const float*> framePointers;
+    std::shared_ptr<const Recall::Memories> memories;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Wavetable)
 };

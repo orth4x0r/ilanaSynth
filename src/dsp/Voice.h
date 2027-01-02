@@ -183,7 +183,9 @@ struct VoiceParams
         int spectralTable = -1;
         float spectralAmount = 0.0f;
         const Wavetable* baseTable = nullptr;
-        int frameBlend = 0; // FrameBlend: Crossfade, Spectral (settings.table is then the blended copy) or Stepped
+        int frameBlend = 0; // FrameBlend: Crossfade, Spectral (settings.table is then the blended copy), Stepped
+                            // or Recall (the table is then a Recall::makeTable one)
+        float recallGrip = 0.65f, recallDrift = 0.35f, recallMemory = 0.5f; // Recall::Settings
         // Quantise this oscillator's note (plus SEMI) to a scale (Scales::getNames, 0 = off) and root (0-11).
         int scale = 0;
         int scaleRoot = 0;
@@ -550,6 +552,7 @@ inline int voiceKnobOffsetFor (int destination)
             { "_grain_spread", &O::grainSpread }, { "_grain_pos", &O::grainPosition },
             { "_grain_scan", &O::grainScan },
             { "_sample_fade_in", &O::sampleFadeIn }, { "_sample_fade_out", &O::sampleFadeOut },
+            { "_recall_grip", &O::recallGrip }, { "_recall_drift", &O::recallDrift }, { "_recall_memory", &O::recallMemory },
             { "_warp2_amt", &O::warpAmount2 }, { "_pd_env_amt", &O::pdEnvAmount }, { "_key_level", &O::keyLevel },
         };
         const char* prefixes[] { "osc1", "osc2", "sub", "osc4", "osc5", "osc6" };
@@ -697,6 +700,11 @@ public:
     float getLastWavetablePhase (int oscIndex) const
     {
         return oscBank[juce::jlimit (0, VoiceParams::numOscillators - 1, oscIndex)].getPhase (0);
+    }
+    // The wave an oscillator on FRAME BLEND Recall is recalling, or nullptr.
+    const Recall::Wave* getRecallWave (int oscIndex) const
+    {
+        return oscBank[juce::jlimit (0, VoiceParams::numOscillators - 1, oscIndex)].getRecallWave();
     }
     float getLastFilterValue() const { return lastFilterValue; }
     float getLastFilter2Value() const { return lastFilter2Value; }

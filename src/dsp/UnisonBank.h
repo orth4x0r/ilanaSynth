@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Recall.h"
 #include "WavetableOscillator.h"
 
 #include <cstdint>
@@ -56,8 +57,21 @@ public:
             tableFromCache = false;
         }
         sampleRate = newSampleRate;
+        recallTable = nullptr;
+        if (recall == nullptr)
+            recall = Recall::Wave::create();
         refreshAllLanes();
     }
+
+    // FRAME BLEND Recall's knobs, every sub-block. They only matter while the
+    // table has memories (Recall::makeTable): the wave is then drawn live
+    // from them, and everything after it (unison, warps, FM) reads that wave
+    // as it would a frame. Recall has one wave per oscillator, so FRAME
+    // spreads across the unison voices don't apply.
+    void setRecall (const Recall::Settings& settings) noexcept { recallSettings = settings; }
+
+    // The wave being recalled, for the display; nullptr when not recalling.
+    const Recall::Wave* getRecallWave() const noexcept { return recallTable != nullptr ? recall.get() : nullptr; }
 
     // Called every block: tables are swapped by pointer, never rebuilt in
     // place, but the cached level rows are refreshed here anyway.
@@ -74,7 +88,13 @@ public:
         {
             pendingTable = nullptr;
         }
-        else if (fromCache && tableFromCache && ! hardSwitch && table != nullptr && newTable != nullptr
+        else if (recallTable != nullptr && newTable != nullptr && newTable->getMemories() != nullptr)
+        {
+            // New memories for the wave that is playing: it finds its way to them.
+            table = recallTable = newTable;
+            fadeTable = pendingTable = nullptr;
+        }
+        else if (fromCache && tableFromCache && ! hardSwitch && newTable != nullptr && newTable->getMemories() == nullptr && table != nullptr && newTable != nullptr
                  && table->getNumFrames() > 0 && newTable->getNumFrames() == table->getNumFrames() && sampleRate > 0.0)
         {
             if (fadeTable != nullptr)
@@ -88,6 +108,8 @@ public:
             fadeTable = pendingTable = nullptr;
         }
 
+        if (recallTable != nullptr && table != recallTable)
+            recallTable = nullptr;
         tableFromCache = fromCache;
         hardSwitch = false;
         refreshAllLanes();
@@ -103,6 +125,7 @@ public:
         hardSwitch = true;
         warpRamp.fresh = warpRamp2.fresh = true;
         fadeTable = pendingTable = nullptr;
+        recallTable = nullptr; // a new note starts from the memory FRAME points at
         // (The last note's own copy may be gone too.)
         if (tableFromCache)
             table = nullptr;
@@ -298,7 +321,7 @@ public:
 
     bool canRenderSingle (bool oversample) const
     {
-        return fadeTable == nullptr && warpRamp.left == 0 && warpRamp2.left == 0 && table != nullptr && table->getNumFrames() > 0 && sampleRate > 0.0 && numGroups > 0 && numLanesInUse == 1
+        return fadeTable == nullptr && warpRamp.left == 0 && warpRamp2.left == 0 && table != nullptr && table->getMemories() == nullptr && table->getNumFrames() > 0 && sampleRate > 0.0 && numGroups > 0 && numLanesInUse == 1
                && ! oversample && ! ((warpMode != Warp::Off && warpAmount > 0.0f) || (warpMode2 != Warp::Off && warpAmount2 > 0.0f));
     }
 
@@ -360,6 +383,9 @@ public:
         if (warpRamp.left > 0 || warpRamp2.left > 0)
             stepWarps();
 
+        if (table != nullptr && table->getMemories() != nullptr && recall != nullptr && sampleRate > 0.0 && numGroups > 0)
+            return renderRecall (phaseModulation, frames, rate, oversample);
+
         if (fadeTable == nullptr)
             return renderTable (phaseModulation, frames, rate, oversample);
 
@@ -400,6 +426,46 @@ public:
     bool isFadingTable() const noexcept { return fadeTable != nullptr; }
 
 private:
+    // FRAME BLEND Recall: the wave moves on every 128 samples at 48 kHz, and
+    // in between the lanes fade from the last one to the new one, read like
+    // two neighbouring frames of a table.
+    Sums renderRecall (double phaseModulation, const WavetableOscillator::FrameRead& frames, double rate, bool oversample)
+    {
+        const auto& memories = *table->getMemories();
+
+        if (recallTable == nullptr || recallPosition >= recallLength)
+        {
+            // Band-limited for the highest voice, as the table's own levels are.
+            auto level = 0;
+            for (int lane = 0; lane < numLanesInUse; ++lane)
+                level = juce::jmax (level, rowLevel[lane]);
+            const auto harmonics = Wavetable::numHarmonics >> level;
+
+            if (recallTable == nullptr)
+            {
+                recallLength = juce::jmax (16, (int) (sampleRate * 128.0 / 48000.0 + 0.5));
+                recall->start (memories, frames.position, harmonics);
+                recallTable = table;
+            }
+            else
+                recall->tick (memories, frames.position, harmonics, recallSettings, (double) recallLength / sampleRate);
+
+            recallRows[0] = recall->previousRow();
+            recallRows[1] = recall->newestRow();
+            recallPosition = 0;
+        }
+
+        // (The pitch updates point the lanes back at the table.)
+        for (int lane = 0; lane < numGroups * laneWidth; ++lane)
+            rows[lane] = recallRows;
+
+        WavetableOscillator::FrameRead live;
+        live.frame1 = 1;
+        live.frac = (float) ++recallPosition / (float) recallLength;
+        live.position = frames.position;
+        return renderTable (phaseModulation, live, rate, oversample);
+    }
+
     Sums renderTable (double phaseModulation, const WavetableOscillator::FrameRead& frames, double rate, bool oversample)
     {
         Sums out;
@@ -654,7 +720,7 @@ private:
             {
                 auto laneFrames = frames;
 
-                if (frameSpread > 0.0f || stereoFrame != 0.0f)
+                if (recallTable == nullptr && (frameSpread > 0.0f || stereoFrame != 0.0f))
                     laneFrames = WavetableOscillator::frameReadFor (table, juce::jlimit (0.0f, 1.0f, frames.position + 0.5f * frameSpread * lanePosition[lane]
                                                                                                          + stereoFrame * laneSide[lane]),
                                                                     frames.stepped);
@@ -969,4 +1035,12 @@ private:
     float lastGains[maxLanes] {}, lastPanL[maxLanes] {}, lastPanR[maxLanes] {};
     int lastCount = 0;
     bool wrapped = false;
+
+    // FRAME BLEND Recall. recallTable is the table being recalled, nullptr
+    // until its first sample.
+    std::unique_ptr<Recall::Wave> recall;
+    Recall::Settings recallSettings;
+    const Wavetable* recallTable = nullptr;
+    const float* recallRows[2] {};
+    int recallPosition = 0, recallLength = 128;
 };

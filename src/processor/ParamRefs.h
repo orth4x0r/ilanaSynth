@@ -57,7 +57,7 @@ namespace Ids
 {
 struct OscCoreIds
 {
-    ParamRef on, table, frame, level, pan, semi, fine, unison, detune, spread, spectral, spectralAmount, chord, out, frameBlend;
+    ParamRef on, table, frame, level, pan, semi, fine, unison, detune, spread, spectral, spectralAmount, chord, out, frameBlend, recallGrip, recallDrift, recallMemory;
 };
 struct ModSlotIds { ParamRef src, dst, amt, curve, polarity, aux, bypass, stereo; };
 struct ModSlotRaw

@@ -44,6 +44,7 @@ void Voice::setCurrentPlaybackSampleRate (double newRate)
         frameSmooth[osc].reset (newRate, 0.02);
         levelSmooth[osc].reset (newRate, 0.02);
         oscEnableSmooth[osc].reset (newRate, 0.02);
+        oscOutSmooth[osc].reset (newRate, 0.005);
     }
     noiseSmooth.reset (newRate, 0.02);
     noiseEnableSmooth.reset (newRate, 0.02);
@@ -82,6 +83,7 @@ void Voice::setCurrentPlaybackSampleRate (double newRate)
         }
     }
 
+    levelGlideCoefficient = KnobGlide<float>::coefficientFor (0.004, newRate);
     resonatorL.prepare (newRate);
     resonatorR.prepare (newRate);
     materialBodyL.prepare (newRate);
@@ -263,6 +265,9 @@ void Voice::startNote (int midiNoteNumber, float velocity, juce::SynthesiserSoun
         params = *paramsSource;
         voiceKnobsApplied = false;
     }
+    soundSwapped = false;
+    for (auto& fade : swapFade)
+        fade.reset();
     paramsFresh = glidesSnap = true; // a note starts on the knobs' values, not eased in
 
     const auto mono = monoPending;
@@ -523,6 +528,7 @@ void Voice::startNote (int midiNoteNumber, float velocity, juce::SynthesiserSoun
     filter1Linked = filter2Linked = true;
     filter1Open = filter2Open = false;
     filter2BypassMix = params.filter2Off ? 1.0f : 0.0f;
+    parallelMix = params.filtersParallel ? 1.0f : 0.0f;
     filter1Fade = 0;
     filter1Ran = false;
     filter2Fade = 0;
@@ -537,6 +543,7 @@ void Voice::startNote (int midiNoteNumber, float velocity, juce::SynthesiserSoun
         frameSmooth[osc].setCurrentAndTargetValue (params.oscillators[osc].frame);
         levelSmooth[osc].setCurrentAndTargetValue (params.oscillators[osc].level);
         oscEnableSmooth[osc].setCurrentAndTargetValue (params.oscillatorEnabled[osc] ? 1.0f : 0.0f);
+        oscOutSmooth[osc].setCurrentAndTargetValue (params.oscOut[osc] ? 1.0f : 0.0f);
     }
     noiseSmooth.setCurrentAndTargetValue (params.noiseLevel);
     noiseEnableSmooth.setCurrentAndTargetValue (params.noiseEnabled ? 1.0f : 0.0f);
@@ -593,6 +600,7 @@ void Voice::resetForNewPatch()
     filter1Linked = filter2Linked = true;
     filter1Open = filter2Open = false;
     filter2BypassMix = params.filter2Off ? 1.0f : 0.0f;
+    parallelMix = params.filtersParallel ? 1.0f : 0.0f;
     filter1Fade = 0;
     filter1Ran = false;
     filter2Fade = 0;

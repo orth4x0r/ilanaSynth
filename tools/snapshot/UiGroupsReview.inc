@@ -214,6 +214,57 @@ void uiGroup_SHAPE_DISPLAY (UiCtx& ctx)
             expect (differs (stepped, crossfade) > 100, "FRAME between two frames draws the crossfaded cycle");
             expect (differs (crossfade, spectral) > 100, "FRAME BLEND Spectral draws its own in-between cycle");
             setParam ("osc1_frame_blend", 0.0f);
+
+            // Recall: its quiet link turns it on and brings its three knobs; a playing note's own wave is the picture.
+            QuietLink* recall = nullptr;
+            std::vector<QuietLink*> links;
+            findAll<QuietLink> (*editor, links);
+            for (auto* link : links)
+                if (recall == nullptr && link->getText() == "Recall" && visibleInTree (link))
+                    recall = link;
+            expect (recall != nullptr, "a wavetable column offers Recall");
+            if (recall != nullptr)
+                recall->onClick();
+            settle (250);
+            const auto knobsShown = [&]
+            {
+                std::vector<KnobControl*> knobs;
+                findAll<KnobControl> (*editor, knobs);
+                auto shown = 0;
+                for (auto* knob : knobs)
+                    shown += knob->getParameterId().startsWith ("osc1_recall_") && visibleInTree (knob) && ! knob->getBounds().isEmpty() ? 1 : 0;
+                return shown;
+            };
+            expect (readParam ("osc1_frame_blend") == (float) FrameBlend::recall && knobsShown() == 3,
+                    "the Recall link turns it on and shows GRIP, DRIFT and MEMORY (" + juce::String (knobsShown()) + ")");
+            setParam ("osc1_recall_grip", 0.0f);
+            setParam ("osc1_recall_drift", 1.0f);
+            const auto silent = picture (*wave, "recall-silent.png");
+            juce::AudioBuffer<float> buffer (2, 512);
+            for (int block = 0; block < 60; ++block)
+            {
+                juce::MidiBuffer midi;
+                if (block == 0)
+                    midi.addEvent (juce::MidiMessage::noteOn (1, 48, 0.8f), 0);
+                buffer.clear();
+                processor.processBlock (buffer, midi);
+                if (block % 20 == 0)
+                    settle (40); // (the table's memories are built beside the audio)
+            }
+            expect (differs (silent, picture (*wave, "recall-playing.png")) > 100, "the picture is the wave a note is recalling");
+            for (int block = 0; block < 400; ++block)
+            {
+                juce::MidiBuffer midi;
+                if (block == 0)
+                    midi.addEvent (juce::MidiMessage::allSoundOff (1), 0);
+                buffer.clear();
+                processor.processBlock (buffer, midi);
+            }
+            setParam ("osc1_recall_grip", 0.65f);
+            setParam ("osc1_recall_drift", 0.35f);
+            setParam ("osc1_frame_blend", 0.0f);
+            settle (150);
+            expect (knobsShown() == 0, "the knobs go when Recall does");
         }
 
         setParam ("osc1_frame", 0.0f);

@@ -757,6 +757,9 @@ class OscPage : public juce::Component,
               uniWarp (state, prefix + "_uni_warp", juce::String::fromUTF8 ("WARP \xc2\xb1")),
               spectral (state, prefix + "_spectral", "SPECTRAL"),
               frameBlend (state, prefix + "_frame_blend", "FRAME BLEND"),
+              recallGrip (state, prefix + "_recall_grip", "GRIP"),
+              recallDrift (state, prefix + "_recall_drift", "DRIFT"),
+              recallMemory (state, prefix + "_recall_memory", "MEMORY"),
               scale (state, prefix + "_scale", "SCALE"),
               scaleRoot (state, prefix + "_scale_root", "ROOT"),
               spectralAmt (state, prefix + "_spectral_amt", "SPEC AMT"),
@@ -785,12 +788,14 @@ class OscPage : public juce::Component,
             for (auto* knob : { &egOut, &trim, &feedback, &ratio, &fixedHz, &warp2Amt, &level, &pan, &semi, &fine, &unison, &detune, &spread,
                                 &stringDecay, &stringDamp, &stringSustain, &sampleStart, &sampleEnd, &sampleFadeIn,
                                 &sampleLoopXfade, &sampleStartRandom, &sampleRoot, &sampleFadeOut, &sampleBpm, &warpAmt, &uniBlend, &uniFrame, &uniWarp, &spectralAmt, &grainPosition, &grainScan, &grainSize,
-                                &grainDensity, &grainSpray, &grainPitch, &grainSpread })
+                                &grainDensity, &grainSpray, &grainPitch, &grainSpread, &recallGrip, &recallDrift, &recallMemory })
                 knob->setIdentityColour (colour);
         }
 
         ToggleControl on, sampleTuned, sampleLoop, sampleReverse, sampleLoopOwn, sampleSnap;
-        ComboControl mode, table, excite, chord, ampEnv, warp, uniMode, spectral, frameBlend, scale, scaleRoot;
+        ComboControl mode, table, excite, chord, ampEnv, warp, uniMode, spectral, frameBlend;
+        KnobControl recallGrip, recallDrift, recallMemory; // FRAME BLEND Recall's
+        ComboControl scale, scaleRoot;
         // M6: the PD chain's second stage and the warp (DCW) envelope.
         ComboControl warp2;
         KnobControl warp2Amt;
@@ -930,7 +935,9 @@ public:
     ModalEngineCard* modalCard (int osc) { return juce::isPositiveAndBelow (osc, OscillatorIds::count) && aux[(size_t) osc] != nullptr ? aux[(size_t) osc]->modal.get() : nullptr; }
 
 private:
-    static constexpr const char* listenedSuffixes[] { "_mode", "_on", "_excite", "_warp", "_warp2", "_spectral", "_tune", "_amp_env", "_scale", "_chord" };
+    bool recallOn (int osc) const;         // FRAME BLEND Recall: its knobs show
+    int recallLineCount (int osc) const;   // (OscPageColumns.cpp)
+    static constexpr const char* listenedSuffixes[] { "_mode", "_on", "_excite", "_warp", "_warp2", "_spectral", "_frame_blend", "_tune", "_amp_env", "_scale", "_chord" };
     // (Only ids that change the cards' layout or switches: each change rebuilds the page. NOISE LEVEL was here,
     // left from when COLOUR dimmed at level 0, so every step of its knob relaid the page out and lit dimmed
     // controls until the next tick: ilana 2026-11-17, "slow and laggy".)
@@ -1246,7 +1253,7 @@ private:
               xfadeBar (p.apvts, juce::String (OscillatorIds::prefixes[(size_t) index]) + "_sample_loop_xfade", "CROSSFADE") {}
 
         juce::String bodyNote; // (a Physical column: the body its string rings in)
-        std::array<QuietLink, 6> links; // (a column's: Warp, Spectral, Warp 2, Scale, Chord, "9 more")
+        std::array<QuietLink, 7> links; // (a column's: Warp, Spectral, Warp 2, Scale, Chord, "9 more", Recall)
         PhysicalView stringView;
         OperatorEnvDisplay opEnvGraph;
         UnisonSpreadView spreadView;

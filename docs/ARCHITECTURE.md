@@ -38,7 +38,7 @@ For an agent arriving cold. Current state and rules: [HANDOFF.md](../HANDOFF.md)
 | Stage | Where |
 |---|---|
 | 6 oscillators (also FM operators); modes: wavetable, classic, physical, sample, granular, live input | `WavetableOscillator.h`, `Wavetable.{h,cpp}`, `UnisonBank.h`, `SamplePlayer.h` (with `MultiSample.h`: SF2/SFZ regions picked per note), `GranularOsc.h`, `OscillatorIds.h` |
-| Warps, spectral work, table building | `SpectralWarp.h`, `SpectralCache.h`, `SpectralFreeze.h`, `TableFFT.h`, `TableFactory.{h,cpp}` |
+| Warps, spectral work, table building | `SpectralWarp.h`, `SpectralCache.h`, `Recall.h` (FRAME BLEND Recall: the frames as memories), `SpectralFreeze.h`, `TableFFT.h`, `TableFactory.{h,cpp}` |
 | Physical models (exciters, strings, bodies) | `KarplusStrong.h`, `TunedString.h`, `PianoString.h`, `TensionAdsr.h`, `SympatheticStrings.h`, `MaterialBody.h`, `ResonatorBank.h`, `ElectricPiano.h`, `FeedbackGuitar.h`, `WestCoast.h`; fitted constants in `*Tuning.h` |
 | FM (6x6 matrix, algorithms) | `FmAlgorithms.h`; view `src/gui/FmDiagram.h` |
 | Two filters | `FilterUnit.h` (`FilterUnit`, `LadderFilter`, `DiodeFilter`, `Ms20Filter`), `FilterCore.h`, `FilterModels2.h`, `Svf.h`, `Biquad.h`; overhaul status in `docs/filter-overhaul-status.md` |

@@ -120,7 +120,7 @@ inline float warpedSampleAt (const WarpStages& stages, const float* data, double
 // rowsOf() gives the table's frames, asked only by a shape that walks
 // through them.
 template <typename RowsOf>
-std::vector<float> warpedTrace (const WarpStages& stages, const float* data, float framePosition, bool stepped, int numPoints, double length, RowsOf&& rowsOf)
+std::vector<float> warpedTrace (const WarpStages& stages, const float* data, float framePosition, int frameBlend, int numPoints, double length, RowsOf&& rowsOf)
 {
     std::vector<float> out ((size_t) numPoints);
 
@@ -144,7 +144,8 @@ std::vector<float> warpedTrace (const WarpStages& stages, const float* data, flo
         const auto along = (float) (at - (double) index);
         const auto value = [index, along] (const float* row) { return row[index + 1] + (row[index + 2] - row[index + 1]) * along; };
 
-        if (position == framePosition)
+        // (Recall plays one live wave: there are no frames to travel through.)
+        if (position == framePosition || frameBlend == FrameBlend::recall)
             return value (data);
 
         if (rows.empty())
@@ -152,7 +153,7 @@ std::vector<float> warpedTrace (const WarpStages& stages, const float* data, flo
 
         const auto last = (int) rows.size() - 1;
         const auto scaled = juce::jlimit (0.0f, 1.0f, position) * (float) last;
-        if (stepped)
+        if (frameBlend == FrameBlend::stepped)
             return value (rows[(size_t) juce::jmin ((int) (scaled + 0.5f), last)]);
         const auto first = juce::jmin ((int) scaled, last);
         const auto from = value (rows[(size_t) first]);

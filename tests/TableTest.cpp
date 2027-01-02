@@ -102,6 +102,7 @@ void timedRun (const char* name, Suite&& suite)
 #include "PhysModTests.inc"
 #include "WarpShapeTests.inc"
 #include "VoiceKnobTests.inc"
+#include "RecallTests.inc"
 #include "SizeSweepTests.inc"
 #include "FilterPairTests.inc"
 #include "CpuPassTests.inc"
@@ -221,6 +222,8 @@ int main()
     {
         struct Group { const char* key; void (*run)(); };
         static const Group groups[] = {
+            { "frameblend", [] { runFrameBlendTests(); } },
+            { "recall", [] { runRecallTests(); } },
             { "remap", [] { runModRemapTests(); } },
             { "vital", [] { runVitalImportTests(); } },
             { "serum", [] { runSerumImportTests(); } },
@@ -539,6 +542,7 @@ int main()
     timedRun ("runPerVoiceSpectralTest", [] { runPerVoiceSpectralTest(); });
     timedRun ("runSpectralSweepTest", [] { runSpectralSweepTest(); });
     timedRun ("runFrameBlendTests", [] { runFrameBlendTests(); });
+    timedRun ("runRecallTests", [] { runRecallTests(); });
     timedRun ("runStereoModulationTest", [] { runStereoModulationTest(); });
     timedRun ("runFilter2CrossingTest", [] { runFilter2CrossingTest(); });
     timedRun ("runStereoEverywhereTest", [] { runStereoEverywhereTest(); });

@@ -63,7 +63,7 @@ inline void WaveDisplay::paintColumn (juce::Graphics& g) const
     if (table == nullptr || table->getNumFrames() == 0)
         return;
 
-    const auto frame = displayedFrame;
+    const auto frame = shownFrame();
     const auto moving = ! isStaticTable (table);
     const auto view = shownViewMode();
     const auto plot = getLocalBounds().toFloat().withTrimmedLeft ((float) Space::s12).withTrimmedRight ((float) Space::s12)
@@ -219,7 +219,7 @@ inline void WaveDisplay::drawColumnStack (juce::Graphics& g, const Wavetable* ta
     g.drawImage (stackImage, getLocalBounds().toFloat());
 
     g.setColour (traceColour);
-    g.strokePath (trace (shownCycle (table, displayedFrame), juce::jlimit (0.0f, 1.0f, displayedFrame)),
+    g.strokePath (trace (shownCycle (table, displayedFrame), juce::jlimit (0.0f, 1.0f, shownFrame())),
                   juce::PathStrokeType (2.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 

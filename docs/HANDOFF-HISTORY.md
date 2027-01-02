@@ -943,6 +943,7 @@ Live freezes and exports with `setNonRealtime (true)`, a new `prepareToPlay` and
 
 The gate's full `--uitest` also failed one check on b06c11e (R6, "the browser's Bank menu narrows the list"): REVIEW1 imports a DX7 bank and left the browser on the DX7 voices. It goes back to every preset now. `--only R6` alone hides this; `--chain --only REVIEW1,R6` shows it.
 - **Bug hunt 5 (2026-12-25, branch `claude/project-thread-lokt71`; ilana: "what can we improve on both synths now, do debug passes too"; ilanaModule's half is in its own HANDOFF):** undo of a preset load restores the exciter trims, VECTOR only fits its shape when a hand flips the switch, the FX plugin's LIVE buttons are one undo step. New tool: `ilanaSnapshot --monkey [actions] [seed]`. The full `--uitest` failed 12 checks on main 17dc383 too: groups left PLAY's panels open for the next ones; the runner now closes them after each group (`--only` alone hides this, use `--chain`). Notes at the end of the history file.
+- **Improvements 1 and 8, a delay fix, CI (2026-12-25, branch `claude/project-thread-lokt71`; ilana on the list of 8: "do al that"; the rest is in ilanaModule):** loading a preset file is one undo step (name, file and FX bank included); effects sleep after 9 s of silence, not 2, so long echoes are heard; "+ n more" in the oscillator columns counts. CI's Linux runs on ubuntu-24.04; it stays manual (no Actions minutes on this private repo). Notes at the end of the history file.
 
 ## New warp modes: the wave shapes (2027-01-01)
 
@@ -950,10 +951,20 @@ ilana asked for warp modes that are "not spectral, not phase, not fm, not forman
 
 - **Order with other warps:** as before, stage 1 then stage 2 on the way to the table. `WarpShape::Chain` takes the phase warps too, so any pair works.
 - **Height:** Fold (triangle fold, up to 6x), Bit Flip (the 8-bit height XOR a mask of 127 patterns, neighbours mixed so a sweep doesn't tick), Sticky (a loose gear: the output moves only once the wave has pulled through the slack), Clash (the higher of the wave and a copy up to half a cycle ahead).
-- **Table:** Orbit (a circle through the frames, once per cycle, half the table either way), Weave (every second cycle from the far end of the table). Both do nothing on a table of one frame.
+- **Table:** Orbit (a circle through the frames, once per cycle, half the table either way), Weave (every second cycle from the far end of the table). Both do nothing on a table of one frame, nor on FRAME BLEND Recall, which plays one live wave.
 - **Cycles:** Sub Octave (every second cycle fades out, then comes back upside down), Dice (a level per cycle, fixed per cycle number and voice so renders repeat), Bounce (a ball on the wave; WARP AMT lowers gravity, and a sine lets go at about a fifth of the knob).
 - **DC:** what a shape adds goes through a slow pitch-relative follower that takes its DC out. Sticky and Bounce scale to the wave's recent peak, so quiet frames work the same.
 - **Aliasing:** Fold, Bit Flip, Clash and Bounce run at 4x (2x above four unison voices), Sticky at 2x. Off-pitch energy at 879 Hz on a bright frame is about -19 to -46 dB, the range Sync and Quantize sit in (-17 to -40); a sine stays under -42 dB except Bit Flip (-23).
 - **Cost:** a voice about 0.2 to 0.65 % of a core, 16 unison voices 2 to 4.5 % (Quantize: 0.5 and 1.7).
 - **Hard sync** restarts the cycle and counts it, so Sub Octave and Weave alternate by OSC 1's cycle.
 - **Picture:** Weave and Sub Octave show two cycles, Dice and Bounce four; the harmonics view counts what lies between two harmonics with the nearest one.
+
+## Recall (2027-01-01, branch `claude/project-thread-enumy7`)
+
+ilana asked for "a unique wavetable feature ... something no other synth has", "invent a new synthesis method". The offline prototype and the survey are in the project files (`ilanasynth/recall-2027-01-01/`); she tapped "Build Recall".
+
+- **Method** (`src/dsp/Recall.h`). The wave is up to 512 harmonics, each with its own level and phase. `Recall::makeTable` picks up to 12 frames that differ most (first and last, then farthest first, stopping at a likeness of 0.985) and keeps their harmonics as memories. Every 128 samples at 48 kHz `Recall::Wave::tick` compares the wave with each memory (the size of the complex overlap, so a shared turn of phase doesn't count), scores it (MEMORY x likeness, less a penalty for the distance from FRAME), takes a softmax and pulls every harmonic towards the mix: d(error)/dt = -grip sin (error), solved exactly in tan (error / 2), so there is no trigonometry per harmonic and no setting is unstable. DRIFT turns each harmonic at its own fixed pace (up to 12 Hz; the same paces for every note, so renders repeat). An inverse pffft draws the cycle.
+- **Where it plugs in.** `SpectralCache` builds the table of memories on its worker (after the spectral warp; in place offline), as for Spectral. `UnisonBank` sees `Wavetable::getMemories()` and reads two live cycles like two frames, so unison, warps, FM and oversampling work unchanged. While the table is being built the oscillator crossfades. A table change under a held note is glided to. A note starts as the memory FRAME points at.
+- **Limits.** One wave per oscillator, so FRAME spread across unison voices and a stereo FRAME route do nothing on Recall; a per-note route into SPEC AMT plays the knob's own amount. Frames with flat levels and different phases are hard to tell apart once scrambled. Sizes: about 24 KB per oscillator per voice, touched only when used.
+- **Cost** (one 55 Hz note, test `recall`): about 0.2 % of a core against 0.05 % on Crossfade.
+- **UI.** PLAY's columns offer a quiet "+ Recall"; on, its three knobs and the blend menu stand under the picture, which gives up what height the lines below need. The picture draws the newest note's own wave at the place on the table it remembers (`getRecallDisplay`); the white dot on the FRAME line is that place.

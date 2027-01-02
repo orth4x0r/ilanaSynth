@@ -228,6 +228,18 @@ inline void runInSynth()
         const auto level = rms (one, 4800) / rms (plain, 4800);
         check (level > 0.3 && level < 2.5 && difference (one, plain) > 0.05 && difference (one, two) < 1.0e-5,
                names[mode] + " plays the same from WARP and WARP 2 (level x" + juce::String (level, 2) + ")");
+        // FRAME BLEND Recall has one live wave, no frames beside it: every shape must play on it, Orbit and Weave included.
+        const auto recalled = renderCleanPatch ([mode] (IlanaSynthAudioProcessor& p)
+        {
+            setParam (p, "osc1_table", 7.0f);
+            setParam (p, "osc1_frame_blend", (float) FrameBlend::recall);
+            setParam (p, "osc1_unison", 3.0f);
+            setParam (p, "osc1_uni_frame", 0.5f);
+            setParam (p, "osc1_warp", (float) mode);
+            setParam (p, "osc1_warp_amt", 0.9f);
+        }, 45, 1.0);
+        const auto recalledPeak = std::abs (*std::max_element (recalled.begin(), recalled.end(), [] (float a, float b) { return std::abs (a) < std::abs (b); }));
+        check (std::isfinite (rms (recalled)) && rms (recalled, 24000) > 0.01 && recalledPeak < 4.0f, names[mode] + " plays on a recalled wave (peak " + juce::String (recalledPeak, 2) + ")");
         check (std::isfinite (rms (wide)) && rms (wide, 4800) > 0.02 && rms (wide, 4800) < 1.5, names[mode] + " plays in a unison with the frame and warp spreads");
     }
 }

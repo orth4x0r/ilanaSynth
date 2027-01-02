@@ -673,7 +673,8 @@ OscPage::OscPage (IlanaSynthAudioProcessor& p)
             auto& osc = *item;
             addChildComponents (osc.grainPosition, osc.grainScan, osc.grainFreeze, osc.grainSize, osc.grainDensity,
                                 osc.grainSpray, osc.grainPitch, osc.grainSpread, osc.grainLive,
-                                osc.spectral, osc.frameBlend, osc.recallGrip, osc.recallDrift, osc.recallMemory, osc.spectralAmt, osc.warp, osc.uniMode, osc.scale, osc.scaleRoot,
+                                osc.spectral, osc.frameBlend, osc.recallGrip, osc.recallDrift, osc.recallMemory, osc.spectralAmt, osc.warp,
+                                osc.nomadWander, osc.nomadGrip, osc.nomadClimb, osc.nomadTrade, osc.nomadMemory, osc.nomadCarry, osc.nomadSlide, osc.nomadScatter, osc.nomadWidth, osc.uniMode, osc.scale, osc.scaleRoot,
                                 osc.warpAmt, osc.uniBlend, osc.uniFrame, osc.uniWarp, osc.warp2, osc.warp2Amt);
             addChildComponents (osc.on, osc.mode, osc.table, osc.excite,
                                 osc.level, osc.pan, osc.semi, osc.fine,
@@ -1592,9 +1593,8 @@ auto OscPage::slotsFor (int index) const
             // layoutWavetablePanels places them; the table's menu is the header's.)
             add (osc.table, 0, 0);
             add (osc.frameBlend, 0, 0);
-            if (recallOn (index))
-                for (auto* knob : { &osc.recallGrip, &osc.recallDrift, &osc.recallMemory })
-                    add (*knob, 0, 0);
+            for (auto* knob : blendKnobs (index))
+                add (*knob, 0, 0);
             add (osc.warp, 0, 0);
             add (osc.warpAmt, 0, 0);
             add (osc.spectral, 0, 0);
@@ -2403,13 +2403,12 @@ void OscPage::layoutWavetablePanels (CardGeometry& card)
         // so no empty tail is left where FRAME's dial was. Dragging across the picture scrubs the frame.)
         const auto controlsW = 108 + 3 + ampCell;
         auto picture = juce::Rectangle<int> (c.getX(), c.getY(), juce::jmax (juce::jmin (180, c.getWidth() / 2), c.getWidth() - 7 - controlsW), c.getHeight());
-        // (Recall's three stand in a row along the picture's foot.)
-        if (recallOn (index))
+        // (Recall's or Nomad's stand in a row along the picture's foot.)
+        if (const auto knobs = blendKnobs (index); ! knobs.empty())
         {
-            auto foot = picture.removeFromBottom (ampDial + nameLine + Space::s4);
-            const auto step = foot.getWidth() / 3;
-            for (auto* knob : { &osc.recallGrip, &osc.recallDrift, &osc.recallMemory })
-                placeKnob (*knob, foot.removeFromLeft (step).getCentreX() - knobCell / 2, foot.getY() + Space::s4, knobCell, ampDial);
+            const auto foot = picture.removeFromBottom (ampDial + nameLine + Space::s4);
+            for (size_t i = 0; i < knobs.size(); ++i)
+                placeKnob (*knobs[i], foot.getX() + foot.getWidth() * (2 * (int) i + 1) / (2 * (int) knobs.size()) - knobCell / 2, foot.getY() + Space::s4, knobCell, ampDial);
         }
         waveDisplay (index).setBounds (picture);
         for (auto& item : scrubbers)
@@ -3185,7 +3184,7 @@ juce::String OscPage::layoutKey () const
     {
         const juce::String prefix (OscillatorIds::prefixes[(size_t) osc]);
         key << osc << ":" << getMode (osc) << (OscRole::usesOperatorEg (processorRef, osc) ? "o" : "-") << OscRole::tuning (processorRef, osc)
-            << (readFloat (prefix + "_unison") > 1.5f ? "u" : "-") << (recallOn (osc) ? "r" : "-") << (isElectric (osc) ? "e" : "-")
+            << (readFloat (prefix + "_unison") > 1.5f ? "u" : "-") << (recallOn (osc) ? "r" : nomadOn (osc) ? "n" : "-") << (isElectric (osc) ? "e" : "-")
             << (getMode (osc) == 1 ? juce::String (juce::roundToInt (readFloat (prefix + "_excite"))) : juce::String())
             << (isModalEngine (osc) || isModalKit (osc) ? juce::String (processorRef.isModalAdvanced (osc) ? "A" : "a") + juce::String (aux[(size_t) osc]->modal->getEditTab()) : juce::String()) << ";";
     }
@@ -3204,7 +3203,7 @@ std::vector<KnobControl*> OscPage::cardKnobs (OscControls& osc)
              &osc.sampleFadeIn, &osc.sampleFadeOut, &osc.sampleLoopXfade, &osc.sampleStartRandom, &osc.sampleRoot, &osc.sampleBpm, &osc.warpAmt, &osc.uniBlend, &osc.uniFrame, &osc.uniWarp, &osc.spectralAmt,
              &osc.grainPosition, &osc.grainScan, &osc.grainSize, &osc.grainDensity, &osc.grainSpray, &osc.grainPitch,
              &osc.grainSpread, &osc.warp2Amt, &osc.ratio, &osc.fixedHz, &osc.egOut,
-             &osc.trim, &osc.feedback, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory };
+             &osc.trim, &osc.feedback, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory, &osc.nomadWander, &osc.nomadGrip, &osc.nomadClimb, &osc.nomadTrade, &osc.nomadMemory, &osc.nomadCarry, &osc.nomadSlide, &osc.nomadScatter, &osc.nomadWidth };
 }
 
 std::vector<KnobControl*> OscPage::stripKnobs ()
@@ -3545,7 +3544,7 @@ std::vector<juce::Component*> OscPage::componentsOf (int i)
     auto& osc = *controls[(size_t) i];
     auto& phys = *physical[(size_t) i];
     auto& pieces = *aux[(size_t) i];
-    std::vector<juce::Component*> list { &osc.on, &osc.sampleTuned, &osc.sampleLoop, &osc.sampleReverse, &osc.sampleLoopOwn, &osc.sampleSnap, &osc.mode, &osc.table, &osc.frameBlend, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory,
+    std::vector<juce::Component*> list { &osc.on, &osc.sampleTuned, &osc.sampleLoop, &osc.sampleReverse, &osc.sampleLoopOwn, &osc.sampleSnap, &osc.mode, &osc.table, &osc.frameBlend, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory, &osc.nomadWander, &osc.nomadGrip, &osc.nomadClimb, &osc.nomadTrade, &osc.nomadMemory, &osc.nomadCarry, &osc.nomadSlide, &osc.nomadScatter, &osc.nomadWidth,
              &osc.excite, &osc.chord, &osc.ampEnv, &osc.warp, &osc.uniMode, &osc.scale, &osc.scaleRoot, &osc.spectral,
              &osc.level, &osc.pan, &osc.semi, &osc.fine, &osc.unison, &osc.detune, &osc.spread,
              &osc.stringDecay, &osc.stringDamp, &osc.stringSustain, &osc.sampleStart, &osc.sampleEnd,
@@ -3605,7 +3604,10 @@ void OscPage::applyCardStyle (int index)
         knob->setLabelText ("AMT"); // (the wavetable card names them once, over the column: layoutWavetablePanels)
     }
 
-    for (auto* knob : { &osc.recallGrip, &osc.recallDrift, &osc.recallMemory })
+    // (Nine in a row on the card: the two longest names are cut short, so no two touch.)
+    osc.nomadMemory.setLabelText (panels ? "MEM" : "MEMORY");
+    osc.nomadScatter.setLabelText (panels ? "SCAT" : "SCATTER");
+    for (auto* knob : { &osc.recallGrip, &osc.recallDrift, &osc.recallMemory, &osc.nomadWander, &osc.nomadGrip, &osc.nomadClimb, &osc.nomadTrade, &osc.nomadMemory, &osc.nomadCarry, &osc.nomadSlide, &osc.nomadScatter, &osc.nomadWidth })
     {
         knob->setPackedDial (panels ? (float) ampDial : 0.0f);
         knob->setPackedValueSize (panels ? (float) ampValueDial * KnobControl::kPackedValueScale : 0.0f);
@@ -3939,7 +3941,7 @@ void OscPage::updateEnabled ()
                            &physicalControls.modalSize, &physicalControls.modalScale }, enabled);
 
         auto& osc = *controls[(size_t) index];
-        setGroupEnabled ({ &osc.mode, &osc.table, &osc.frameBlend, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory, &osc.excite, &osc.level,
+        setGroupEnabled ({ &osc.mode, &osc.table, &osc.frameBlend, &osc.recallGrip, &osc.recallDrift, &osc.recallMemory, &osc.nomadWander, &osc.nomadGrip, &osc.nomadClimb, &osc.nomadTrade, &osc.nomadMemory, &osc.nomadCarry, &osc.nomadSlide, &osc.nomadScatter, &osc.nomadWidth, &osc.excite, &osc.level,
                            &osc.pan, &osc.semi, &osc.fine, &osc.unison, &osc.detune,
                            &osc.spread, &osc.stringDecay, &osc.stringDamp, &osc.stringSustain,
                            &osc.sampleTuned, &osc.sampleLoop, &osc.sampleReverse, &osc.sampleLoopOwn, &osc.sampleSnap, &osc.sampleLoopXfade, &osc.sampleRoot,

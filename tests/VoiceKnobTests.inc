@@ -71,12 +71,12 @@ void runVoiceKnobTests()
     std::cout << "--- per-note routes into the engines' knobs ---" << std::endl;
 
     // Every knob the table names is a destination with a parameter behind it
-    // (45 per oscillator since FRAME BLEND Recall).
+    // (54 per oscillator since FRAME BLEND Nomad).
     {
         auto count = 0;
         for (int d = 0; d < Mod::getNumDestinations(); ++d)
             count += voiceKnobOffsetFor (d) >= 0 ? 1 : 0;
-        check (count == 6 * 45 + 9, "voice knobs: every listed knob is a destination (" + juce::String (count) + ")");
+        check (count == 6 * 54 + 9, "voice knobs: every listed knob is a destination (" + juce::String (count) + ")");
     }
 
     // RANDOM into a modal exciter's SIZE: drawn once per note, a held note

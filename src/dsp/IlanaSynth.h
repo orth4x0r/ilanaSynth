@@ -3,6 +3,8 @@
 #include "Voice.h"
 #include "VoiceThreads.h"
 
+#include <array>
+
 // juce::Synthesiser plus the voice modes a lead/bass synth needs:
 //   Poly    - normal polyphony, capped at a user voice count
 //   Mono    - one voice, every new note retriggers the envelopes
@@ -283,6 +285,17 @@ public:
     // The host's audio workgroup for the voice threads (VoiceThreads::setWorkgroup).
     bool setVoiceThreadsWorkgroup (const juce::AudioWorkgroup& workgroup) noexcept { return voiceThreads.setWorkgroup (workgroup); }
 
+    // FRAME BLEND Nomad: each oscillator's harmonics, one population for all
+    // the notes it plays.
+    void setCurrentPlaybackSampleRate (double newSampleRate) override
+    {
+        Synthesiser::setCurrentPlaybackSampleRate (newSampleRate);
+        for (auto& swarm : nomadSwarms)
+            swarm.prepare (newSampleRate);
+    }
+    // Audio thread, or with it stopped (the tests).
+    const Nomad::Swarm& getNomadSwarm (int oscIndex) const noexcept { return nomadSwarms[(size_t) oscIndex]; }
+
     void setVoiceThreadsEnabled (bool shouldUse) noexcept { useVoiceThreads = shouldUse; }
 
     // Audio thread. The processor's last check found a sample that is not
@@ -328,6 +341,44 @@ protected:
             capSustainedVoices();
         updateBowedNoiseShare (numSamples);
 
+        // (All at once, but on FRAME BLEND Nomad from one of its ticks to the next.)
+        while (numSamples > 0)
+        {
+            const auto length = beginNomad (numSamples);
+            renderStretch (buffer, startSample, length);
+            for (auto& swarm : nomadSwarms)
+                if (swarm.isPlaying())
+                    swarm.advance (length);
+            startSample += length;
+            numSamples -= length;
+        }
+    }
+
+    // Gives every voice its share of the oscillators' swarms. Returns how
+    // much may be rendered before the next one.
+    int beginNomad (int numSamples) noexcept
+    {
+        const auto count = juce::jmin (Nomad::maxNotes, voices.size());
+        for (int osc = 0; osc < VoiceParams::numOscillators; ++osc)
+        {
+            auto& swarm = nomadSwarms[(size_t) osc];
+            std::array<Nomad::Input, Nomad::maxNotes> inputs;
+            auto any = false;
+            for (int i = 0; i < count; ++i)
+            {
+                inputs[(size_t) i] = static_cast<const Voice*> (voices.getUnchecked (i))->getNomadInput (osc);
+                any = any || inputs[(size_t) i].on;
+            }
+            if (any || swarm.isPlaying())
+                numSamples = juce::jmin (numSamples, swarm.begin (inputs.data(), count));
+            for (int i = 0; i < count; ++i)
+                static_cast<Voice*> (voices.getUnchecked (i))->setNomadFrame (osc, any ? swarm.getFrame (i) : nullptr);
+        }
+        return juce::jmax (1, numSamples);
+    }
+
+    void renderStretch (juce::AudioBuffer<float>& buffer, int startSample, int numSamples)
+    {
         if (checkNonFinite)
         {
             renderVoicesChecked (buffer, startSample, numSamples);
@@ -599,6 +650,7 @@ private:
     }
 
     VoiceSharedState shared;
+    std::array<Nomad::Swarm, VoiceParams::numOscillators> nomadSwarms;
     bool voicesLinked = false;
     VoiceThreads voiceThreads;
     bool useVoiceThreads = false;

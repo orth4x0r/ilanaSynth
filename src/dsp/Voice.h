@@ -186,6 +186,8 @@ struct VoiceParams
         int frameBlend = 0; // FrameBlend: Crossfade, Spectral (settings.table is then the blended copy), Stepped
                             // or Recall (the table is then a Recall::makeTable one)
         float recallGrip = 0.65f, recallDrift = 0.35f, recallMemory = 0.5f; // Recall::Settings
+        float nomadWander = 0.45f, nomadGrip = 0.5f, nomadCarry = 0.5f, nomadTrade = 0.6f, nomadSlide = 0.4f, nomadMemory = 0.6f,
+              nomadClimb = 0.0f, nomadScatter = 0.0f, nomadWidth = 0.5f; // Nomad::Settings
         // Quantise this oscillator's note (plus SEMI) to a scale (Scales::getNames, 0 = off) and root (0-11).
         int scale = 0;
         int scaleRoot = 0;
@@ -553,6 +555,9 @@ inline int voiceKnobOffsetFor (int destination)
             { "_grain_scan", &O::grainScan },
             { "_sample_fade_in", &O::sampleFadeIn }, { "_sample_fade_out", &O::sampleFadeOut },
             { "_recall_grip", &O::recallGrip }, { "_recall_drift", &O::recallDrift }, { "_recall_memory", &O::recallMemory },
+            { "_nomad_wander", &O::nomadWander }, { "_nomad_grip", &O::nomadGrip }, { "_nomad_carry", &O::nomadCarry },
+            { "_nomad_trade", &O::nomadTrade }, { "_nomad_slide", &O::nomadSlide }, { "_nomad_memory", &O::nomadMemory },
+            { "_nomad_climb", &O::nomadClimb }, { "_nomad_scatter", &O::nomadScatter }, { "_nomad_width", &O::nomadWidth },
             { "_warp2_amt", &O::warpAmount2 }, { "_pd_env_amt", &O::pdEnvAmount }, { "_key_level", &O::keyLevel },
         };
         const char* prefixes[] { "osc1", "osc2", "sub", "osc4", "osc5", "osc6" };
@@ -706,6 +711,17 @@ public:
     {
         return oscBank[juce::jlimit (0, VoiceParams::numOscillators - 1, oscIndex)].getRecallWave();
     }
+    // FRAME BLEND Nomad: what the synth tells the oscillator's swarm about
+    // this voice, and this voice's share of it for the next samples.
+    Nomad::Input getNomadInput (int oscIndex) const noexcept;
+    void setNomadFrame (int oscIndex, const Nomad::Frame* frame) noexcept
+    {
+        oscBank[oscIndex].setNomad (params.oscillators[oscIndex].frameBlend == FrameBlend::nomad, frame);
+    }
+    const Nomad::Wave* getNomadWave (int oscIndex) const
+    {
+        return oscBank[juce::jlimit (0, VoiceParams::numOscillators - 1, oscIndex)].getNomadWave();
+    }
     float getLastFilterValue() const { return lastFilterValue; }
     float getLastFilter2Value() const { return lastFilter2Value; }
     float getLastModValue() const { return lastModValue; }
@@ -847,6 +863,9 @@ private:
     void renderBodyTail (float* left, float* right, int startSample, int numSamples, float wetGain);
     bool envelopesActive() const;
     double oscFrequencyFactor (const VoiceParams::OscParams& settings) const;
+    // An oscillator's pitch now: the note (glide and drift in noteFrequency),
+    // its tuning, scale and bend, and its pitch routes' value.
+    double oscFrequency (int osc, double noteFrequency, float pitchModulation) const;
     void updateFilterCoefficients (const float* mods, float filterEnvValue, float filter2EnvValue);
     void updateUnisonLayout();
     // 1 at amount 0 exactly, so an envelope without velocity is untouched.
@@ -1350,6 +1369,11 @@ private:
     int stretchEngine[VoiceParams::numOscillators] {};
     bool stretchNew = true;
     bool noteHeld = false;
+    // FRAME BLEND Nomad's swarm reads these (getNomadInput): a number for
+    // this voice's note, and each oscillator's pitch and FRAME as they play.
+    std::uint32_t nomadNote = 0;
+    double nomadFrequency[VoiceParams::numOscillators] {};
+    float nomadFramePosition[VoiceParams::numOscillators] {};
     // Step 33: a One Shot sample still plays after the key's release; the
     // envelopes' release waits for it (releaseEnvelopes).
     bool oneShotHold = false;

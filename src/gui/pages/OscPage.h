@@ -754,6 +754,15 @@ class OscPage : public juce::Component,
               recallGrip (state, prefix + "_recall_grip", "GRIP"),
               recallDrift (state, prefix + "_recall_drift", "DRIFT"),
               recallMemory (state, prefix + "_recall_memory", "MEMORY"),
+              nomadWander (state, prefix + "_nomad_wander", "WANDER"),
+              nomadGrip (state, prefix + "_nomad_grip", "GRIP"),
+              nomadClimb (state, prefix + "_nomad_climb", "CLIMB"),
+              nomadTrade (state, prefix + "_nomad_trade", "TRADE"),
+              nomadMemory (state, prefix + "_nomad_memory", "MEMORY"),
+              nomadCarry (state, prefix + "_nomad_carry", "CARRY"),
+              nomadSlide (state, prefix + "_nomad_slide", "SLIDE"),
+              nomadScatter (state, prefix + "_nomad_scatter", "SCATTER"),
+              nomadWidth (state, prefix + "_nomad_width", "WIDTH"),
               scale (state, prefix + "_scale", "SCALE"),
               scaleRoot (state, prefix + "_scale_root", "ROOT"),
               spectralAmt (state, prefix + "_spectral_amt", "SPEC AMT"),
@@ -784,11 +793,20 @@ class OscPage : public juce::Component,
                                 &sampleLoopXfade, &sampleStartRandom, &sampleRoot, &sampleFadeOut, &sampleBpm, &warpAmt, &uniBlend, &uniFrame, &uniWarp, &spectralAmt, &grainPosition, &grainScan, &grainSize,
                                 &grainDensity, &grainSpray, &grainPitch, &grainSpread, &recallGrip, &recallDrift, &recallMemory })
                 knob->setIdentityColour (colour);
+            for (auto* knob : nomadKnobs())
+                knob->setIdentityColour (colour);
+        }
+
+        // FRAME BLEND Nomad's, the five a column shows first.
+        std::array<KnobControl*, 9> nomadKnobs()
+        {
+            return { &nomadWander, &nomadGrip, &nomadClimb, &nomadTrade, &nomadMemory, &nomadCarry, &nomadSlide, &nomadScatter, &nomadWidth };
         }
 
         ToggleControl on, sampleTuned, sampleLoop, sampleReverse, sampleLoopOwn, sampleSnap;
         ComboControl mode, table, excite, chord, ampEnv, warp, uniMode, spectral, frameBlend;
         KnobControl recallGrip, recallDrift, recallMemory; // FRAME BLEND Recall's
+        KnobControl nomadWander, nomadGrip, nomadClimb, nomadTrade, nomadMemory, nomadCarry, nomadSlide, nomadScatter, nomadWidth; // and Nomad's
         ComboControl scale, scaleRoot;
         // M6: the PD chain's second stage and the warp (DCW) envelope.
         ComboControl warp2;
@@ -930,6 +948,9 @@ public:
 
 private:
     bool recallOn (int osc) const;         // FRAME BLEND Recall: its knobs show
+    bool nomadOn (int osc) const;          // FRAME BLEND Nomad: its
+    bool nomadNotesApart (int osc) const;
+    std::vector<KnobControl*> blendKnobs (int osc) const; // the knobs of the FRAME BLEND in use, none for the plain ones
     int recallLineCount (int osc) const;   // (OscPageColumns.cpp)
     static constexpr const char* listenedSuffixes[] { "_mode", "_on", "_excite", "_warp", "_warp2", "_spectral", "_frame_blend", "_tune", "_amp_env", "_scale", "_chord" };
     // (Only ids that change the cards' layout or switches: each change rebuilds the page. NOISE LEVEL was here,
@@ -1247,7 +1268,7 @@ private:
               xfadeBar (p.apvts, juce::String (OscillatorIds::prefixes[(size_t) index]) + "_sample_loop_xfade", "CROSSFADE") {}
 
         juce::String bodyNote; // (a Physical column: the body its string rings in)
-        std::array<QuietLink, 7> links; // (a column's: Warp, Spectral, Warp 2, Scale, Chord, "9 more", Recall)
+        std::array<QuietLink, 8> links; // (a column's: Warp, Spectral, Warp 2, Scale, Chord, "9 more", Recall, Nomad)
         PhysicalView stringView;
         OperatorEnvDisplay opEnvGraph;
         UnisonSpreadView spreadView;

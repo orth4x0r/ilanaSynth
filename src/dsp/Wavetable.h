@@ -10,8 +10,8 @@
 // (oscN_frame_blend). Crossfade is what every older patch does.
 namespace FrameBlend
 {
-inline constexpr int crossfade = 0, spectral = 1, stepped = 2, recall = 3, count = 4;
-inline constexpr const char* names[count] { "Crossfade", "Spectral", "Stepped", "Recall" };
+inline constexpr int crossfade = 0, spectral = 1, stepped = 2, recall = 3, nomad = 4, count = 5;
+inline constexpr const char* names[count] { "Crossfade", "Spectral", "Stepped", "Recall", "Nomad" };
 } // namespace FrameBlend
 
 namespace Recall

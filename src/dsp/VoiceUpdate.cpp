@@ -145,6 +145,54 @@ double Voice::oscFrequencyFactor (const VoiceParams::OscParams& settings) const
     return currentFrequency * settings.ratio * offset;
 }
 
+double Voice::oscFrequency (int osc, double noteFrequency, float pitchModulation) const
+{
+    const auto& settings = params.oscillators[osc];
+
+    if (settings.tuneMode == OscTuning::Semitones)
+    {
+        // Scale quantise: the note plus SEMI snaps to the nearest scale note.
+        auto scaleShift = 0.0;
+        if (settings.scale > 0)
+        {
+            const auto target = pitchNote + (int) std::lround (settings.semitones
+                                                             + (osc == 2 ? (double) params.subOctaveOffset : 0.0));
+            scaleShift = (double) (Scales::quantize (target, settings.scale, settings.scaleRoot) - target);
+        }
+
+        const auto pitch = std::exp2 ((settings.semitones + scaleShift + (osc == 2 ? (double) params.subOctaveOffset : 0.0)
+                                       + settings.cents / 100.0 + bendSemitones
+                                       + (double) pitchModulation * 48.0) / 12.0);
+        return noteFrequency * pitch;
+    }
+
+    // Ratio operators follow the note (with bend, glide and drift);
+    // fixed ones follow only their own pitch modulation.
+    const auto modulation = std::exp2 ((double) pitchModulation * 4.0);
+    return settings.tuneMode == OscTuning::Fixed
+               ? oscFrequencyFactor (settings) * modulation
+               : settings.ratio * std::exp2 ((settings.semitones + settings.cents / 100.0 + bendSemitones) / 12.0)
+                     * noteFrequency * modulation;
+}
+
+Nomad::Input Voice::getNomadInput (int osc) const noexcept
+{
+    const auto& settings = params.oscillators[osc];
+    Nomad::Input in;
+    in.on = isVoiceActive() && settings.frameBlend == FrameBlend::nomad && params.oscillatorEnabled[osc] && settings.table != nullptr
+            && settings.table->getMemories() != nullptr && ! settings.stringMode && ! settings.sampleMode && ! settings.granularMode && ! settings.liveMode;
+    if (! in.on)
+        return in;
+    in.held = noteHeld;
+    in.note = nomadNote;
+    in.frequency = nomadFrequency[osc];
+    in.frame = nomadFramePosition[osc];
+    in.settings = { settings.nomadWander, settings.nomadGrip, settings.nomadCarry, settings.nomadTrade, settings.nomadSlide,
+                    settings.nomadMemory, settings.nomadClimb, settings.nomadScatter, settings.nomadWidth };
+    in.memories = settings.table->getMemories();
+    return in;
+}
+
 // (samples: how many the sub-block runs, 16 but at a block's end.)
 void Voice::updateSubBlock (const float* mods, float filterEnvValue, float filter2EnvValue, const float* envelopeValues, int samples)
 {
@@ -161,6 +209,8 @@ void Voice::updateSubBlock (const float* mods, float filterEnvValue, float filte
                                      D::Osc4Warp, D::Osc5Warp, D::Osc6Warp };
     constexpr D pitchDestinations[] { D::Osc1Pitch, D::Osc2Pitch, D::SubPitch,
                                       D::Osc4Pitch, D::Osc5Pitch, D::Osc6Pitch };
+    constexpr D frameDestinations[] { D::Osc1Frame, D::Osc2Frame, D::SubFrame,
+                                      D::Osc4Frame, D::Osc5Frame, D::Osc6Frame };
 
     for (int osc = 0; osc < VoiceParams::numOscillators; ++osc)
     {
@@ -184,34 +234,7 @@ void Voice::updateSubBlock (const float* mods, float filterEnvValue, float filte
                               : juce::jlimit (0.0f, 1.0f, warpGlide[(size_t) osc].value + mods[(int) warpDestinations[osc]]);
         const auto warp2 = juce::jlimit (0.0f, 1.0f, warp2Glide[(size_t) osc].value + envelopeWarp);
 
-        double baseFreq;
-
-        if (settings.tuneMode == OscTuning::Semitones)
-        {
-            // Scale quantise: the note plus SEMI snaps to the nearest scale note.
-            auto scaleShift = 0.0;
-            if (settings.scale > 0)
-            {
-                const auto target = pitchNote + (int) std::lround (settings.semitones
-                                                                 + (osc == 2 ? (double) params.subOctaveOffset : 0.0));
-                scaleShift = (double) (Scales::quantize (target, settings.scale, settings.scaleRoot) - target);
-            }
-
-            const auto pitch = std::exp2 ((settings.semitones + scaleShift + (osc == 2 ? (double) params.subOctaveOffset : 0.0)
-                                           + settings.cents / 100.0 + bendSemitones
-                                           + (double) mods[(int) pitchDestinations[osc]] * 48.0) / 12.0);
-            baseFreq = driftedFrequency * pitch;
-        }
-        else
-        {
-            // Ratio operators follow the note (with bend, glide and drift);
-            // fixed ones follow only their own pitch modulation.
-            const auto modulation = std::exp2 ((double) mods[(int) pitchDestinations[osc]] * 4.0);
-            baseFreq = settings.tuneMode == OscTuning::Fixed
-                           ? oscFrequencyFactor (settings) * modulation
-                           : settings.ratio * std::exp2 ((settings.semitones + settings.cents / 100.0 + bendSemitones) / 12.0)
-                                 * driftedFrequency * modulation;
-        }
+        const auto baseFreq = oscFrequency (osc, driftedFrequency, mods[(int) pitchDestinations[osc]]);
 
         if (settings.feedbackType == FmFeedback::Filtered)
             feedbackCoeff[osc] = (float) (1.0 - std::exp (-juce::MathConstants<double>::twoPi
@@ -227,9 +250,17 @@ void Voice::updateSubBlock (const float* mods, float filterEnvValue, float filte
             // Stereo FRAME / WARP routes (2026-10-30): the bank plays its voices apart, one voice as a left / right twin.
             const auto frameIndex = Mod::StereoIndex::frame + osc, warpIndex = Mod::StereoIndex::warp + osc;
             const auto stereoFrame = stereoRouted[(size_t) frameIndex], stereoWarp = stereoRouted[(size_t) warpIndex];
-            oscBank[osc].setStereo (stereoFrame || stereoWarp,
+            // (Nomad's WIDTH too: each side hears its own share of the harmonics.)
+            const auto wide = settings.frameBlend == FrameBlend::nomad && settings.nomadWidth > 0.0f;
+            oscBank[osc].setStereo (stereoFrame || stereoWarp || wide,
                                     stereoFrame ? mods[(int) Mod::Destination::Count + frameIndex] : 0.0f,
                                     stereoWarp ? mods[(int) Mod::Destination::Count + warpIndex] : 0.0f);
+        }
+
+        if (settings.frameBlend == FrameBlend::nomad)
+        {
+            nomadFrequency[osc] = baseFreq;
+            nomadFramePosition[osc] = juce::jlimit (0.0f, 1.0f, frameSmooth[osc].getCurrentValue() + mods[(int) frameDestinations[osc]]);
         }
 
         oscBank[osc].setFrequencies (baseFreq, unisonRatio[osc], numOscUnison[osc]);

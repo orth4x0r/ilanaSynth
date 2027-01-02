@@ -795,6 +795,10 @@ inline const FactoryTagRow factoryTagRows[] {
     { "Upright Bright", "Piano, Physical, Bright, Sustained" },
     { "Upright Hall", "Piano, Physical, Spacious, Sustained" },
     { "Upright Pad", "Piano, Physical, Spacious, Evolving" },
+    { "Nomad Choir", "Vocal, Evolving, Spacious, Slow Attack, Wavetable" },
+    { "Overtone Nomad", "Evolving, Bright, Sustained, Wavetable" },
+    { "Crawling Bass", "Evolving, Gritty, Glide, Sustained, Wavetable" },
+    { "Scattered Pluck", "Bell, Bright, Percussive, Wavetable" },
 };
 
 // A factory preset's tags ("Bell, FM, Bright"), or "" for any other name.

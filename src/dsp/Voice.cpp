@@ -538,9 +538,12 @@ void Voice::startNote (int midiNoteNumber, float velocity, juce::SynthesiserSoun
     openFilter2L.reset();
     openFilter2R.reset();
 
+    ++nomadNote;
     for (int osc = 0; osc < VoiceParams::numOscillators; ++osc)
     {
         frameSmooth[osc].setCurrentAndTargetValue (params.oscillators[osc].frame);
+        nomadFramePosition[osc] = params.oscillators[osc].frame;
+        nomadFrequency[osc] = oscFrequency (osc, currentFrequency, 0.0f);
         levelSmooth[osc].setCurrentAndTargetValue (params.oscillators[osc].level);
         oscEnableSmooth[osc].setCurrentAndTargetValue (params.oscillatorEnabled[osc] ? 1.0f : 0.0f);
         oscOutSmooth[osc].setCurrentAndTargetValue (params.oscOut[osc] ? 1.0f : 0.0f);

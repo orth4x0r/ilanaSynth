@@ -717,6 +717,22 @@ inline const std::vector<ParamDestination>& getParamDestinations()
             add (prefix + "_recall_drift", name + "Recall Drift");
             add (prefix + "_recall_memory", name + "Recall Memory");
         }
+
+        // FRAME BLEND Nomad's (append only, 2027-01-02).
+        for (int osc = 0; osc < 6; ++osc)
+        {
+            const juce::String prefix (prefixes[osc]);
+            const auto name = "Osc" + juce::String (osc + 1) + " ";
+            add (prefix + "_nomad_wander", name + "Nomad Wander");
+            add (prefix + "_nomad_grip", name + "Nomad Grip");
+            add (prefix + "_nomad_carry", name + "Nomad Carry");
+            add (prefix + "_nomad_trade", name + "Nomad Trade");
+            add (prefix + "_nomad_slide", name + "Nomad Slide");
+            add (prefix + "_nomad_memory", name + "Nomad Memory");
+            add (prefix + "_nomad_climb", name + "Nomad Climb");
+            add (prefix + "_nomad_scatter", name + "Nomad Scatter");
+            add (prefix + "_nomad_width", name + "Nomad Width");
+        }
         return true;
     }();
     juce::ignoreUnused (extended);

@@ -1550,5 +1550,23 @@ juce::AudioProcessorValueTreeState::ParameterLayout IlanaSynthAudioProcessor::cr
         addFloat (prefix + "_recall_memory", name + " Recall Memory", 0.0f, 1.0f, defaults.memory);
     }
 
+    // FRAME BLEND Nomad's (dsp/Nomad.h; append only, 2027-01-02). Only an
+    // oscillator on Nomad reads them. CLIMB pulls down below 0 and up above it.
+    for (int osc = 0; osc < OscillatorIds::count; ++osc)
+    {
+        const auto prefix = juce::String (OscillatorIds::prefixes[(size_t) osc]);
+        const auto name = "Osc" + juce::String (osc + 1);
+        const Nomad::Settings defaults;
+        addFloat (prefix + "_nomad_wander", name + " Nomad Wander", 0.0f, 1.0f, defaults.wander);
+        addFloat (prefix + "_nomad_grip", name + " Nomad Grip", 0.0f, 1.0f, defaults.grip);
+        addFloat (prefix + "_nomad_carry", name + " Nomad Carry", 0.0f, 1.0f, defaults.carry);
+        addFloat (prefix + "_nomad_trade", name + " Nomad Trade", 0.0f, 1.0f, defaults.trade);
+        addFloat (prefix + "_nomad_slide", name + " Nomad Slide", 0.0f, 1.0f, defaults.slide);
+        addFloat (prefix + "_nomad_memory", name + " Nomad Memory", 0.0f, 1.0f, defaults.memory);
+        addFloat (prefix + "_nomad_climb", name + " Nomad Climb", -1.0f, 1.0f, defaults.climb);
+        addFloat (prefix + "_nomad_scatter", name + " Nomad Scatter", 0.0f, 1.0f, defaults.scatter);
+        addFloat (prefix + "_nomad_width", name + " Nomad Width", 0.0f, 1.0f, defaults.width);
+    }
+
     return layout;
 }

@@ -69,6 +69,11 @@ inline void WaveDisplay::paintColumn (juce::Graphics& g) const
     const auto plot = getLocalBounds().toFloat().withTrimmedLeft ((float) Space::s12).withTrimmedRight ((float) Space::s12)
                           .withTrimmedTop ((float) Space::s8).withTrimmedBottom (14.0f); // off-grid
 
+    // (Nomad playing: its harmonics over the picture, which steps back.)
+    const auto nomads = nomadLive();
+    if (nomads)
+        g.beginTransparencyLayer (0.3f);
+
     if (view == 1)
         drawColumnStack (g, table, plot);
     else
@@ -88,6 +93,12 @@ inline void WaveDisplay::paintColumn (juce::Graphics& g) const
             else
                 drawFrame (g, cycle, flat, flat.getCentreY(), halfHeight, traceColour, 2.0f);
         }
+    }
+
+    if (nomads)
+    {
+        g.endTransparencyLayer();
+        drawNomads (g, plot.withTrimmedTop ((float) Space::s16));
     }
 
     // The table's name and its steps.

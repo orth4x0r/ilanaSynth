@@ -42,13 +42,7 @@ enum
     // Appended: FM from the Sub / Noise card's noise generator.
     NoiseFm,
     // Appended 2027-01-01: shapes that leave the phase alone (WarpShapes.h).
-    Fold,
-    BitFlip,
-    Sticky,
-    Clash,
-    Orbit,
     Weave,
-    SubOctave,
     Dice,
     Bounce,
     Count
@@ -58,7 +52,7 @@ inline juce::StringArray getNames()
 {
     return { "Off", "Sync", "Bend +", "Bend -", "PWM", "Mirror", "Asym", "Quantize", "FM", "Ring",
              "PD Saw", "PD Square", "PD Pulse", "PD Res I", "PD Res II", "PD Res III", "Formant", "Squeeze", "FM Noise",
-             "Fold", "Bit Flip", "Sticky", "Clash", "Orbit", "Weave", "Sub Octave", "Dice", "Bounce" };
+             "Weave", "Dice", "Bounce" };
 }
 
 inline bool isPhaseWarp (int mode) { return mode >= Sync && mode <= Quantize; }
@@ -69,9 +63,9 @@ inline bool isResonance (int mode) { return mode >= PdRes1 && mode <= PdRes3; }
 inline bool isShaper (int mode) { return mode == Formant || mode == Squeeze; }
 inline bool isOscillatorWarp (int mode) { return isPhaseWarp (mode) || isPhaseDistortion (mode) || isShaper (mode); }
 
-// Not a phase remap: the wave's height, its frame or whole cycles. Only the
+// Not a phase remap: these make whole cycles differ. Only the
 // unison bank plays these (WarpShapes.h), after or before any warp above.
-inline bool isWaveShape (int mode) { return mode >= Fold && mode <= Bounce; }
+inline bool isWaveShape (int mode) { return mode >= Weave && mode <= Bounce; }
 inline bool runsInBank (int mode) { return isOscillatorWarp (mode) || isWaveShape (mode); }
 
 // The second stage lists the warps an oscillator applies on its own first,
@@ -85,13 +79,13 @@ inline juce::StringArray getStageTwoNames()
     names.removeString ("FM Noise");
     const juce::StringArray sources { "FM", "Ring", "FM Noise" };
     for (int i = 0; i < sources.size(); ++i)
-        names.insert (Fold - sources.size() + i, sources[i]);
+        names.insert (Weave - sources.size() + i, sources[i]);
     return names;
 }
 
 inline int modeForStageTwoChoice (int choice)
 {
-    if (choice >= Fold)
+    if (choice >= Weave)
         return choice;
 
     if (choice >= 16)
@@ -134,7 +128,6 @@ inline double harmonicStretch (int mode, float amount)
         case PdRes3:    return pdResonance ((double) amount);
         case Formant:   return 1.0 + (double) amount * 15.0;
         case Squeeze:   return 1.0 + (double) amount * 7.0;
-        case Fold:
         case Bounce:    return 1.0 + (double) amount;
         default:        return 1.0;
     }

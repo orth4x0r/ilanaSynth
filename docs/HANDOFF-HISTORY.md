@@ -945,19 +945,19 @@ The gate's full `--uitest` also failed one check on b06c11e (R6, "the browser's 
 - **Bug hunt 5 (2026-12-25, branch `claude/project-thread-lokt71`; ilana: "what can we improve on both synths now, do debug passes too"; ilanaModule's half is in its own HANDOFF):** undo of a preset load restores the exciter trims, VECTOR only fits its shape when a hand flips the switch, the FX plugin's LIVE buttons are one undo step. New tool: `ilanaSnapshot --monkey [actions] [seed]`. The full `--uitest` failed 12 checks on main 17dc383 too: groups left PLAY's panels open for the next ones; the runner now closes them after each group (`--only` alone hides this, use `--chain`). Notes at the end of the history file.
 - **Improvements 1 and 8, a delay fix, CI (2026-12-25, branch `claude/project-thread-lokt71`; ilana on the list of 8: "do al that"; the rest is in ilanaModule):** loading a preset file is one undo step (name, file and FX bank included); effects sleep after 9 s of silence, not 2, so long echoes are heard; "+ n more" in the oscillator columns counts. CI's Linux runs on ubuntu-24.04; it stays manual (no Actions minutes on this private repo). Notes at the end of the history file.
 
-## New warp modes: the wave shapes (2027-01-01)
+## New warp modes: Weave, Dice, Bounce (2027-01-01)
 
-ilana asked for warp modes that are "not spectral, not phase, not fm, not formants". The old ones all move the read position or use another source; these nine do neither. They need more than a position (the frame, which cycle this is, a memory), so they run in their own per-lane path, `UnisonBank::renderShaped`, taken only when WARP or WARP 2 is one of them. Every older path is untouched.
+ilana asked for warp modes that are "not spectral, not phase, not fm, not formants". She heard nine and kept three: "bounce dice weave are good the rest sucks". **Rejected, don't bring back:** Fold (triangle fold), Bit Flip (the 8-bit height XOR a mask), Sticky (hysteresis), Clash (the higher of the wave and a shifted copy), Orbit (a circle through the frames inside each cycle), Sub Octave (every second cycle upside down). What she liked makes cycles differ from each other; what she didn't mostly reshapes one cycle. They were removed before the merge, so no saved patch has them.
+
+The three need more than a read position (the frame, which cycle this is, a memory), so they run in their own per-lane path, `UnisonBank::renderShaped`, taken only when WARP or WARP 2 is one of them. Every older path is untouched.
 
 - **Order with other warps:** as before, stage 1 then stage 2 on the way to the table. `WarpShape::Chain` takes the phase warps too, so any pair works.
-- **Height:** Fold (triangle fold, up to 6x), Bit Flip (the 8-bit height XOR a mask of 127 patterns, neighbours mixed so a sweep doesn't tick), Sticky (a loose gear: the output moves only once the wave has pulled through the slack), Clash (the higher of the wave and a copy up to half a cycle ahead).
-- **Table:** Orbit (a circle through the frames, once per cycle, half the table either way), Weave (every second cycle from the far end of the table). Both do nothing on a table of one frame, nor on FRAME BLEND Recall, which plays one live wave.
-- **Cycles:** Sub Octave (every second cycle fades out, then comes back upside down), Dice (a level per cycle, fixed per cycle number and voice so renders repeat), Bounce (a ball on the wave; WARP AMT lowers gravity, and a sine lets go at about a fifth of the knob).
-- **DC:** what a shape adds goes through a slow pitch-relative follower that takes its DC out. Sticky and Bounce scale to the wave's recent peak, so quiet frames work the same.
-- **Aliasing:** Fold, Bit Flip, Clash and Bounce run at 4x (2x above four unison voices), Sticky at 2x. Off-pitch energy at 879 Hz on a bright frame is about -19 to -46 dB, the range Sync and Quantize sit in (-17 to -40); a sine stays under -42 dB except Bit Flip (-23).
-- **Cost:** a voice about 0.2 to 0.65 % of a core, 16 unison voices 2 to 4.5 % (Quantize: 0.5 and 1.7).
-- **Hard sync** restarts the cycle and counts it, so Sub Octave and Weave alternate by OSC 1's cycle.
-- **Picture:** Weave and Sub Octave show two cycles, Dice and Bounce four; the harmonics view counts what lies between two harmonics with the nearest one.
+- **Weave:** every second cycle plays from the far end of the table, crossfaded at the joins. It does nothing on a table of one frame, nor on FRAME BLEND Recall, which plays one live wave.
+- **Dice:** a random level per cycle, fixed per cycle number and voice so renders repeat; a note's first cycle is at full level.
+- **Bounce:** a ball on the wave; WARP AMT lowers gravity, and a sine lets go at about a fifth of the knob. It scales to the wave's recent peak, so quiet frames work the same, its DC is taken out by a slow follower, and it runs at 4x (2x above four unison voices).
+- **Cost:** a voice about 0.2 % of a core (Bounce 0.55), 16 unison voices 2 (Bounce 4) %. Quantize: 0.5 and 1.7.
+- **Hard sync** restarts the cycle and counts it, so Weave alternates by OSC 1's cycle.
+- **Picture:** Weave shows two cycles, Dice and Bounce four; the harmonics view counts what lies between two harmonics with the nearest one.
 
 ## Recall (2027-01-01, branch `claude/project-thread-enumy7`)
 

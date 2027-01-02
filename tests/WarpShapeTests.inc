@@ -1,5 +1,5 @@
-// The warp modes that leave the phase alone (src/dsp/WarpShapes.h): Fold, Bit
-// Flip, Sticky, Clash, Orbit, Weave, Sub Octave, Dice, Bounce. Included by
+// The warp modes that leave the phase alone (src/dsp/WarpShapes.h): Weave,
+// Dice and Bounce. Included by
 // TableTest.cpp; ILANA_TEST_ONLY=shapes runs only these.
 // ILANA_SHAPE_REPORT=1 also prints each mode's level, DC, off-pitch energy
 // and cost beside some older warps.
@@ -129,8 +129,7 @@ inline double costPercent (const Wavetable& table, Setup setup)
 inline void report (const Wavetable& table)
 {
     const auto names = Warp::getNames();
-    for (const auto mode : { (int) Warp::Off, (int) Warp::Sync, (int) Warp::Quantize, (int) Warp::PdSaw, (int) Warp::Fold, (int) Warp::BitFlip, (int) Warp::Sticky,
-                             (int) Warp::Clash, (int) Warp::Orbit, (int) Warp::Weave, (int) Warp::SubOctave, (int) Warp::Dice, (int) Warp::Bounce })
+    for (const auto mode : { (int) Warp::Off, (int) Warp::Sync, (int) Warp::Quantize, (int) Warp::PdSaw, (int) Warp::Weave, (int) Warp::Dice, (int) Warp::Bounce })
         for (const auto frame : { 0.0f, 0.6f })
         {
             std::cout << names[mode].paddedRight (' ', 11) << " frame " << frame;
@@ -143,7 +142,7 @@ inline void report (const Wavetable& table)
                 for (const auto v : x)
                     peak = juce::jmax (peak, std::abs (v));
                 std::cout << " | " << juce::String (20.0 * std::log10 (rms (x, 9600)), 1) << " dB pk " << juce::String (peak, 2)
-                          << " dc " << juce::String (mean (x, 9600), 3) << " off " << juce::String (offPitch (x, mode == Warp::Weave || mode == Warp::SubOctave ? 150 : 300), 0);
+                          << " dc " << juce::String (mean (x, 9600), 3) << " off " << juce::String (offPitch (x, mode == Warp::Weave ? 150 : 300), 0);
             }
             std::cout << " | 1 voice " << juce::String (costPercent (table, { mode, Warp::Off, 0.5f, 0.0f, frame * 0.93f }), 2) << " %, 16 "
                       << juce::String (costPercent (table, { mode, Warp::Off, 0.5f, 0.0f, frame * 0.93f, 110.0, 16 }), 2) << " %" << std::endl;
@@ -156,7 +155,7 @@ inline void renderDemos (const juce::File& folder)
 {
     folder.createDirectory();
     const auto names = Warp::getNames();
-    for (int mode = Warp::Fold; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
     {
         IlanaSynthAudioProcessor processor;
         auto* tables = dynamic_cast<juce::AudioParameterChoice*> (processor.apvts.getParameter ("osc1_table"));
@@ -196,7 +195,7 @@ inline void renderDemos (const juce::File& folder)
                 out.copyFrom (ch, at, block, ch, 0, 256);
         }
         std::cout << names[mode] << " demo: peak " << out.getMagnitude (0, out.getNumSamples()) << ", table " << tables->getCurrentChoiceName() << std::endl;
-        PhysModLab::writeWav (folder.getChildFile (juce::String (mode - Warp::Fold + 1) + " " + names[mode] + ".wav"), out);
+        PhysModLab::writeWav (folder.getChildFile (juce::String (mode - Warp::Weave + 1) + " " + names[mode] + ".wav"), out);
     }
 }
 
@@ -222,13 +221,13 @@ inline void runInSynth()
     };
 
     const auto plain = render ("warp", 0, 0.0f, false);
-    for (int mode = Warp::Fold; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
     {
         const auto one = render ("warp", mode, 0.7f, false), two = render ("warp2", mode, 0.7f, false), wide = render ("warp", mode, 0.7f, true);
         const auto level = rms (one, 4800) / rms (plain, 4800);
         check (level > 0.3 && level < 2.5 && difference (one, plain) > 0.05 && difference (one, two) < 1.0e-5,
                names[mode] + " plays the same from WARP and WARP 2 (level x" + juce::String (level, 2) + ")");
-        // FRAME BLEND Recall has one live wave, no frames beside it: every shape must play on it, Orbit and Weave included.
+        // FRAME BLEND Recall has one live wave, no frames beside it: every shape must play on it, Weave included.
         const auto recalled = renderCleanPatch ([mode] (IlanaSynthAudioProcessor& p)
         {
             setParam (p, "osc1_table", 7.0f);
@@ -255,14 +254,14 @@ inline void run()
     auto sameNames = second.size() == names.size();
     for (int choice = 0; choice < second.size(); ++choice)
         sameNames = sameNames && second[choice] == names[Warp::modeForStageTwoChoice (choice)];
-    check (sameNames && names.size() == Warp::Count && Warp::Fold == 19 && Warp::Bounce == 27,
+    check (sameNames && names.size() == Warp::Count && Warp::Weave == 19 && Warp::Bounce == 21,
            "the wave shapes are appended in both warp lists, and WARP 2's choices map onto the right modes");
 
     if (juce::SystemStats::getEnvironmentVariable ("ILANA_SHAPE_REPORT", "").isNotEmpty())
         report (*table);
 
     constexpr int length = 24000;
-    for (int mode = Warp::Fold; mode <= Warp::Bounce; ++mode)
+    for (int mode = Warp::Weave; mode <= Warp::Bounce; ++mode)
     {
         const auto name = names[mode];
         for (const auto frame : { 0.0f, 0.6f })
@@ -305,13 +304,7 @@ inline void run()
         check (difference (straight, play (*table, fading, length)) < 1.0e-4, name + " plays on through a table crossfade");
     }
 
-    // An octave down: at full amount the odd halves of the pitch carry the sound.
-    Setup setup { Warp::SubOctave, Warp::Off, 1.0f, 0.0f, 0.0f };
-    setup.frequency = 300.0 * rate / spectrumSize;
-    const auto bins = spectrum (play (*table, setup, 48000));
-    check (bins[150] > 4.0f * bins[300] && bins[450] > 4.0f * bins[300], "Sub Octave at full plays an octave below");
-
-    setup = { Warp::Dice, Warp::Off, 1.0f, 0.0f, 0.0f };
+    Setup setup { Warp::Dice, Warp::Off, 1.0f, 0.0f, 0.0f };
     const auto dice = play (*table, setup, length);
     const auto sine = play (*table, { Warp::Off, Warp::Off, 0.0f, 0.0f, 0.0f }, length);
     const auto full = *std::max_element (sine.begin(), sine.end());

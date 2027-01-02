@@ -298,7 +298,7 @@ void runWarpTests()
     }
 
     // (The wave shapes after FM Noise have their own tests: WarpShapeTests.inc.)
-    for (int mode = 1; mode < Warp::Fold; ++mode)
+    for (int mode = 1; mode < Warp::Weave; ++mode)
     {
         IlanaSynthAudioProcessor processor;
         setParam (processor, "sub_on", 0.0f);

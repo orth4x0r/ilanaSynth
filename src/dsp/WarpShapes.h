@@ -188,7 +188,7 @@ private:
 
             case Warp::Dice:
             {
-                const auto thrower = seed * 2u + (index == 1 && stages[0].mode == Warp::Dice ? 1u : 0u); // (two in a row throw apart)
+                const auto thrower = thrownBy (index);
                 const auto gain = acrossCycles (phase, cycle, [a, thrower] (std::int64_t c) { return 1.0f - a * (1.0f - diceThrow (c, thrower)); });
                 return gain * next (phase, cycle, position);
             }
@@ -332,10 +332,13 @@ private:
         return { from, (from + stride) & (count - 1), smooth (juce::jlimit (0.0f, 1.0f, (float) (along - (double) (from / stride)))) };
     }
 
+    // A shape's own random numbers: the same from WARP and WARP 2, apart when both are the same shape.
+    std::uint32_t thrownBy (int index) const noexcept { return seed * 2u + (index == 1 && stages[0].mode == stages[1].mode ? 1u : 0u); }
+
     // The random numbers of a cell's rewrite.
     auto chances (std::uint32_t number, int index) const noexcept
     {
-        const auto base = number * 2654435761u ^ (seed * 2u + (std::uint32_t) index + 1u) * 2246822519u;
+        const auto base = number * 2654435761u ^ (thrownBy (index) + 1u) * 2246822519u;
         return [base] (std::uint32_t which) noexcept { return scatter (base + which * 374761393u); };
     }
 

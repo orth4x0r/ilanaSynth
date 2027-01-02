@@ -2,6 +2,8 @@
 
 #include "Recall.h"
 
+#include <limits>
+
 // FRAME BLEND Nomad: the harmonics of every note this oscillator plays are
 // one shared population, and they travel.
 //
@@ -537,11 +539,12 @@ private:
         const auto stay = 1.0f - s.wander;
         const auto callBack = dt * (0.2f + 9.0f * s.memory) * stay * stay * stay * stay;
         const auto forget = std::sqrt (dt) * 0.9f;
-        std::array<bool, maxPlaces + 1> kept {};
-        // (At a shared place the harmonic born there stays.)
+        // One harmonic keeps a shared place, one born there if there is any. (One only: after a trade
+        // and back there can be two, and the gap one of them should fill would stay.)
+        std::array<bool, maxPlaces + 1> bornHere {}, kept {};
         for (int i = 0; i < note.count; ++i)
             if (note.movers[(size_t) i].born == note.movers[(size_t) i].place && note.movers[(size_t) i].origin == voice)
-                kept[(size_t) note.movers[(size_t) i].place] = true;
+                bornHere[(size_t) note.movers[(size_t) i].place] = true;
 
         for (int i = 0; i < note.count; ++i)
         {
@@ -564,8 +567,10 @@ private:
             }
 
             const auto atHome = mover.born == place && mover.origin == voice;
-            const auto extra = ! atHome && (note.crowd[(size_t) place] > 1) && kept[(size_t) place];
-            kept[(size_t) place] = true;
+            const auto keeps = ! kept[(size_t) place] && (atHome || ! bornHere[(size_t) place]);
+            const auto extra = ! keeps && note.crowd[(size_t) place] > 1;
+            if (keeps)
+                kept[(size_t) place] = true;
 
             if (extra && unit() < callBack)
             {
@@ -916,9 +921,13 @@ public:
         }
 
         // The hops: their phases are kept by slot between frames.
+        std::uint64_t known = 0;
         for (int i = 0; i < numTravellers && ! fresh; ++i)
+        {
+            known |= std::uint64_t (1) << slots[i];
             for (int lane = 0; lane < maxLanes; ++lane)
                 kept[slots[i]][lane] = phase[lane][i];
+        }
         numTravellers = 0;
         const auto step = 1.0f / (float) frame.length;
         for (int k = 0; k < frame.numTravellers; ++k)
@@ -940,8 +949,10 @@ public:
             begins[i] = t.begin;
             fromMultiple[i] = (float) (t.from - t.place);
             fromTurn[i] = t.begin == Frame::Traveller::Begin::fromRest ? turns (re[t.from - 1], im[t.from - 1]) : home[i];
+            // (One that was over the top of the band until now starts at its place's phase.)
+            const auto isKnown = (known & (std::uint64_t (1) << t.slot)) != 0;
             for (int lane = 0; lane < maxLanes; ++lane)
-                phase[lane][i] = fresh ? home[i] : kept[t.slot][lane];
+                phase[lane][i] = isKnown ? kept[t.slot][lane] : home[i];
         }
         for (int i = numTravellers; i < ((numTravellers + 3) & ~3); ++i)
         {
@@ -949,7 +960,7 @@ public:
             begins[i] = Frame::Traveller::Begin::no;
             slots[i] = maxTravellers; // (a spare row)
             for (int lane = 0; lane < maxLanes; ++lane)
-                phase[lane][i] = 0.0f;
+                phase[lane][i] = correction[lane][i] = 0.0f; // (silent, but not a number would be heard at any gain)
         }
         lanesSet = 0;
     }
@@ -1008,6 +1019,23 @@ public:
     }
 
     const float* newestRow() const noexcept { return rows[left][newest]; }
+
+    // Tests: what a fresh wave may find in its memory, at its worst.
+    void spoil() noexcept
+    {
+        const auto bad = std::numeric_limits<float>::quiet_NaN();
+        const auto fill = [bad] (float* values, size_t bytes) { std::fill (values, values + bytes / sizeof (float), bad); };
+        fill (&rows[0][0][0], sizeof (rows));
+        fill (&phase[0][0], sizeof (phase));
+        fill (&correction[0][0], sizeof (correction));
+        fill (&kept[0][0], sizeof (kept));
+        for (auto* values : { multiple, offset, offsetStep, gainL, gainR, gainStepL, gainStepR, align, home, fromMultiple, fromTurn })
+            fill (values, sizeof (multiple));
+        fill (upper, sizeof (upper));
+        fill (drawnLeft, sizeof (drawnLeft));
+        fill (drawnRight, sizeof (drawnRight));
+        drawnWeights.fill (bad);
+    }
 
 private:
     Wave() {} // (take() with a first frame fills what is read)

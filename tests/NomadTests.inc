@@ -197,10 +197,50 @@ void runNomadTests()
             check (db < -65.0, "at WANDER 0 a note is the table's own (" + juce::String (pitch, 0) + " Hz at " + juce::String (rate, 0) + ": difference " + juce::String (db, 1) + " dB)");
         }
 
+    // A note's wave starts in memory nobody cleared: what it finds there is never heard.
+    {
+        auto clean = true;
+        auto hopsHeard = 0;
+        for (std::uint32_t seed = 1; seed <= 8; ++seed)
+        {
+            Nomad::Swarm swarm;
+            swarm.prepare (48000.0);
+            swarm.seed (seed);
+            Nomad::Settings settings;
+            settings.wander = 0.9f;
+            settings.scatter = seed % 2 == 0 ? 1.0f : 0.0f;
+            std::array<Nomad::Input, 2> inputs;
+            auto wave = Nomad::Wave::create();
+            wave->spoil();
+            for (int tick = 0; tick < 200; ++tick)
+            {
+                for (size_t v = 0; v < inputs.size(); ++v)
+                    inputs[v] = { true, true, 1, v == 0 ? 220.0 : 330.0, 0.4f, settings, table->getMemories() };
+                const auto length = swarm.begin (inputs.data(), (int) inputs.size());
+                // (How many harmonics fit changes under the hops, as on a glide.)
+                wave->take (*swarm.getFrame (0), *table->getMemories(), 24 + (tick * 7) % 60, tick % 3 == 0, tick == 0);
+                hopsHeard += wave->getNumTravellers();
+                for (int i = 0; i < length; ++i)
+                {
+                    for (int lane = 0; lane < 3; ++lane)
+                    {
+                        const auto [l, r] = wave->travel (lane, (float) i / (float) length, 0.005f);
+                        clean = clean && std::isfinite (l) && std::isfinite (r);
+                    }
+                    wave->step();
+                }
+                for (int i = 1; i <= Wavetable::frameSize; ++i)
+                    clean = clean && std::isfinite (wave->newestRow()[i]);
+                swarm.advance (length);
+            }
+        }
+        check (clean && hopsHeard > 100, "a wave plays nothing of what its memory held before (" + juce::String (hopsHeard) + " hops)");
+    }
+
     // Whatever the knobs, what rests is in tune; MEMORY keeps the places filled.
     {
         auto worst = 0.0;
-        auto fewest = 1.0f;
+        auto fewest = 1.0f, trading = 1.0f;
         for (const auto wander : { 0.2f, 0.6f, 1.0f })
             for (const auto grip : { 0.0f, 0.5f, 1.0f })
             {
@@ -212,10 +252,21 @@ void runNomadTests()
                 worst = juce::jmax (worst, choir.rest().first);
                 choir.settings.wander = 0.0f;
                 choir.play (1.5);
+                // (A trade leaves its place empty for a moment: over a second, and then without trades.)
+                auto filled = 0.0f;
+                for (int i = 0; i < 20; ++i)
+                {
+                    choir.play (0.05);
+                    filled += choir.rest().second / 20.0f;
+                }
+                trading = juce::jmin (trading, filled);
+                choir.settings.trade = 0.0f;
+                choir.play (2.0);
                 fewest = juce::jmin (fewest, choir.rest().second);
             }
         check (worst == 0.0, "harmonics at rest are on a whole multiple at every WANDER and GRIP (worst " + juce::String (worst, 6) + " places off)");
-        check (fewest > 0.98f, "a second and a half after WANDER goes to 0 every place is filled again (" + juce::String (fewest * 100.0f, 0) + "% at worst)");
+        check (trading > 0.97f, "a second and a half after WANDER goes to 0 the places are filled again while notes trade (" + juce::String (trading * 100.0f, 1) + "% on average)");
+        check (fewest > 0.9999f, "and every one of them without trades (" + juce::String (fewest * 100.0f, 1) + "% at worst)");
     }
 
     // Notes that share harmonics trade them, a tritone has none to trade, and the top stays full.
@@ -378,7 +429,7 @@ void runNomadTests()
         setParam (processor, "osc1_nomad_wander", 0.0f);
         VoiceKnobLab::route (processor, 1, Mod::Source::Velocity, "osc1_nomad_wander", 1.0f);
         const auto r = VoiceKnobLab::play (processor, "osc1_nomad_wander", 48, 20, 55, 127);
-        check (r.found && std::abs (r.firstAfter - 20.0f / 127.0f) < 0.01f && std::abs (r.second - 1.0f) < 0.01f, "velocity into WANDER per note");
+        check (r.found && std::abs (r.firstAfter - 20.0f / 127.0f) < 0.01f && std::abs (r.second - 1.0f) < 0.01f, "velocity into WANDER per note (" + juce::String (r.found ? 1 : 0) + ": " + juce::String (r.firstBefore, 3) + ", " + juce::String (r.firstAfter, 3) + ", " + juce::String (r.second, 3) + ")");
 
         juce::MemoryBlock state;
         setParam (processor, "osc1_nomad_climb", -0.4f);
